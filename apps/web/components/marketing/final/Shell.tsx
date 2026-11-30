@@ -5,6 +5,8 @@ import { BLOG_URL } from "../../../src/lib/links";
 import { FaqFlipEnhancer } from "@juris/ui/faq";
 import { expandFaqMarker, FAQ_MARKER } from "../../../content/faq";
 import { AuthNav } from "./AuthNav";
+import { JourneyEnhancer } from "../journey/JourneyEnhancer";
+import { JOURNEY_MARKER, journeyMarkup } from "../journey/markup";
 import { FINAL_MEGA } from "./generated";
 
 /* Markup copied 1:1 from the final design HTML (announce bar, header, footer,
@@ -18,7 +20,7 @@ export function FinalShell({ children }: { children: ReactNode }) {
     <>
       <link href="https://fonts.googleapis.com" rel="preconnect" />
       <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
         rel="stylesheet"
       />
       <link href="/final.css" precedence="default" rel="stylesheet" />
@@ -199,10 +201,7 @@ export function FinalShell({ children }: { children: ReactNode }) {
 
       <div className="sticky-cta" id="stickyCta">
         <span>
-          <b>LLC from $249</b>{" "}
-          <span style={{ color: "#CBD5E1" }}>
-            + state fee · ~7 business days
-          </span>
+          <b>LLC from $249</b>
         </span>
         <a className="btn btn-primary btn-sm" href="/start?flow=start">
           Launch Your Company
@@ -223,14 +222,17 @@ export function FinalPage({
   page: string;
   arg?: string;
   /** Signed-in customer, read by the order flow to skip the details step. */
-  account?: { name: string; email: string };
+  account?: { name: string; email: string; bankUnlocked?: boolean };
 }) {
   const hasFaq = FAQ_MARKER.test(html);
+  const hasJourney = html.includes(JOURNEY_MARKER);
+  let body = hasFaq ? expandFaqMarker(html) : html;
+  if (hasJourney) body = body.replace(JOURNEY_MARKER, journeyMarkup());
   return (
     <>
       <main
         dangerouslySetInnerHTML={{
-          __html: hasFaq ? expandFaqMarker(html) : html,
+          __html: body,
         }}
         data-account={account ? JSON.stringify(account) : undefined}
         data-arg={arg}
@@ -239,6 +241,7 @@ export function FinalPage({
         id="app"
       />
       {hasFaq ? <FaqFlipEnhancer /> : null}
+      {hasJourney ? <JourneyEnhancer /> : null}
     </>
   );
 }

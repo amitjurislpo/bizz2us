@@ -4,7 +4,7 @@ import { FINAL_PAGES } from "../../../components/marketing/final/generated";
 
 export const metadata: Metadata = {
   title: "Contact | Juris Consultants USA",
-  description: "Talk to a US formation expert by phone or email.",
+  description: "Contact our US formation team by phone, WhatsApp or email.",
 };
 
 export default function Page() {

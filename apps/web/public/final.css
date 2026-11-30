@@ -498,29 +498,6 @@ body.dm .logo-mark{box-shadow:0 0 20px color-mix(in srgb,var(--blue) 50%,transpa
 @keyframes pulseg{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
 
 /* ===== SCROLL STORY (reference-inspired) ===== */
-.story{height:320vh;position:relative}
-body.L11 .story{height:420vh}
-.story-stage{position:sticky;top:0;height:100vh;overflow:hidden;background:var(--navy);color:#fff}
-body.dm .story-stage{background:transparent}
-.story .speed{position:absolute;top:96px;left:28px;font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:2px;color:#CBD5E1;z-index:3}
-.story .speed b{font-size:56px;color:#fff;display:block;font-family:var(--head);letter-spacing:-1px;line-height:1}
-.story .ghost{position:absolute;top:50%;left:0;transform:translateY(-50%);white-space:nowrap;font-family:var(--head);font-weight:800;font-size:20vw;line-height:1;-webkit-text-stroke:1.5px rgba(255,255,255,.10);color:transparent;z-index:0;will-change:transform;pointer-events:none}
-.story svg.route-svg{position:absolute;inset:0;width:100%;height:100%;z-index:1}
-.story .file-dot{position:absolute;z-index:3;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--blue) 60%,transparent),transparent 70%);display:flex;align-items:center;justify-content:center}
-.story .file-dot span{width:30px;height:38px;border-radius:5px;background:#fff;box-shadow:0 0 24px color-mix(in srgb,var(--amber) 70%,transparent);display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 6px}
-.story .file-dot span i{display:block;height:3px;border-radius:2px;background:#0B1B3F}
-.story .ms{position:absolute;z-index:2;width:230px;margin-left:-115px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:.22;transform:translateY(14px) scale(.96);transition:all .5s}
-.story .ms.on{opacity:1;transform:none;border-color:color-mix(in srgb,var(--amber) 60%,transparent);box-shadow:0 0 30px color-mix(in srgb,var(--amber) 25%,transparent)}
-.story .ms b{display:block;font-size:15px}
-.story .ms span{font-size:13px;color:#CBD5E1}
-.story .ms small{display:block;font-family:ui-monospace,Menlo,monospace;color:var(--amber);font-size:11px;letter-spacing:1px;margin-bottom:2px}
-.story .head{position:absolute;top:96px;right:28px;max-width:440px;text-align:right;z-index:3}
-.story .head h2{font-size:clamp(26px,3.2vw,44px);color:#fff}
-.story .head .eyebrow{color:var(--amber)}
-.story .pbar{position:absolute;left:28px;right:28px;bottom:28px;height:3px;background:rgba(255,255,255,.12);border-radius:3px;z-index:3}
-.story .pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--blue));border-radius:3px}
-.story .city{position:absolute;z-index:2;font-family:var(--head);font-weight:800;font-size:22px;letter-spacing:2px;color:#fff}
-.story .hint{position:absolute;bottom:46px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:2px;color:#94A3B8;z-index:3;font-family:ui-monospace,Menlo,monospace}
 .fly{position:relative;height:75vh;overflow:hidden;background:linear-gradient(180deg,var(--navy),color-mix(in srgb,var(--navy) 65%,var(--blue)))}
 body.dm .fly{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--blue) 22%,transparent),transparent)}
 .cloud{position:absolute;border-radius:50%;background:#fff;filter:blur(30px);opacity:.5;will-change:transform;z-index:1}
@@ -610,9 +587,6 @@ body.L19 .home-wrap > .sec > .container{width:100%}
 @media (max-width:1000px){
  .stack-stage{grid-template-columns:1fr;padding-top:90px;gap:10px}
  .pile{height:440px;transform:scale(.85);transform-origin:top center}
- .story .ms{width:160px;margin-left:-80px;padding:10px 12px}
- .story .ms span{display:none}
- .story .head{left:28px;right:28px;text-align:left;top:180px}
  .dash-ui{grid-template-columns:1fr}
  .plane{width:280px;margin-top:-100px}
 }
@@ -628,10 +602,6 @@ body.L19 .home-wrap > .sec > .container{width:100%}
 .globe-wrap canvas{cursor:grab}
 .globe-wrap .drag-hint{position:absolute;right:6%;bottom:2%;font-size:11px;letter-spacing:2px;color:#94A3B8;font-family:ui-monospace,Menlo,monospace;text-transform:uppercase}
 /* story */
-.story .st-bg{z-index:0}
-.story .ms:not(.on){opacity:.1}
-.story .head{transition:none}
-.story .city{text-shadow:0 0 18px color-mix(in srgb,var(--blue) 80%,transparent)}
 /* fly – realistic clouds */
 .fly{height:92vh;background:radial-gradient(1200px 500px at 50% 110%,color-mix(in srgb,var(--blue) 30%,transparent),transparent 70%),linear-gradient(180deg,#030611 0%,#081534 55%,#0E2350 100%)!important}
 .fly .stars{position:absolute;inset:0;z-index:0;opacity:.7;background-image:radial-gradient(1px 1px at 10% 20%,#fff,transparent),radial-gradient(1px 1px at 30% 8%,#fff,transparent),radial-gradient(1.5px 1.5px at 55% 15%,#fff,transparent),radial-gradient(1px 1px at 72% 28%,#fff,transparent),radial-gradient(1px 1px at 88% 12%,#fff,transparent),radial-gradient(1px 1px at 20% 40%,#fff,transparent),radial-gradient(1px 1px at 46% 34%,#fff,transparent),radial-gradient(1.5px 1.5px at 94% 40%,#fff,transparent),radial-gradient(1px 1px at 4% 6%,#fff,transparent),radial-gradient(1px 1px at 64% 4%,#fff,transparent);animation:twk 4s ease-in-out infinite alternate}
@@ -712,12 +682,6 @@ header.site{z-index:70}
 .atabs button.on{background:#FBBF24;color:#1F1147;border-color:#FBBF24}
 .atabs button.on small{background:rgba(0,0,0,.15)}
 /* story traveller: glowing plane instead of document */
-.story .file-dot{width:84px;height:84px;margin:-42px 0 0 -42px;background:radial-gradient(circle,color-mix(in srgb,var(--amber) 45%,transparent),transparent 65%);flex-direction:column;gap:2px}
-.story .file-dot .fd-plane{display:block;width:46px;height:34px;color:#fff;filter:drop-shadow(0 0 10px var(--amber)) drop-shadow(0 0 22px color-mix(in srgb,var(--blue) 80%,transparent));transition:transform .15s linear}
-.story .file-dot .fd-plane svg{width:100%;height:100%;display:block}
-.story .file-dot small{position:absolute;top:100%;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:1.5px;color:var(--amber);background:rgba(0,0,0,.45);padding:2px 6px;border-radius:4px}
-.story.sm8 .city:first-of-type{left:6%!important;top:30%!important}
-.story.sm8 #stUsa{right:auto!important;left:80%!important;top:16%!important}
 /* fly: start/end markers */
 .fly-ends{position:absolute;left:4%;right:4%;bottom:26px;z-index:7;display:flex;align-items:center;gap:16px;font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:2px;color:#CBD5E1}
 .fly-ends b{font-family:var(--head);font-size:18px;color:#fff;letter-spacing:2px;margin-right:6px}
@@ -1011,17 +975,6 @@ body.dm .st.next{border:1px solid rgba(255,255,255,.12)}
 .acct-pop a:hover,.acct-pop button:hover{background:var(--soft)}
 
 /* Story scene on tablet/phone: counter moves to the bottom-left and the heading to the top, so milestone cards do not cover them */
-@media (max-width:1000px){
-  .story .speed{top:auto;bottom:64px;left:20px}
-  .story .speed b{font-size:44px}
-  .story .head{top:84px;left:20px;right:20px}
-  .story .head h2{font-size:clamp(20px,5.4vw,28px)}
-  .story .head p{font-size:14px}
-}
-@media (max-width:1000px){
-  .story .speed{bottom:100px}
-  .story .head p{display:none}
-}
 @media (max-width:700px){
   .sticky-cta{width:calc(100% - 24px);justify-content:space-between;gap:10px;padding:10px 10px 10px 14px;font-size:13px}
   .sticky-cta .btn{white-space:nowrap;padding:9px 12px;font-size:13px}
@@ -1049,8 +1002,6 @@ body.dm .st.next{border:1px solid rgba(255,255,255,.12)}
 }
 
 /* Story scene: "Business day" counter lives bottom-left on every screen size so milestone cards never cover it */
-.story .speed{top:auto;bottom:100px;left:24px}
-.story .speed b{font-size:44px}
 
 /* Services dropdown floats a little below the menu bar (invisible bridge keeps hover working) */
 .mega{top:calc(100% + 30px)}

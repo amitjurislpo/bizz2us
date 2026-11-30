@@ -160,18 +160,5 @@ export const services: Service[] = [
       "Filing support options overview",
     ],
   },
-  {
-    slug: "talk-to-an-expert",
-    title: "Talk to an Expert",
-    group: "Guidance",
-    summary:
-      "Get help thinking through your company structure, state, and next steps.",
-    audience: "Founders who want guidance before choosing a service.",
-    included: [
-      "A focused discovery conversation",
-      "Questions tailored to your situation",
-      "A summary of possible next steps",
-    ],
-  },
 ];
 
