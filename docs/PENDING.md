@@ -137,3 +137,39 @@ For active public website progress and handoff details, see [WORK_MEMORY.md](./W
 - Done: breadcrumbs show real names (Order #REF, customer name, KYC document) via `CrumbLabel`; admin panel trail checked in the browser (login with the owner's admin account works); order **assignment** (order page + dashboard column); `Order.detailsSubmittedAt` replaces the "has a member" guess; `OrderStatusChange` table (reason + date) and the "stale" counts/filter now use it; notes on leads and customers moved from AuditLog to `Note`; `before` column written by `writeAudit` (settings changes); `User.mfaSecret` and `otplib` removed; chart axis shows `$1,469`; story scene cards no longer cut off on phones; customer mobile dashboard checked; heading alignment scanned on all marketing pages at 1440 and 390 px (FAQ headings fixed); dead in-browser page templates removed from `public/final-runtime.js` (-28 KB); SPEC/DECISIONS no longer mention the quiz.
 - Staff creation QR: not needed any more (no authenticator app; staff get a temporary password).
 - Still open: business types list; known dev-only React hydration warning on admin list tables (`TableLabels` sets attributes before hydration ends; harmless in production, fix by labelling cells in the Table component); status history rows exist only for changes made after this release (older orders fall back to their last update time); payment provider, email, Google login, AWS (waiting on Amit).
+
+## 2026-12-01 — client inputs, part 1 (branch feat/client-inputs, uncommitted)
+
+Done (from "Juris USA Inputs.pdf"): "CA / CS experts" → "Certified professionals"; every "Talk to an
+Expert" CTA, the paid expert call page/service and the `EXPERT` checkout flow removed
+(`/services/talk-to-an-expert` → 308 to `/services`); 500+ → 100+; sticky bar now "LLC from $249"
+only; business-day counter removed from the journey animation and the plane replaced by a cargo
+container; bank account assistance is no longer sold with a formation or from pricing. It unlocks in
+the dashboard once a FORMATION order reaches APPROVED_BY_STATE / EIN_RECEIVED / COMPLETED (checked
+again in `/api/checkout`); the bank service page stays for SEO with "Available after formation".
+
+Left / open questions:
+- Prices on hold (Amit has no figures yet): plan prices (≤ USD 299 target), whether $249 includes
+  the state fee, "EIN included in $249". Bank/card logos: not now.
+- The `expert-call` catalog row ($49) is kept: the Global (warehousing) consultation is priced from it.
+- Should bank help also unlock for customers whose company was formed elsewhere (Manage flow)? Now: no.
+- "~7 business days" still shows in the hero, service cards, pricing and FAQ; only the bar and the
+  counter were changed. Remove everywhere?
+- The large plane "flying" scene and the "Departures" flight board still use the airline theme.
+- Refund/Terms pages still mention expert consultations (legal text, not changed).
+- Still to build: LegalZoom-style plan feature table; Wolters Kluwer-style entity comparison chart.
+
+## 2026-12-01 — journey section (same branch, uncommitted)
+
+Done: home journey section rebuilt from the approved design (container, constellation, skyline,
+day counter, mobile step list, reduced motion, IntersectionObserver pause). Old plane story code,
+canvas background and its CSS removed from `final-runtime.js` / `final.css`. Desktop compensates for
+the site-wide 90% zoom so the pinned stage fills the screen. Playwright: `e2e/journey.spec.ts`.
+
+Still showing an airline look (not changed, Amit to decide): the "Take-off" section (big plane,
+runway, "Now flying in the US") and the "Departures" live board (FLIGHT column, CHECK-IN / BOARDING /
+IN FLIGHT statuses), both on the home page.
+- Amit 2026-12-01: the US destination (USA label, "ready" text, skyline, last star, route end) sits
+  20% of the drawing height lower than in the design file (`DEST_SHIFT` in geometry.ts). The
+  "EIN from the IRS" card now sits above its star so it does not cover the skyline.
+- The "US bank account" card sits just under the lowered skyline (it was at the top, far from its star).

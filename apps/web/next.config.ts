@@ -12,6 +12,12 @@ const nextConfig: NextConfig = {
       { source: "/legal/privacy", destination: "/privacy", permanent: true },
       { source: "/legal/terms", destination: "/terms", permanent: true },
       { source: "/legal/refund", destination: "/refund", permanent: true },
+      // The paid expert call was withdrawn; old links land on the services list.
+      {
+        source: "/services/talk-to-an-expert",
+        destination: "/services",
+        permanent: true,
+      },
       // Older draft blog paths.
       { source: "/blog/:path*", destination: "/blogs", permanent: false },
     ];

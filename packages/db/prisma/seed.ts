@@ -288,7 +288,7 @@ async function main() {
     create: {
       key: "home.subline",
       value:
-        "Formation, EIN, bank account and compliance, handled end to end by our CA/CS-led expert team. Talk to us on WhatsApp or email, wherever you are.",
+        "Formation, EIN, bank account and compliance, handled end to end by certified professionals. Message us on WhatsApp or email, wherever you are.",
     },
   });
   await prisma.setting.upsert({

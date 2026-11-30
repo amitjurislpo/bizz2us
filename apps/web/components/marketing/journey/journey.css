@@ -1,0 +1,171 @@
+/* Home page journey section (container + constellation + skyline).
+   Source of truth: docs/design/final/journey/Juris_USA_Journey_Section_FINAL.html */
+.jy-track {
+  position: relative;
+  height: 420vh;
+}
+.jy-stage {
+  /* Pinned just below the site header (--jy-head is set by JourneyEnhancer). */
+  position: sticky;
+  top: var(--jy-head, 0px);
+  height: calc(100vh - var(--jy-head, 0px));
+  overflow: hidden;
+  background:
+    radial-gradient(
+      900px 500px at 80% 0%,
+      rgba(59, 130, 246, 0.14),
+      transparent 60%
+    ),
+    radial-gradient(
+      700px 500px at 0% 100%,
+      rgba(34, 211, 238, 0.08),
+      transparent 60%
+    ),
+    #05070d;
+}
+.jy-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.jy-card {
+  transition:
+    opacity 0.5s,
+    transform 0.5s;
+}
+.jy-day {
+  position: absolute;
+  left: 36px;
+  bottom: 40px;
+  z-index: 3;
+}
+.jy-day small {
+  display: block;
+  font:
+    700 10.5px "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.18em;
+  color: #94a3b8;
+}
+.jy-day b {
+  display: block;
+  font:
+    800 64px/1 Sora,
+    Inter,
+    system-ui,
+    sans-serif;
+  color: #f1f5f9;
+  letter-spacing: -0.03em;
+}
+.jy-prog {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #3b82f6, #22d3ee);
+  box-shadow: 0 0 12px #22d3ee;
+  z-index: 3;
+}
+.jy-mlist {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* Desktop renders the site at 90% (#app { zoom: .9 } in final.css). Undo it here so the pinned
+   stage fills the screen and the scroll length matches the design. */
+@media (min-width: 1001px) {
+  .jy-track {
+    height: calc(420vh / 0.9);
+  }
+  .jy-stage {
+    top: calc(var(--jy-head, 0px) / 0.9);
+    height: calc((100vh - var(--jy-head, 0px)) / 0.9);
+  }
+  .jy-day {
+    zoom: 1.1111;
+  }
+}
+@media (max-width: 900px) {
+  .jy-day b {
+    font-size: 44px;
+  }
+}
+@media (max-width: 700px) {
+  .jy-svg {
+    height: 30% !important;
+    top: 12% !important;
+  }
+  #jyCards {
+    display: none;
+  }
+  .jy-mlist {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 41%;
+    z-index: 3;
+  }
+  .jy-mlist li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(13, 19, 36, 0.7);
+    opacity: 0.35;
+    transition: 0.4s;
+  }
+  .jy-mlist li.on {
+    opacity: 1;
+    border-color: rgba(125, 211, 252, 0.45);
+    box-shadow: 0 0 18px rgba(34, 211, 238, 0.15);
+  }
+  .jy-mlist i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #1e293b;
+    flex: none;
+    transition: 0.4s;
+  }
+  .jy-mlist li.on i {
+    background: #22d3ee;
+    box-shadow: 0 0 10px #22d3ee;
+  }
+  .jy-mlist b {
+    font:
+      700 13.5px Sora,
+      Inter,
+      sans-serif;
+    color: #f1f5f9;
+    display: block;
+  }
+  .jy-mlist small {
+    font:
+      500 11px "JetBrains Mono",
+      monospace;
+    color: #22d3ee;
+  }
+  .jy-day {
+    bottom: auto !important;
+    top: 14px;
+  }
+  .jy-day b {
+    font-size: 36px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jy-card,
+  .jy-mlist li,
+  .jy-mlist i {
+    transition: none !important;
+  }
+}

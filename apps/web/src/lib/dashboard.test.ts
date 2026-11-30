@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   activeServices,
+  bankHelpUnlocked,
   badgeCounts,
   cumulativeSpend,
   openTasks,
@@ -324,5 +325,35 @@ describe("badgeCounts", () => {
         4,
       ),
     ).toEqual({ orders: 2, documents: 4 });
+  });
+});
+
+describe("bankHelpUnlocked", () => {
+  it("stays locked before the state approves the company", () => {
+    for (const status of [
+      "DRAFT",
+      "PAID",
+      "DETAILS_PENDING",
+      "READY_FOR_REVIEW",
+      "FILING_SUBMITTED",
+    ]) {
+      expect(bankHelpUnlocked([order({ status })])).toBe(false);
+    }
+  });
+  it("unlocks once a formation order is approved by the state or later", () => {
+    for (const status of ["APPROVED_BY_STATE", "EIN_RECEIVED", "COMPLETED"]) {
+      expect(bankHelpUnlocked([order({ status })])).toBe(true);
+    }
+  });
+  it("ignores non-formation orders", () => {
+    expect(
+      bankHelpUnlocked([order({ kind: "SERVICES", status: "COMPLETED" })]),
+    ).toBe(false);
+    expect(
+      bankHelpUnlocked([order({ kind: "GLOBAL", status: "COMPLETED" })]),
+    ).toBe(false);
+  });
+  it("is locked with no orders", () => {
+    expect(bankHelpUnlocked([])).toBe(false);
   });
 });

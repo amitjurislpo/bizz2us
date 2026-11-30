@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { auth } from "../../../auth";
 import { FinalPage } from "../../../components/marketing/final/Shell";
 import { FINAL_PAGES } from "../../../components/marketing/final/generated";
+import { bankHelpUnlockedFor } from "../../../src/lib/portal-server";
 
 export const metadata: Metadata = {
   title: "Start your US company | Juris Consultants USA",
@@ -32,11 +33,17 @@ export default async function Page({
     );
   }
 
+  const bankUnlocked =
+    session.user.role === "CUSTOMER"
+      ? await bankHelpUnlockedFor(session.user.id)
+      : false;
+
   return (
     <FinalPage
       account={{
         name: session.user.name ?? "",
         email: session.user.email ?? "",
+        bankUnlocked,
       }}
       html={FINAL_PAGES.start}
       page="start"

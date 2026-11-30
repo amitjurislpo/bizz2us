@@ -28,18 +28,17 @@ const LAYOUTS_OLD = [
 
 /* ================= DATA (from current website) ================= */
 const SERVICES = {
-  llc:{name:'US LLC Formation',group:'Start',price:'$249',unit:'+ state fee',time:'~7 business days',desc:'LLC in Delaware, Wyoming, Texas and 6 more states. The simplest way to own a US company from anywhere in the world.',who:'E-commerce sellers, IT services, freelancers and consultants billing US clients.',incl:['Name availability check (LLC)','Articles of organization','Basic operating agreement','State filing','Email support'],good:['You don’t need to be a US citizen or visit the US','Owners can live anywhere','EIN is a separate step ($80)','Not sure LLC is right? Talk to an expert'],plan:'starter'},
+  llc:{name:'US LLC Formation',group:'Start',price:'$249',unit:'+ state fee',time:'~7 business days',desc:'LLC in Delaware, Wyoming, Texas and 6 more states. The simplest way to own a US company from anywhere in the world.',who:'E-commerce sellers, IT services, freelancers and consultants billing US clients.',incl:['Name availability check (LLC)','Articles of organization','Basic operating agreement','State filing','Email support'],good:['You don’t need to be a US citizen or visit the US','Owners can live anywhere','EIN is a separate step ($80)','Not sure LLC is right? Compare it with a C-Corp'],plan:'starter'},
   ccorp:{name:'US C-Corp Formation',group:'Start',price:'$849',unit:'+ state fee',time:'~7 business days',desc:'C-Corporation for startups that plan to raise money from investors.',who:'Startups and founders planning to raise investment or issue shares.',incl:['Name availability check for C-Corp','C-Corp formation','Bylaws & certificates','Articles of incorporation','Registered agent (1 year)','EIN included','State filing'],good:['Investors usually prefer a Delaware C-Corp','You can issue shares to co-founders','Owners can live anywhere'],plan:'premium'},
   ein:{name:'EIN & Tax Registration',group:'Start',price:'$80',unit:'one-time',time:'[timeline to confirm]',desc:'Your US tax ID from the IRS — needed for a bank account, payments and taxes.',who:'Every new US company, and existing companies without an EIN.',incl:['Preparation of IRS Form SS-4','Filing with the IRS','EIN letter shared in your dashboard'],good:['No SSN needed','Required to open a US bank account']},
   agent:{name:'Registered Agent',group:'Start',price:'[Price]',unit:'per year',time:'Yearly',desc:'The official address in your state where legal notices are received.',who:'Every US company (required in each state).',incl:['Registered address in your state','Legal notices scanned & forwarded','Compliance reminders'],good:['Included for 1 year in the Premium plan']},
-  bank:{name:'Bank Account Assistance',group:'Run',price:'$100',unit:'one-time',time:'After EIN',desc:'Help opening a US business bank account, step by step.',who:'New companies that have their EIN.',incl:['Document checklist','Application support','Follow-up until approved'],good:['Needs your EIN first']},
+  bank:{name:'Bank Account Assistance',group:'Run',price:'$100',unit:'one-time',time:'After formation',desc:'Unlocks in your dashboard once your company is formed with us.',who:'Companies we have formed, once the state has approved them.',incl:['Document checklist','Application support','Follow-up until approved'],good:['Needs your EIN first']},
   mailbox:{name:'Virtual Address & Mailbox',group:'Run',price:'$25',unit:'per month',time:'Monthly',desc:'A US mailing address with scanned mail in your dashboard.',who:'Founders who need a US address for mail and websites.',incl:['US mailing address','Mail scanned and uploaded','Forwarding on request'],good:['Cancel any time <span class="ph">[confirm terms]</span>']},
   office:{name:'Physical Office Address',group:'Run',price:'$200',unit:'per month',time:'Monthly',desc:'A real office address for bank and platform verifications.',who:'Sellers and companies that need a verifiable physical address.',incl:['Physical US office address','Usable for verifications'],good:['Useful for marketplace and bank checks']},
   books:{name:'Accounting & Bookkeeping',group:'Run',price:'$200',unit:'per month',time:'Monthly',desc:'Monthly books kept by our accounting team.',who:'Companies with regular US income and expenses.',incl:['Monthly bookkeeping','Reports in your dashboard','Year-end ready books'],good:['Makes tax filing simple']},
   warehouse:{name:'Warehousing & Fulfilment',group:'Grow',price:'$49',unit:'one-time',time:'[timeline to confirm]',desc:'Store and ship your products from New York, Texas or California.',who:'E-commerce and import-export sellers shipping to US customers.',incl:['Warehousing in NY, TX or CA','Order processing & fulfilment','<span class="ph">[What the $49 covers vs ongoing fees]</span>'],good:['Only warehousing questions are asked — no company-formation form'],plan:'warehouse'},
   compliance:{name:'Compliance & Annual Filings',group:'Grow',price:'[Price]',unit:'per year',time:'Yearly',desc:'Annual reports and state filings, done on time.',who:'Every active US company.',incl:['Annual report filing','Deadline reminders'],good:['Avoid state penalties']},
-  tax:{name:'US Tax Filing',group:'Grow',price:'[Price]',unit:'per year',time:'Yearly',desc:'Federal and state tax returns for your US company.',who:'Every US company with an EIN.',incl:['Federal return','State return where needed'],good:['Prepared with your bookkeeping data']},
-  expert:{name:'Talk to an Expert',group:'Help',price:'$49',unit:'30 minutes',time:'30 min call',desc:'A paid 30-minute call to plan your structure, state and next steps.',who:'Anyone unsure which company type or state to choose.',incl:['30-minute video call','Structure & state recommendation','Written next steps'],good:['Booked after payment']}
+  tax:{name:'US Tax Filing',group:'Grow',price:'[Price]',unit:'per year',time:'Yearly',desc:'Federal and state tax returns for your US company.',who:'Every US company with an EIN.',incl:['Federal return','State return where needed'],good:['Prepared with your bookkeeping data']}
 };
 const STATES = [{n:'Wyoming',fee:103.75},{n:'Texas',fee:310},{n:'Delaware',fee:90},{n:'Florida',fee:125},{n:'Nevada',fee:425},{n:'New York',fee:200},{n:'California',fee:70},{n:'New Mexico',fee:50},{n:'Washington',fee:200}];
 const PLANS = {
@@ -359,23 +358,6 @@ HEROES.push(
   </div></div></section>`]
 );
 
-/* ================= v3: SCROLL SCENES ================= */
-const MILES=[[.02,'DAY 0 · 5 MIN','Tell us about you','Name, email, phone'],[.2,'DAY 0 · 2 MIN','Choose plan & pay','See the total first'],[.4,'DAY 1','Expert review','We check every detail'],[.62,'DAY 1 – 7','Filed with the state','Your company is formed'],[.82,'AFTER FORMATION','EIN from the IRS','[timeline to confirm]'],[.99,'AFTER EIN','US bank account','Ready to do business']];
-const ST_PATH_MAP='M154 257 C 420 470, 780 470, 1018 197';
-const ST_PATH='M90 560 C 300 560, 330 300, 520 330 S 760 600, 900 400 S 1050 190, 1110 170';
-function storyHTML(){const SP=ANIM.s===8?ST_PATH_MAP:ST_PATH;return `<section class="story sm${ANIM.s}" id="story" data-chg="21"><div class="story-stage">
- ${ANIM.s===9?'<div class="ghost" id="stGhost">WORLD → USA · WORLD → USA · WORLD → USA</div>':'<canvas class="cv cv-full st-bg" aria-hidden="true"></canvas>'}
- <div class="speed">BUSINESS DAY<b id="stDay">00</b>OF ~7 TO FORM</div>
- <div class="head"><span class="eyebrow">Scroll to launch</span><h2 style="margin-top:8px">Watch your company travel from India to the USA</h2></div>
- <svg class="route-svg" viewBox="0 0 1200 700" preserveAspectRatio="none" aria-hidden="true">
-  <defs><linearGradient id="stg" x1="0" x2="1"><stop offset="0" style="stop-color:var(--amber)"/><stop offset="1" style="stop-color:var(--blue)"/></linearGradient></defs>
-  <path id="stPath" d="${SP}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="2" stroke-dasharray="6 10" vector-effect="non-scaling-stroke"/>
-  <path id="stTrail" d="${SP}" fill="none" stroke="url(#stg)" stroke-width="3.4" stroke-linecap="round"/></svg>
- <span class="city" style="left:3%;top:84%">INDIA</span><span class="city" id="stUsa" style="right:3%;top:16%">USA</span>
- ${MILES.map((m,i)=>`<div class="ms" data-at="${m[0]}" data-i="${i}"><small>${m[1]}</small><b>${m[2]}</b><span>${m[3].startsWith('[')?'<span class="ph">'+m[3]+'</span>':m[3]}</span></div>`).join('')}
- <div class="file-dot" id="stFile"><b class="fd-plane">${PLANE_ICON}</b><small>YOUR COMPANY</small></div>
- <div class="hint">SCROLL ↓</div><div class="pbar"><i id="stBar"></i></div>
-</div></section>`;}
 const PLANE_SVG=`<svg class="plane" viewBox="0 0 440 300" aria-hidden="true" style="overflow:visible"><defs>
  <linearGradient id="pfus" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#E8EDF5"/><stop offset="1" stop-color="#8E9CB4"/></linearGradient>
  <linearGradient id="pwing" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B9C5D8"/><stop offset="1" stop-color="#F3F6FB"/></linearGradient>
@@ -412,20 +394,14 @@ function stackHTML(){return `<section class="stack m${ANIM.d}" id="stack" data-c
 /* ================= v3: FX ENGINE ================= */
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 function fxUpdate(){const vh=innerHeight;
- const st=$('#story');if(st){const r=st.getBoundingClientRect(),p=clamp(-r.top/(r.height-vh));
-  const path=$('#stPath'),trail=$('#stTrail');if(path){const L=path.getTotalLength();trail.style.strokeDasharray=L;trail.style.strokeDashoffset=L*(1-p);const pt=path.getPointAtLength(L*p);const f=$('#stFile');f.style.left=(pt.x/12)+'%';f.style.top=(pt.y/7)+'%';const pa=path.getPointAtLength(Math.max(0,L*p-2)),pb=path.getPointAtLength(Math.min(L,L*p+2)),sw=st.clientWidth/1200,sh=innerHeight/700,fp=$('.fd-plane',f);if(fp)fp.style.transform=`rotate(${Math.atan2((pb.y-pa.y)*sh,(pb.x-pa.x)*sw)}rad)`;}
-  $('#stDay').textContent=String(Math.round(p*7)).padStart(2,'0');$('#stBar').style.width=(p*100)+'%';const hd=$('#story .head'),ho=clamp(1-(p-.06)*7);if(hd){hd.style.opacity=ho;hd.style.transform=`translateY(${(1-ho)*-30}px)`;}const us=$('#stUsa');if(us)us.style.opacity=1-ho;
-  $$('#story .ms').forEach(m=>m.classList.toggle('on',p>=(+m.dataset.at)-0.03));}
  const fl=$('#fly');if(fl){const r=fl.getBoundingClientRect(),p=clamp((vh-r.top)/(vh+r.height)),W=fl.clientWidth;const pl=$('.plane',fl);pl.style.transform=ANIM.f===7?`translateX(${-520+p*(W+620)}px) translateY(${fl.clientHeight*(.34-p*.78)}px) rotate(-15deg) scale(${.8+p*.35})`:`translateX(${-480+p*(W+700)}px) translateY(${(p-.5)*-60}px) rotate(${-6+p*10}deg)`;
   $$('.cloud',fl).forEach(c=>c.style.transform=`translateX(${(0.5-p)*(+c.dataset.s)*W*0.6}px)`);$('.fly-text',fl).style.opacity=clamp(1-Math.abs(p-.5)*2.2,0.15,1);}
  const sk=$('#stack');if(sk){const r=sk.getBoundingClientRect(),p=clamp(-r.top/(r.height-vh));const n=Math.min(5,Math.floor(p*6.2));
   $$('#skPile .sdoc').forEach((d,i)=>{const on=i<n;d.classList.toggle('in',on);d.style.setProperty('--k',on?1:0);});const pile=$('#skPile');if(pile)pile.style.setProperty('--spin',(-p*360)+'deg');$('#skCount').textContent=n;}
  $$('.ghost-word').forEach(g=>{const r=g.parentElement.getBoundingClientRect(),p=(vh-r.top)/(vh+r.height);g.style.transform=`translateX(${-p*30}%)`;});
  const sc=$('#stickyCta');if(sc)sc.classList.toggle('show',scrollY>700&&parseHash().page==='home');}
-function initStory(){$$('#story .ms').forEach(m=>{const path=$('#stPath');if(!path)return;const L=path.getTotalLength(),pt=path.getPointAtLength(L*(+m.dataset.at));const i=+m.dataset.i;
-  const half=((m.offsetWidth||230)/2+10)/innerWidth*100;m.style.left=clamp(pt.x/12,Math.max(9,half),Math.min(91,100-half))+'%';m.style.top=`calc(${pt.y/7}% + ${i%2?26:-118}px)`;});}
 let fxTick=false;addEventListener('scroll',()=>{if(!fxTick){fxTick=true;requestAnimationFrame(()=>{fxTick=false;fxUpdate();});}},{passive:true});
-addEventListener('resize',()=>{initStory();fxUpdate();});
+addEventListener('resize',fxUpdate);
 
 /* custom cursor */
 (function(){if(matchMedia('(pointer:coarse)').matches)return;const ring=document.createElement('div'),dot=document.createElement('div');ring.className='cur-ring';dot.className='cur-dot';document.body.append(ring,dot);
@@ -626,33 +602,6 @@ function startGlobe2(cv){if(cv.dataset.on)return;cv.dataset.on=1;const M=ANIM.g;
   if(M!==9){drawRing(true);}const si=Math.floor((now*6)%120),sq=ring[si];if(M!==9&&sq[2]>=0||Math.hypot(sq[0],sq[1])>1){const s=scr(sq);ctx.fillStyle='#fff';ctx.shadowColor=rgba(c1,1);ctx.shadowBlur=12;ctx.beginPath();ctx.arc(s[0],s[1],2.6,0,7);ctx.fill();ctx.shadowBlur=0;}
  })();}
 
-/* ================= v3.1: STORY BACKGROUND (warp road) ================= */
-function startStoryBg(cv){if(cv.dataset.on)return;cv.dataset.on=1;if(ANIM.s>0)return startStoryAlt(cv,ANIM.s);const ctx=cv.getContext('2d');let col=themeCols(),fr=0,off=0,last=performance.now();
- const P=Array.from({length:240},()=>({x:(Math.random()-.5)*2.2,y:(Math.random()-.5)*1.2,z:Math.random()}));
- (function tick(){if(!cv.isConnected)return;requestAnimationFrame(tick);const r=cv.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||!r.width)return;
-  const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;fxSpeed*=.94;
-  const dpr=Math.min(2,devicePixelRatio||1),W=r.width,H=r.height;if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
-  if(fr++%40===0)col=themeCols();const {c1,c2,c3}=col;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
-  const sp=.08+fxSpeed*.55;off=(off+dt*(.35+fxSpeed*2.2))%1;
-  const hy=H*.6,vx=W/2;
-  /* horizon glow */
-  let g=ctx.createLinearGradient(0,hy-120,0,hy+60);g.addColorStop(0,rgba(c3,0));g.addColorStop(.7,rgba(c3,.16));g.addColorStop(.85,rgba(c2,.18));g.addColorStop(1,rgba(c3,0));ctx.fillStyle=g;ctx.fillRect(0,hy-120,W,180);
-  ctx.strokeStyle=rgba(c1,.35);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,hy);ctx.lineTo(W,hy);ctx.stroke();
-  /* perspective floor */
-  ctx.save();ctx.beginPath();ctx.rect(0,hy,W,H-hy);ctx.clip();
-  for(let i=-16;i<=16;i++){const xb=vx+i*W*.09;ctx.strokeStyle=rgba(c1,i===0?.0:.10);ctx.beginPath();ctx.moveTo(vx+i*6,hy);ctx.lineTo(xb,H);ctx.stroke();}
-  for(let j=0;j<16;j++){const d=(j+off)/16,y=hy+(H-hy)*d*d;ctx.strokeStyle=rgba(c1,.03+.22*d);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
-  /* centre lane dashes */
-  for(let j=0;j<10;j++){const d=((j+off*2)%10)/10,d2=Math.min(1,d+.04),y1=hy+(H-hy)*d*d,y2=hy+(H-hy)*d2*d2;ctx.strokeStyle=rgba(c2,.15+.5*d);ctx.lineWidth=1+d*4;ctx.beginPath();ctx.moveTo(vx,y1);ctx.lineTo(vx,y2);ctx.stroke();}
-  ctx.restore();ctx.lineWidth=1;
-  /* speed streaks */
-  for(const p of P){const z0=p.z;p.z-=dt*sp;if(p.z<=.03){p.z=1;p.x=(Math.random()-.5)*2.2;p.y=(Math.random()-.5)*1.2;continue;}
-   const s=k=>[vx+p.x/k*W*.18,hy*.82+p.y/k*H*.18],a=s(p.z),b=s(Math.min(1,p.z+.02+fxSpeed*.05));
-   if(a[1]>hy+10&&p.y>0)continue;ctx.strokeStyle=rgba(p.x>0?c1:c2,(1-p.z)*.55);ctx.lineWidth=(1-p.z)*1.8;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
-  /* vignette */
-  g=ctx.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- })();}
-
 /* ================= v3.1: REALISTIC CLOUD TEXTURES ================= */
 const CLOUD_TEX=[];
 function cloudTex(seed,w=420,h=200){let s=seed*9301+49297;const rnd=()=>(s=(s*9301+49297)%233280)/233280;
@@ -677,7 +626,7 @@ const fx2io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.f
    (function st(){const k=Math.min(1,(performance.now()-t0)/1100),e2=1-Math.pow(1-k,3);t.textContent=pre+'$'+Math.round(to*e2).toLocaleString('en-US')+post;if(k<1)requestAnimationFrame(st);})();}
  }),{threshold:.3}):null;
 function fx2(root){
- $$('.cv-globe',root).forEach(startGlobe2);$$('.st-bg',root).forEach(startStoryBg);if($('#fly',root))paintClouds(root);fx3(root);
+ $$('.cv-globe',root).forEach(startGlobe2);if($('#fly',root))paintClouds(root);fx3(root);
  if(!fx2io)return;
  $$('.sec h2, .stack h2',root).forEach(h=>{if(h.dataset.split||h.children.length||!h.textContent.trim())return;h.dataset.split=1;h.classList.add('wsplit');
   h.innerHTML=h.textContent.trim().split(/\s+/).map((w,i)=>`<span class="w"><span style="transition-delay:${i*55}ms">${esc(w)}</span></span>`).join(' ');fx2io.observe(h);});
@@ -848,38 +797,8 @@ function startFlyMap(cv){if(cv.dataset.on)return;cv.dataset.on=1;const ctx=cv.ge
   ctx.font='700 12px ui-monospace,Menlo,monospace';ctx.textAlign='left';ctx.fillStyle=rgba(c1,.9);ctx.fillText(`FLIGHT JC-001 · ${Math.round(t*100)}% · ${t>=1?'LANDED ✓':'EN ROUTE'}`,mx,H-24);
  })();}
 
-/* ---------- Story backgrounds 2–5 ---------- */
-const RAIN_CH='$₹01LLCEINUSA→✓'.split('');
-function storyProg(){const st=$('#story');if(!st)return 0;const r=st.getBoundingClientRect();return clamp(-r.top/(r.height-innerHeight));}
-function startStoryAlt(cv,M){const ctx=cv.getContext('2d');let col=themeCols(),fr=0,last=performance.now(),W0=0;
- let stars=[],parts=[],rain=[],nodes=[];const mapDots=M===8?flatDots(40,330,-60,80,2.2):null;
- (function tick(){if(!cv.isConnected)return;requestAnimationFrame(tick);const r=cv.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||!r.width)return;
-  const nowMs=performance.now(),dt=Math.min(.05,(nowMs-last)/1000),now=nowMs/1000;last=nowMs;fxSpeed*=.94;
-  const dpr=Math.min(2,devicePixelRatio||1),W=r.width,H=r.height;if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
-  if(W0!==W){W0=W;stars=Array.from({length:380},()=>({x:Math.random()*W,y:Math.random()*H,l:Math.random(),tw:Math.random()*6}));parts=Array.from({length:700},()=>({x:Math.random()*W,y0:Math.random()*H,ph:Math.random()*6,sp:.4+Math.random(),c:Math.random()}));rain=Array.from({length:Math.ceil(W/20)},()=>({y:Math.random()*H,sp:60+Math.random()*140,ch:Array.from({length:12},()=>RAIN_CH[Math.floor(Math.random()*RAIN_CH.length)])}));nodes=Array.from({length:110},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3}));}
-  if(fr++%40===0)col=themeCols();const {c1,c2,c3}=col;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);const p=storyProg();
-  if(M===1){[[.25,.35,c3,.22],[.7,.6,c2,.12],[.55,.25,c1,.12]].forEach(([x,y,c,a],i)=>{const gx=W*(x+.06*Math.sin(now*.07+i*2)-p*.15),gy=H*(y+.05*Math.cos(now*.06+i)),R=Math.max(W,H)*.45;const g=ctx.createRadialGradient(gx,gy,0,gx,gy,R);g.addColorStop(0,rgba(c,a));g.addColorStop(1,rgba(c,0));ctx.fillStyle=g;ctx.fillRect(0,0,W,H);});
-   for(const s of stars){s.x-=(.05+s.l*.6)*(1+fxSpeed*6);if(s.x<0)s.x+=W;const sz=.6+s.l*1.8;ctx.globalAlpha=(.25+.6*s.l)*(.6+.4*Math.sin(now*2+s.tw));ctx.fillStyle=s.l>.92?rgba(c1,1):'#fff';ctx.fillRect(s.x,s.y,sz,sz);if(fxSpeed>.3&&s.l>.6){ctx.fillRect(s.x,s.y,sz+fxSpeed*10*s.l,sz*.6);}}ctx.globalAlpha=1;}
-  if(M===2){for(const q of parts){const x0=q.x;q.x+=q.sp*(1.2+fxSpeed*8);if(q.x>W){q.x=0;continue;}const f=x=>q.y0+Math.sin(x*.004+now*.6+q.ph)*40+Math.sin(x*.011+q.ph)*14;const t=q.x/W;const cc=[c2[0]+(c1[0]-c2[0])*t,c2[1]+(c1[1]-c2[1])*t,c2[2]+(c1[2]-c2[2])*t];
-    ctx.strokeStyle=rgba(cc,.15+.35*q.c);ctx.lineWidth=.6+q.c*1.4;ctx.beginPath();ctx.moveTo(q.x-8-q.sp*6,f(q.x-8-q.sp*6));ctx.lineTo(q.x,f(q.x));ctx.stroke();}}
-  if(M===3){for(let i=0;i<5;i++){const base=H*(.22+i*.14),A=40+i*12,cc=[c1,c3,c2,c1,c3][i];ctx.beginPath();for(let x=0;x<=W;x+=12){const y=base+Math.sin(x*.0035+now*(.25+i*.07)+i)*A+Math.sin(x*.009-now*.4+i*2)*A*.35;x?ctx.lineTo(x,y):ctx.moveTo(x,y);}
-    const g=ctx.createLinearGradient(0,base-A,0,base+H*.3);g.addColorStop(0,rgba(cc,.16));g.addColorStop(1,rgba(cc,0));ctx.save();ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fillStyle=g;ctx.globalAlpha=.7;ctx.fill();ctx.restore();
-    ctx.beginPath();for(let x=0;x<=W;x+=12){const y=base+Math.sin(x*.0035+now*(.25+i*.07)+i)*A+Math.sin(x*.009-now*.4+i*2)*A*.35;x?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.strokeStyle=rgba(cc,.5);ctx.lineWidth=1.5;ctx.shadowColor=rgba(cc,1);ctx.shadowBlur=14;ctx.stroke();ctx.shadowBlur=0;}}
-  if(M===4){const s=30,hw=s*Math.sqrt(3),front=p*W*1.1;ctx.lineWidth=1;for(let row=-1;row*s*1.5<H+s;row++)for(let col2=-1;col2*hw<W+hw;col2++){const x=col2*hw+(row%2?hw/2:0),y=row*s*1.5;const d=Math.abs(x-front),glow=Math.max(0,1-d/220),passed=x<front?.10:0,tw=.03+.05*Math.max(0,Math.sin(now*1.3+x*.05+y*.08));
-    ctx.beginPath();for(let k=0;k<6;k++){const a=Math.PI/3*k+Math.PI/6,px=x+s*.92*Math.cos(a),py=y+s*.92*Math.sin(a);k?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.closePath();
-    const cc=x<front?c2:c1;ctx.strokeStyle=rgba(c1,.07+glow*.5);ctx.stroke();if(glow+passed+tw>.04){ctx.fillStyle=rgba(cc,glow*.35+passed*.6+tw);ctx.fill();}}
-   const g=ctx.createLinearGradient(front-60,0,front+60,0);g.addColorStop(0,rgba(c1,0));g.addColorStop(.5,rgba(c1,.35));g.addColorStop(1,rgba(c1,0));ctx.fillStyle=g;ctx.fillRect(front-60,0,120,H);}
-  if(M===5){ctx.font='600 14px ui-monospace,Menlo,monospace';ctx.textAlign='center';rain.forEach((c,i)=>{c.y+=c.sp*dt*(1+fxSpeed*3);if(c.y-12*18>H)c.y=-20;const x=i*20+10;for(let j=0;j<12;j++){const y=c.y-j*18;if(y<-20||y>H+20)continue;if(Math.random()<.02)c.ch[j]=RAIN_CH[Math.floor(Math.random()*RAIN_CH.length)];const cc=x/W<p?c2:c1;ctx.fillStyle=j===0?'#fff':rgba(cc,(1-j/12)*.45);ctx.fillText(c.ch[j],x,y);}});}
-  if(M===6){for(let i=0;i<6;i++){const ox=W*(.08+i*.168),oy=H+20,ang=-Math.PI/2+Math.sin(now*(.35+i*.05)+i*1.7)*.55,len=H*1.4,sp=.07,cc=i%2?c2:c1;const g=ctx.createLinearGradient(ox,oy,ox+Math.cos(ang)*len,oy+Math.sin(ang)*len);g.addColorStop(0,rgba(cc,.28));g.addColorStop(1,rgba(cc,0));ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ox+Math.cos(ang-sp)*len,oy+Math.sin(ang-sp)*len);ctx.lineTo(ox+Math.cos(ang+sp)*len,oy+Math.sin(ang+sp)*len);ctx.closePath();ctx.fill();}
-   const g=ctx.createLinearGradient(0,H*.7,0,H);g.addColorStop(0,rgba(c3,0));g.addColorStop(1,rgba(c3,.25));ctx.fillStyle=g;ctx.fillRect(0,H*.7,W,H*.3);}
-  if(M===7){const front=p*W*1.05;for(const n of nodes){n.x+=n.vx;n.y+=n.vy;if(n.x<0||n.x>W)n.vx*=-1;if(n.y<0||n.y>H)n.vy*=-1;}
-   for(let i=0;i<nodes.length;i++){const a=nodes[i];for(let j=i+1;j<nodes.length;j++){const b=nodes[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<150){const lit=(a.x<front&&b.x<front);ctx.strokeStyle=rgba(lit?c2:c1,(1-d/150)*(lit?.55:.18));ctx.lineWidth=lit?1.2:.8;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}}
-   for(const n of nodes){const lit=n.x<front;ctx.fillStyle=rgba(lit?c2:c1,lit?.95:.5);ctx.beginPath();ctx.arc(n.x,n.y,lit?2.6:1.8,0,7);ctx.fill();}}
-  if(M===8){const inBox=(u,v)=>u>.06&&u<.2&&v>.33&&v<.52,usBox=(u,v)=>u>.67&&u<.87&&v>.22&&v<.4;for(const d of mapDots){const x=d[0]*W,y=d[1]*H,ii=inBox(d[0],d[1]),uu=usBox(d[0],d[1]);ctx.fillStyle=ii?rgba(c2,.75+.25*Math.sin(now*3+d[2]*9)):uu?rgba(c1,p>.9?.95:.55):rgba(c1,.18);ctx.beginPath();ctx.arc(x,y,ii||uu?2.2:1.6,0,7);ctx.fill();}}
-  const g=ctx.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.4)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- })();}
 function fx3(root){$$('#lboard',root).forEach(startLiveBoard);const fl=$('#fly',root);if(fl){$$('.fly-map',fl).forEach(startFlyMap);flyExtrasUpdate();}
- const g=$('#stGhost');if(g){const upd=()=>{if(!g.isConnected)return;g.style.transform=`translate(${-storyProg()*45}%,-50%)`;};addEventListener('scroll',upd,{passive:true});upd();}}
+}
 
 /* ---------- cursor modes ---------- */
 (function(){if(matchMedia('(pointer:coarse)').matches)return;const ring=$('.cur-ring');if(!ring)return;ring.innerHTML='<i class="cur-in"></i>';
@@ -919,7 +838,7 @@ function startLiveBoard(sec){if(sec.dataset.on)return;sec.dataset.on=1;const row
 
 /* ================= MEGA ================= */
 function buildMega(){
-  const g={Start:[],Run:[],Grow:[],Help:[]};
+  const g={Start:[],Run:[],Grow:[]};
   Object.entries(SERVICES).forEach(([id,s])=>g[s.group].push(`<a href="#/service/${id}">${s.name}<small>${s.price} ${s.unit}</small></a>`));
   $('#mega').innerHTML=Object.entries(g).map(([k,l])=>`<div><h5>${k}</h5>${l.join('')}</div>`).join('')+`<div class="foot"><span class="muted">Not sure what you need? <a href="/contacts">Talk to an expert</a></span><a class="btn btn-primary btn-sm" href="#/services">See all services</a></div>`;
 }
@@ -927,10 +846,10 @@ function buildMega(){
 /* ================= SHARED BLOCKS ================= */
 function svcCards(f){return Object.entries(SERVICES).filter(([,s])=>!f||f==='All'||s.group===f).map(([id,s])=>`
  <a class="card svc reveal" href="#/service/${id}"><div class="top"><span class="pill">${s.group}</span><span class="muted" style="font-size:13px">${s.time}</span></div><h3>${s.name}</h3><p class="desc">${s.desc}</p>
- <div class="bottom"><span class="price">From <b>${s.price}</b> ${s.unit}</span><span style="font-weight:600;color:var(--blue);display:flex;gap:4px;align-items:center">Learn more ${ICON.arrow}</span></div></a>`).join('');}
+ <div class="bottom"><span></span><span style="font-weight:600;color:var(--blue);display:flex;gap:4px;align-items:center">Learn more ${ICON.arrow}</span></div></a>`).join('');}
 function servicesBlock(id){return `<section class="sec" id="${id}" data-chg="7" data-ghost="SERVICES" style="overflow:hidden"><div class="ghost-word" aria-hidden="true">SERVICES · SERVICES · SERVICES</div><div class="container">
  <div class="sec-head"><span class="eyebrow">Our services</span><h2>See what’s included before you pay</h2><p>Every service has its own page with details, timelines and FAQs.</p></div>
- <div class="tabs">${['All','Start','Run','Grow','Help'].map((t,i)=>`<button type="button" class="tab ${i?'':'on'}" data-filter="${t}">${t}</button>`).join('')}</div>
+ <div class="tabs">${['All','Start','Run','Grow'].map((t,i)=>`<button type="button" class="tab ${i?'':'on'}" data-filter="${t}">${t}</button>`).join('')}</div>
  <div class="grid g3 svc-grid">${svcCards('All')}</div></div></section>`;}
 function faqBlock(id,plain){const f=[
  ['Do I need to be a U.S. citizen to start a business?','No. Founders living anywhere in the world can own a US LLC or C-Corp. You don’t need to visit the US.'],
@@ -998,9 +917,12 @@ const REQ_IDS=['oName','oEmail','oPhone','oNeed','cfName','cfEmail','cfPhone','c
 function markReq(){REQ_IDS.forEach(id=>{const l=document.querySelector('label[for='+id+']'),i=document.getElementById(id);if(l)l.classList.add('req');if(i)i.setAttribute('aria-required','true');});}
 function setErr(input,msg){const f=input.closest('.field');f.classList.toggle('err',!!msg);$('.msg',f).textContent=msg||'';return !msg;}
 let FEE_CONSULT=49;
-const isConsult=()=>state.flow==='expert'||state.flow==='global';
+const isConsult=()=>state.flow==='global';
+/* Bank account help is sold only after the customer's company is formed with us (the server checks it again). */
+const bankOk=()=>state.flow==='manage'&&!!state.bankUnlocked;
+const addonOn=a=>a.id!=='bank'||bankOk();
 function obTotals(){const manage=state.flow==='manage',p=manage?{name:'Existing company services',sub:'',price:0,form:false}:PLANS[state.plan],st=STATES.find(s=>s.n===state.st),showFee=!manage&&p.form,fee=showFee?st.fee:0,einInc=!manage&&state.plan==='premium';let one=0,mo=0,lines=[];
- if(p.form||manage)ADDONS.forEach(a=>{if(state.add[a.id]&&!(a.id==='ein'&&einInc)){one+=a.one||0;mo+=a.mo||0;lines.push([a.n,a.one?money(a.one):money(a.mo)+'/mo']);}});
+ if(p.form||manage)ADDONS.forEach(a=>{if(addonOn(a)&&state.add[a.id]&&!(a.id==='ein'&&einInc)){one+=a.one||0;mo+=a.mo||0;lines.push([a.n,a.one?money(a.one):money(a.mo)+'/mo']);}});
  return {p,st,fee,showFee,one,mo,lines,manage,einInc,total:p.price+(fee||0)+one+mo};}
 function summaryHTML(){if(isConsult())return `<div class="card summary" style="display:flex;flex-direction:column;gap:10px"><h4>Your order</h4>
  <div class="trow"><span>${state.flow==='global'?'Global plan — warehousing consultation':'Expert consultation (30 min)'}</span><b>${money(FEE_CONSULT)}</b></div>
@@ -1017,7 +939,7 @@ function summaryHTML(){if(isConsult())return `<div class="card summary" style="d
  ${t.mo?`<div class="trow muted"><span>Then every month</span><span>${money(t.mo)}/mo</span></div>`:''}
  <div style="background:var(--amber-50);border-radius:12px;padding:12px;font-size:13px;color:var(--amber-d)">Secure card payment — card details never touch our servers.</div></div>`;}
 function stepperHTML(){const s=isConsult()?['Your details','Pay consultation fee','Book a call']:state.flow==='manage'?['About you','Your services','Total & notices','Review & pay','Done']:['About you','Plan, state & type','Add-ons & total','Review & pay','Done'];return `<div class="stepper">${s.map((x,i)=>`<span class="stp ${state.step===i+1?'on':state.step>i+1?'done':''}"><i>${state.step>i+1?'✓':i+1}</i>${x}</span>${i<s.length-1?'<span class="stp-line"></span>':''}`).join('')}</div>`;}
-function chipsHTML(attr){const t=obTotals();return `<div class="opt-grid">${ADDONS.map(a=>{const inc=a.id==='ein'&&t.einInc,on=inc||state.add[a.id];return `<button type="button" class="opt ${on?'on':''}" data-${attr}="${a.id}"><b>${on?'✓':'+'} ${a.n}</b><span>${inc?'Included':a.one?money(a.one)+' one-time':money(a.mo)+'/month'}</span></button>`}).join('')}</div>`;}
+function chipsHTML(attr){const t=obTotals();return `<div class="opt-grid">${ADDONS.filter(addonOn).map(a=>{const inc=a.id==='ein'&&t.einInc,on=inc||state.add[a.id];return `<button type="button" class="opt ${on?'on':''}" data-${attr}="${a.id}"><b>${on?'✓':'+'} ${a.n}</b><span>${inc?'Included':a.one?money(a.one)+' one-time':money(a.mo)+'/month'}</span></button>`}).join('')}</div>`;}
 function warningsHTML(){const t=obTotals(),w=[];
  if(t.showFee&&t.fee==null)w.push(`The ${state.st} state fee is not final yet. We confirm it with you before we file, and you pay it only then.`);
  if(!t.manage&&state.plan==='starter'&&!state.add.ein)w.push('Without an EIN you cannot open a US bank account or file US taxes. You can add it now ($80) or later.');
@@ -1062,7 +984,7 @@ function needLogin(step){try{sessionStorage.setItem('jc_draft',JSON.stringify({f
 function restoreDraft(){try{const d=JSON.parse(sessionStorage.getItem('jc_draft')||'null');if(d&&d.flow===state.flow){const r=d.resume;delete d.resume;Object.assign(state,d);state.resumeStep=r;}}catch(e){}}
 function serverAcct(){let a=null;try{a=JSON.parse(($('#app')&&$('#app').dataset.account)||'null');}catch(e){}
  if(!a||!a.email)return;obAcctChecked=true;acctP=Promise.resolve();
- if(!state.email)state.email=a.email;if(!state.name)state.name=a.name||'';state.loggedIn=true;
+ if(!state.email)state.email=a.email;if(!state.name)state.name=a.name||'';state.loggedIn=true;state.bankUnlocked=!!a.bankUnlocked;
  if(state.resumeStep){state.step=state.resumeStep;state.resumeStep=0;try{sessionStorage.removeItem('jc_draft');}catch(e){}}
  else if(!isConsult()&&state.step===1&&state.name&&state.email)state.step=2;}
 function checkAcct(){if(obAcctChecked)return acctP;obAcctChecked=true;acctP=fetch('/api/auth/session').then(r=>r.ok?r.json():null).then(s=>{if(!s||!s.user)return;if(!state.email)state.email=s.user.email||'';if(!state.name)state.name=s.user.name||'';state.loggedIn=true;if(state.step===1&&state.resumeStep){state.step=state.resumeStep;state.resumeStep=0;try{sessionStorage.removeItem('jc_draft');}catch(e){}}renderOB();}).catch(()=>{});return acctP;}
@@ -1087,11 +1009,11 @@ function bindOB(){const f1=$('#ob1');checkAcct();if(f1)bindPhone($('#oPhone'),$(
  const ag=$('#oAgree');if(ag)ag.onchange=()=>state.agree=ag.checked;
  const pay=$('[data-pay]');if(pay)pay.onclick=()=>{if(!state.loggedIn){needLogin(isConsult()?2:4);return;}if(!state.agree){$('#agreeMsg').textContent='Please accept the terms to continue.';return;}pay.disabled=true;const msg=$('#agreeMsg');msg.textContent='';
   const f=({start:'START',manage:'MANAGE',expert:'EXPERT',global:'GLOBAL'})[state.flow]||'START';
-  fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({flow:f,plan:isConsult()||f==='MANAGE'?undefined:state.plan,state:isConsult()||f==='MANAGE'?undefined:state.st,add:f==='MANAGE'||f==='START'?Object.keys(state.add).filter(k=>state.add[k]):[],company:state.company||undefined})})
+  fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({flow:f,plan:isConsult()||f==='MANAGE'?undefined:state.plan,state:isConsult()||f==='MANAGE'?undefined:state.st,add:f==='MANAGE'||f==='START'?ADDONS.filter(a=>addonOn(a)&&state.add[a.id]).map(a=>a.id):[],company:state.company||undefined})})
    .then(r=>r.json().catch(()=>({})).then(j=>({ok:r.ok,status:r.status,j}))).then(({ok,status,j})=>{if(status===401){needLogin(isConsult()?2:4);return;}if(!ok||!j.orderId)throw new Error(j.error||'x');location.href='/account/orders/'+j.orderId;})
    .catch(e=>{pay.disabled=false;msg.textContent=e&&e.message&&e.message!=='x'?e.message:'We could not place your order. Please try again.';});};}
 function applyStartParams(){const q=new URLSearchParams(location.search),f=q.get('flow'),pl=q.get('plan'),s=q.get('state');
- if(['start','manage','expert','global'].includes(f))state.flow=f;
+ if(['start','manage','global'].includes(f))state.flow=f;
  if(pl==='warehouse')state.flow='global';else if(pl&&PLANS[pl]&&PLANS[pl].form)state.plan=pl;
  if(s&&STATES.some(x=>x.n===s))state.st=s;
  (q.get('add')||'').split(',').forEach(id=>{if(ADDONS.some(a=>a.id===id))state.add[id]=true;});state.step=1;restoreDraft();}
@@ -1099,14 +1021,14 @@ function applyStartParams(){const q=new URLSearchParams(location.search),f=q.get
 /* ===== Pricing builder: pick a card, add chips, total updates ===== */
 const pk={plan:'premium',st:'Wyoming',add:{}};
 function pkTotals(){const p=PLANS[pk.plan],einInc=pk.plan==='premium',st=STATES.find(s=>s.n===pk.st);let one=0,mo=0;const parts=[`${p.name}${p.form?' ('+p.sub+')':''} ${money(p.price)}`];
- let feeUnknown=false;if(p.form){if(st.fee==null)feeUnknown=true;else parts.push(`${st.n} state fee ${money(st.fee)}`);ADDONS.forEach(a=>{if(pk.add[a.id]&&!(a.id==='ein'&&einInc)){one+=a.one||0;mo+=a.mo||0;parts.push(`${a.n} ${a.one?money(a.one):money(a.mo)+'/mo'}`);}});}
+ let feeUnknown=false;if(p.form){if(st.fee==null)feeUnknown=true;else parts.push(`${st.n} state fee ${money(st.fee)}`);ADDONS.forEach(a=>{if(a.id!=='bank'&&pk.add[a.id]&&!(a.id==='ein'&&einInc)){one+=a.one||0;mo+=a.mo||0;parts.push(`${a.n} ${a.one?money(a.one):money(a.mo)+'/mo'}`);}});}
  return {p,einInc,st,one,mo,feeUnknown,parts,total:p.price+(p.form&&st.fee?st.fee:0)+one+mo};}
 function renderPk(){const root=$('#pk');if(!root)return;const t=pkTotals();
  $('.pk-cards',root).style.setProperty('--s',['premium','starter','warehouse'].indexOf(pk.plan));
  $$('.pk-card',root).forEach(c=>{const on=c.dataset.pk===pk.plan;c.classList.toggle('sel',on);c.setAttribute('aria-pressed',on);});
  $('#pkOpts').classList.toggle('hide',!t.p.form);
  const sel=$('#pkState');if(sel&&sel.value!==pk.st)sel.value=pk.st;
- $('#pkChips').innerHTML=ADDONS.map(a=>{const inc=a.id==='ein'&&t.einInc,on=inc||pk.add[a.id];return `<button type="button" class="pk-chip ${on?'on':''}" data-chip="${a.id}" aria-pressed="${!!on}" ${inc?'disabled':''}>${inc?'✓':'+'} ${a.n} · ${inc?'Included':a.one?money(a.one):money(a.mo)+'/mo'}</button>`}).join('');
+ $('#pkChips').innerHTML=ADDONS.filter(a=>a.id!=='bank').map(a=>{const inc=a.id==='ein'&&t.einInc,on=inc||pk.add[a.id];return `<button type="button" class="pk-chip ${on?'on':''}" data-chip="${a.id}" aria-pressed="${!!on}" ${inc?'disabled':''}>${inc?'✓':'+'} ${a.n} · ${inc?'Included':a.one?money(a.one):money(a.mo)+'/mo'}</button>`}).join('');
  $('#pkFormula').textContent=t.parts.join(' + ')+(t.feeUnknown?' + state fee (confirmed before filing)':'');
  $('#pkTotal').textContent=money(t.total);
  $('#pkSub').textContent=t.mo?`Includes the first month of monthly add-ons. Then ${money(t.mo)}/mo.`:(t.p.form?'One-time total. No hidden fees.':'One-time consultation fee.');
@@ -1117,7 +1039,7 @@ function bindPk(){const root=$('#pk');if(!root||root.dataset.on)return;root.data
  $('#pkState').addEventListener('change',e=>{pk.st=e.target.value;renderPk();});renderPk();}
 
 const WHO=[{t:'E-Commerce sellers',d:'Sell on Amazon US, Shopify or your own store, and ship to US customers.',s:[['US LLC Formation','llc'],['EIN & Tax Registration','ein'],['Warehousing & Fulfilment','warehouse'],['Virtual Address & Mailbox','mailbox']]},{t:'Import-Export businesses',d:'Buy and sell across borders with a US company and bank account.',s:[['US LLC Formation','llc'],['EIN & Tax Registration','ein'],['Bank Account Assistance','bank'],['Physical Office Address','office']]},{t:'IT Services & freelancers',d:'Bill US clients in dollars, through a US company.',s:[['US LLC Formation','llc'],['EIN & Tax Registration','ein'],['Bank Account Assistance','bank'],['Accounting & Bookkeeping','books']]},{t:'Startups & Founders',d:'Raise money from US investors and issue shares.',s:[['US C-Corp Formation','ccorp'],['Registered Agent (1 year incl.)','agent'],['Bank Account Assistance','bank'],['US Tax Filing','tax']]}];
-function renderWho(i){const w=WHO[i],p=$('#whoPanel');if(!p)return;p.innerHTML=`<div style="display:flex;flex-direction:column;gap:14px"><h3 style="font-size:30px">${w.t}</h3><p class="muted" style="font-size:17px">${w.d}</p><a class="btn btn-primary" style="align-self:flex-start" href="#/start?plan=${i===3?'premium':'starter'}">Start my setup</a></div><div class="who-list">${w.s.map(s=>`<a class="who-item" href="#/service/${s[1]}"><span><span class="check">✓</span> ${s[0]}</span><span class="muted" style="font-size:14px">${SERVICES[s[1]].price} ${SERVICES[s[1]].unit}</span></a>`).join('')}</div>`;}
+function renderWho(i){const w=WHO[i],p=$('#whoPanel');if(!p)return;p.innerHTML=`<div style="display:flex;flex-direction:column;gap:14px"><h3 style="font-size:30px">${w.t}</h3><p class="muted" style="font-size:17px">${w.d}</p><a class="btn btn-primary" style="align-self:flex-start" href="#/start?plan=${i===3?'premium':'starter'}">Start my setup</a></div><div class="who-list">${w.s.map(s=>`<a class="who-item" href="#/service/${s[1]}"><span><span class="check">✓</span> ${s[0]}</span><span class="muted" style="font-size:14px">${s[1]==='bank'?'After formation':SERVICES[s[1]].price+' '+SERVICES[s[1]].unit}</span></a>`).join('')}</div>`;}
 
 /* ================= HERO BINDINGS (scoped) ================= */
 function bindHero(root){
@@ -1194,7 +1116,7 @@ fetch('/api/catalog',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>n
   if(j&&location.pathname===p.split('?')[0]){const el=document.getElementById(j);if(el)el.scrollIntoView({behavior:'smooth'});return;}location.href=p+(j?'#'+j:'');});
  window.addEventListener('hashchange',()=>{if(location.hash.indexOf('#/')===0){const p=toPath(location.hash);if(p){history.replaceState(null,'',location.pathname+location.search);location.href=p;}}});
  $$('.menu > a').forEach(a=>a.classList.toggle('active',a.dataset.nav===page));
- bindPage(page,arg);observe();initStory();fxUpdate();fx2(document);
+ bindPage(page,arg);observe();fxUpdate();fx2(document);
 });
 
 })();

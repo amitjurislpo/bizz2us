@@ -11,9 +11,11 @@ import {
   stateCodeFromLabel,
   type AddonId,
 } from "../../../src/lib/catalog";
+import { bankHelpUnlockedFor } from "../../../src/lib/portal-server";
 
 const body = z.object({
-  flow: z.enum(["START", "MANAGE", "EXPERT", "GLOBAL"]),
+  // The paid expert call was withdrawn; only these flows can still be ordered.
+  flow: z.enum(["START", "MANAGE", "GLOBAL"]),
   plan: z.enum(["starter", "premium"]).optional(),
   state: z.string().max(40).optional(),
   add: z
@@ -40,6 +42,20 @@ export async function POST(request: Request) {
   }
   const d = parsed.data;
 
+  // Bank account help is sold only after a company we formed has been approved by the state,
+  // and only as a separate order from the dashboard (never with a new formation).
+  if (d.add.includes("bank")) {
+    if (d.flow !== "MANAGE" || !(await bankHelpUnlockedFor(userId))) {
+      return NextResponse.json(
+        {
+          error:
+            "Bank account assistance unlocks after your company is formed with us.",
+        },
+        { status: 400 },
+      );
+    }
+  }
+
   const { bySlug, states } = await loadCatalog();
   const lines: { item: PricingItem; catalogItemId: string }[] = [];
   const line = (slug: string) => {
@@ -64,8 +80,8 @@ export async function POST(request: Request) {
   } | null = null;
 
   try {
-    if (d.flow === "EXPERT" || d.flow === "GLOBAL") {
-      kind = d.flow === "EXPERT" ? "CONSULTATION" : "GLOBAL";
+    if (d.flow === "GLOBAL") {
+      kind = "GLOBAL";
       line(CONSULT_SLUG);
     } else if (d.flow === "MANAGE") {
       kind = "SERVICES";
