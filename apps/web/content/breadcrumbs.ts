@@ -33,7 +33,6 @@ export const SITE_CRUMBS: PathBreadcrumbsProps = {
     "/services/warehousing-fulfilment": "Warehousing & Fulfilment",
     "/services/compliance-annual-filings": "Compliance & Annual Filings",
     "/services/us-tax-filing": "US Tax Filing",
-    "/services/talk-to-an-expert": "Talk to an Expert",
   },
 };
 

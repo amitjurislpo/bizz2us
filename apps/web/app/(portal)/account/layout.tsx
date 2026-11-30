@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 export const dynamic = "force-dynamic";
 
-/** "Talk to my expert": WhatsApp when a number is configured, otherwise the contact page. */
+/** "Contact us": WhatsApp when a number is configured, otherwise the contact page. */
 function expertHref(): string {
   const digits = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(
     /\D/g,
@@ -97,7 +97,7 @@ export default async function PortalLayout({
     {
       label: "Help",
       color: "#34D399",
-      items: [{ href: expertHref(), icon: "chat", label: "Talk to my expert" }],
+      items: [{ href: expertHref(), icon: "chat", label: "Contact us" }],
     },
   ];
 

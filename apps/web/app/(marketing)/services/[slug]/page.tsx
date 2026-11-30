@@ -40,5 +40,4 @@ const slugToId: Record<string, string> = {
   "warehousing-fulfilment": "warehouse",
   "compliance-annual-filings": "compliance",
   "us-tax-filing": "tax",
-  "talk-to-an-expert": "expert",
 };

@@ -32,7 +32,7 @@ export const generalFaqs: FaqItem[] = [
     question: "Do you help with EIN and bank account setup?",
     short: "Yes, we help with both",
     answer:
-      "Yes. EIN is included in Premium and available as an $80 add-on with Starter. Bank account assistance is $100.",
+      "Yes. EIN is included in Premium and available as an $80 add-on with Starter. Bank account assistance unlocks in your dashboard once your company is formed with us.",
     draft: true,
   },
   {
@@ -45,7 +45,7 @@ export const generalFaqs: FaqItem[] = [
   {
     question: "Can I talk to someone before paying?",
     short: "Message us or call",
-    answer: "Yes — message us or book a paid 30-minute expert call ($49).",
+    answer: "Yes. Message us on WhatsApp, call or email us before you pay.",
     draft: true,
   },
 ];
@@ -63,7 +63,7 @@ export const faqPageExtras: FaqItem[] = [
     question: "Can I start an order or log in?",
     short: "Yes, from the home page",
     answer:
-      "Yes. Choose Start your business, Manage your business or Talk to an Expert on the home page, or log in from the top right to see your orders.",
+      "Yes. Choose Start your business or Manage your business on the home page, or log in from the top right to see your orders.",
     draft: true,
   },
 ];

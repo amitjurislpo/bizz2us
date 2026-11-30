@@ -69,6 +69,24 @@ export const STEP_LABELS: Record<string, string> = {
   COMPLETED: "Completed",
 };
 
+/** A formation order at one of these steps means the state has approved the company. */
+export const COMPANY_FORMED_STATUSES = [
+  "APPROVED_BY_STATE",
+  "EIN_RECEIVED",
+  "COMPLETED",
+] as const;
+
+/** Bank account help unlocks only once a company we formed has been approved by the state. */
+export function bankHelpUnlocked(
+  orders: Pick<DOrder, "kind" | "status">[],
+): boolean {
+  return orders.some(
+    (o) =>
+      o.kind === "FORMATION" &&
+      (COMPANY_FORMED_STATUSES as readonly string[]).includes(o.status),
+  );
+}
+
 export function pathFor(kind: DOrder["kind"]): readonly string[] {
   return kind === "CONSULTATION" || kind === "GLOBAL"
     ? CONSULTATION_PATH

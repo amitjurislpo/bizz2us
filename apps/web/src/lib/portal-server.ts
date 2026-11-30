@@ -1,5 +1,18 @@
 import { prisma } from "@juris/db";
+import { COMPANY_FORMED_STATUSES } from "./dashboard";
 import { CUSTOMER_DEFAULT_TIME_ZONE, isPortalTimeZone } from "./datetime";
+
+/** True once one of this customer's formation orders has been approved by the state. */
+export async function bankHelpUnlockedFor(userId: string): Promise<boolean> {
+  const formed = await prisma.order.count({
+    where: {
+      userId,
+      kind: "FORMATION",
+      status: { in: [...COMPANY_FORMED_STATUSES] },
+    },
+  });
+  return formed > 0;
+}
 
 /** The zone this customer picked for their portal (UTC until they choose one). */
 export async function customerTimeZone(userId: string): Promise<string> {

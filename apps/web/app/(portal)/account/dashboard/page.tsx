@@ -20,6 +20,7 @@ import { auth } from "../../../../auth";
 import {
   STEP_LABELS,
   activeServices,
+  bankHelpUnlocked,
   cumulativeSpend,
   openTasks,
   pathFor,
@@ -68,6 +69,52 @@ function greeting(timeZone: string): string {
       : "Good evening";
 }
 
+/** Bank account help is offered only after a company we formed is approved by the state. */
+function BankHelpCard({
+  unlocked,
+  delay,
+}: {
+  unlocked: boolean;
+  delay: number;
+}) {
+  return (
+    <DCard className="d-mt" delay={delay}>
+      <div className="d-row" style={{ alignItems: "flex-start", gap: 14 }}>
+        <div className="d-ic">
+          <DashIcon name={unlocked ? "pay" : "lock"} />
+        </div>
+        <div style={{ flex: 1 }}>
+          <div className="d-ct">
+            <h3 style={{ fontSize: 17, margin: 0 }}>
+              US bank account assistance
+            </h3>
+            {unlocked ? (
+              <DChip tone="ok">Unlocked</DChip>
+            ) : (
+              <DChip>Locked</DChip>
+            )}
+          </div>
+          <p className="d-sm" style={{ margin: "6px 0 0" }}>
+            {unlocked
+              ? "Your company is formed. We can now help you open a US business bank account: document checklist, application support and follow-up until approved."
+              : "Unlocks here once your company is formed with us and approved by the state."}
+          </p>
+          {unlocked ? (
+            <Link
+              className="d-btn"
+              href="/start?flow=manage&add=bank"
+              style={{ marginTop: 14 }}
+            >
+              <DashIcon name="arrow" />
+              Get bank account help
+            </Link>
+          ) : null}
+        </div>
+      </div>
+    </DCard>
+  );
+}
+
 export default async function DashboardPage() {
   const session = await auth().catch(() => null);
   if (!session?.user?.id || session.user.role !== "CUSTOMER") {
@@ -92,7 +139,7 @@ export default async function DashboardPage() {
         <>
           <Link className="d-btn d-gh" href="/contacts">
             <DashIcon name="chat" />
-            Talk to my expert
+            Contact us
           </Link>
           <Link className="d-btn" href="/start?flow=start">
             <DashIcon name="arrow" />
@@ -120,6 +167,7 @@ export default async function DashboardPage() {
           text="Once you place an order, your progress, payments and documents show up here."
           title="Start your US company"
         />
+        <BankHelpCard delay={0.1} unlocked={false} />
         <DashPlay />
       </>
     );
@@ -322,6 +370,8 @@ export default async function DashboardPage() {
           </div>
         ) : null}
       </div>
+
+      <BankHelpCard delay={0.34} unlocked={bankHelpUnlocked(orders)} />
 
       <div className="d-g d-cols-3 d-mt">
         <DCard delay={0.35}>
