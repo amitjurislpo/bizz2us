@@ -1,0 +1,130 @@
+/* Hero visual "Bridge from the world to the US". The height is reserved here so nothing shifts. */
+.hb-wrap {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: 560px;
+}
+.hb-svg {
+  position: absolute;
+  /* Slightly wider than its column so the drawing is large; the tags stay on the column. */
+  left: -2.5%;
+  top: 64px;
+  width: 101%;
+  max-width: none;
+  height: calc(100% - 124px);
+  overflow: visible;
+}
+@media (min-width: 1280px) {
+  .hb-svg {
+    left: -8%;
+    width: 110%;
+  }
+}
+@media (min-width: 1400px) {
+  .hb-svg {
+    left: -7.5%;
+    width: 117%;
+  }
+}
+.hb-label {
+  fill: #7dd3fc;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 2px;
+}
+.hb-chip-text {
+  fill: #f1f5f9;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.hb-brand {
+  fill: #7dd3fc;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+.hb-message {
+  fill: #f1f5f9;
+  font-family: Sora, Inter, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+}
+.hb-tower {
+  transition: filter 0.35s;
+}
+.hb-body {
+  transition:
+    stroke 0.35s,
+    stroke-width 0.35s;
+}
+.hb-tower.hb-lit {
+  filter: drop-shadow(0 0 7px var(--hb-glow));
+}
+.hb-lit .hb-body {
+  stroke: var(--hb-glow);
+  stroke-width: 2;
+}
+.hb-win {
+  animation: hb-win 3.2s infinite;
+}
+.hb-beacon {
+  animation: hb-blink 1.2s infinite;
+}
+.hb-paused * {
+  animation-play-state: paused;
+}
+@keyframes hb-win {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes hb-blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+.hb-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 980px) {
+  .hb-svg {
+    left: -0.5%;
+    width: 101%;
+  }
+  .hb-wrap {
+    height: 470px;
+  }
+}
+@media (max-width: 560px) {
+  .hb-wrap {
+    height: 400px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hb-wrap .hb-win,
+  .hb-wrap .hb-beacon,
+  .hb-wrap .tag {
+    animation: none;
+  }
+}
+/* Phones: smaller tags, as in the design file, so they do not cover each other. */
+@media (max-width: 560px) {
+  .hb-wrap span.tag,
+  .hb-wrap span.tag.mbg {
+    font-size: 11.5px;
+    padding: 7px 11px;
+  }
+}
