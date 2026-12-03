@@ -173,3 +173,13 @@ IN FLIGHT statuses), both on the home page.
   20% of the drawing height lower than in the design file (`DEST_SHIFT` in geometry.ts). The
   "EIN from the IRS" card now sits above its star so it does not cover the skyline.
 - The "US bank account" card sits just under the lowered skyline (it was at the top, far from its star).
+
+## 2026-12-03 · Hero visual "Bridge from the world to the US" (branch `feat/hero-bridge`, PR into `dev`)
+
+Done: globe canvas replaced by `components/marketing/hero/*`; globe code removed from `final-runtime.js` and `final.css`; DECISIONS #51.
+Left: Amit review and merge. After the design file, Amit asked for: larger drawing, 5 buildings that glow in random order, ringed worldwide dots, message above the bridge (typed in `hero/markup.ts`).
+
+Open questions:
+- In the approved design the five chips are 50 units apart but about 100-170 wide, so they overlap on the bridge. Kept as designed; confirm.
+- Business types are a typed constant (`hero/business-types.ts`), not yet editable in admin.
+- Other plane visuals remain: Home `#fly` take-off section and departures board; unused design-gallery code in `final-runtime.js`.
