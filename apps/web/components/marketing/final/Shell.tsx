@@ -5,6 +5,8 @@ import { BLOG_URL } from "../../../src/lib/links";
 import { FaqFlipEnhancer } from "@juris/ui/faq";
 import { expandFaqMarker, FAQ_MARKER } from "../../../content/faq";
 import { AuthNav } from "./AuthNav";
+import { HeroBridge } from "../hero/HeroBridge";
+import { HERO_BRIDGE_MARKER, heroBridgeMarkup } from "../hero/markup";
 import { JourneyEnhancer } from "../journey/JourneyEnhancer";
 import { JOURNEY_MARKER, journeyMarkup } from "../journey/markup";
 import { FINAL_MEGA } from "./generated";
@@ -226,8 +228,10 @@ export function FinalPage({
 }) {
   const hasFaq = FAQ_MARKER.test(html);
   const hasJourney = html.includes(JOURNEY_MARKER);
+  const hasHero = html.includes(HERO_BRIDGE_MARKER);
   let body = hasFaq ? expandFaqMarker(html) : html;
   if (hasJourney) body = body.replace(JOURNEY_MARKER, journeyMarkup());
+  if (hasHero) body = body.replace(HERO_BRIDGE_MARKER, heroBridgeMarkup());
   return (
     <>
       <main
@@ -241,6 +245,7 @@ export function FinalPage({
         id="app"
       />
       {hasFaq ? <FaqFlipEnhancer /> : null}
+      {hasHero ? <HeroBridge /> : null}
       {hasJourney ? <JourneyEnhancer /> : null}
     </>
   );
