@@ -1,5 +1,5 @@
 /* Home hero with a real New York photo. Copied from
-   docs/design/final/Hero_Real_Photo_Brooklyn_Night.html; everything is scoped to .hero-photo. */
+   docs/design/final/Hero_Gemini_Photo_v6_Night.html; everything is scoped to .hero-photo. */
 #hero.hero-photo {
   min-height: calc(100vh - 75px);
   display: flex;
@@ -15,8 +15,18 @@
   right: 0;
   bottom: 0;
   width: 66%;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 32%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 32%);
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.7) 9%,
+    #000 20%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.7) 9%,
+    #000 20%
+  );
   opacity: 0;
   animation: hp-phin 1.6s ease forwards;
 }
@@ -33,7 +43,7 @@
 }
 .hero-photo .kb {
   animation: hp-kb 28s ease-in-out infinite alternate;
-  transform-origin: 72% 45%;
+  transform-origin: 62% 50%;
 }
 .hero-photo .shade {
   position: absolute;
@@ -222,6 +232,22 @@
   color: #fff;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
 }
+/* Light glints on the river. */
+.hero-photo .gli {
+  opacity: 0;
+  animation: hp-gli 3s ease-in-out infinite;
+}
+@keyframes hp-gli {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translateX(4px);
+  }
+}
 .hero-photo .twk {
   animation: hp-twk 4s ease-in-out infinite;
   opacity: 0.15;
@@ -310,6 +336,11 @@
     opacity: 0.3;
   }
 }
+@media (max-width: 1700px) {
+  .hero-photo .photo {
+    width: 74%;
+  }
+}
 @media (max-width: 1000px) {
   #hero.hero-photo {
     flex-direction: column;
@@ -320,7 +351,8 @@
   .hero-photo .photo {
     position: relative;
     width: 100%;
-    height: 340px;
+    height: 240px;
+    margin-top: 6px;
     -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent);
     mask-image: linear-gradient(180deg, #000 70%, transparent);
   }
@@ -346,6 +378,9 @@
   }
   .hero-photo .twk {
     opacity: 0.6;
+  }
+  .hero-photo .gli {
+    opacity: 0;
   }
 }
 /* Desktop: less empty space between the header and the hero content (Amit, 2026-12-08). */
@@ -431,4 +466,8 @@
   .hero-photo .tag.hp-fast {
     top: calc(77% + 50px);
   }
+}
+/* HeroPhoto.tsx places "LIVE World → USA" just left of the One WTC beacon; keep it on one line. */
+.hero-photo .tag.hp-live {
+  white-space: nowrap;
 }
