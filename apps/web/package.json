@@ -13,6 +13,7 @@
     "@juris/core": "workspace:*",
     "@juris/db": "workspace:*",
     "@juris/ui": "workspace:*",
+    "bcryptjs": "^3.0.3",
     "next": "^16.4.6",
     "next-auth": "5.0.0-beta.32",
     "react": "^19.3.1",

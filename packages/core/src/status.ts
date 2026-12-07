@@ -21,6 +21,8 @@ export interface StatusContext {
   readonly detailsComplete?: boolean;
   readonly kycDocuments?: readonly { readonly status: KycDocumentStatus }[];
   readonly einOrdered?: boolean;
+  /** Start plan without a paid registered agent: the state filing must not start. */
+  readonly registeredAgentMissing?: boolean;
 }
 
 export interface StatusTransition {
@@ -83,6 +85,7 @@ export function canTransition(
   }
 
   if (from === "READY_FOR_REVIEW" && to === "FILING_SUBMITTED") {
+    if (context.registeredAgentMissing === true) return false;
     const documentsComplete =
       hasApprovedKyc(context) && context.detailsComplete === true;
     if (!documentsComplete) return false;

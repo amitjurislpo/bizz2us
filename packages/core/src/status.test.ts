@@ -96,3 +96,25 @@ describe("order status machine", () => {
     ).toThrow(/Invalid order status transition/);
   });
 });
+
+describe("registered agent gate", () => {
+  it("blocks the state filing while a required registered agent is unpaid", () => {
+    const base = {
+      kind: "FORMATION" as const,
+      detailsComplete: true,
+      kycDocuments: [{ status: "APPROVED" as const }],
+    };
+    expect(
+      canTransition("READY_FOR_REVIEW", "FILING_SUBMITTED", {
+        ...base,
+        registeredAgentMissing: true,
+      }),
+    ).toBe(false);
+    expect(
+      canTransition("READY_FOR_REVIEW", "FILING_SUBMITTED", {
+        ...base,
+        registeredAgentMissing: false,
+      }),
+    ).toBe(true);
+  });
+});

@@ -119,3 +119,22 @@ prices/states/copy are hard-coded in the generated markup (rule: from DB); `[bra
 and "from India" wording are kept as in the design. `final-runtime.js` still contains unused
 gallery/hero-variant code (could be pruned). Page links are plain `<a>` (full page loads).
 Nothing committed.
+
+## 2026-12-08 — Home hero: real New York photo (replaces the SVG bridge)
+
+Source of truth: `docs/design/final/Hero_Real_Photo_Brooklyn_Night.html` (Amit's latest version).
+
+- New files in `apps/web/components/marketing/hero/`:
+  - `photo-markup.ts`: server markup (`<!--hero-photo-->` marker), 90 twinkles copied verbatim, deck paths, water ripple filter and mask, beacon. All SVG ids are prefixed `hp`.
+  - `HeroPhoto.tsx`: client script for the cars and the one-at-a-time chips (mouse parallax removed on Amit's request). It runs one rAF loop with a seeded RNG, pauses off-screen (it also pauses SMIL and CSS animations), and is static under reduced motion.
+  - `hero-photo.css`: the reference CSS, scoped to `.hero-photo`.
+- `business-types.ts` gains `HERO_PHOTO_CHIPS` (E-commerce, SaaS / Tech, Consulting, Agency, Import / Export).
+- The photo was extracted from the reference's base64 to `apps/web/public/hero/brooklyn-night.jpg` (187 KB).
+  - No webp: the repo has no image tool (sharp) for it.
+  - The home page preloads the photo via `react-dom` `preload`.
+- `generated.ts`: the home hero section is restructured to the reference layout. Copy and CTA hrefs are unchanged.
+- `Shell.tsx` handles `HERO_PHOTO_MARKER`. **`HeroBridge` files are kept (unused) for rollback**: put `<!--hero-bridge-->` back in the home markup.
+- **TODO(licence):** the photo is a placeholder for approval. It must be licensed for commercial use before launch. If the photo changes, the twinkle, deck, beacon and water coordinates must be re-measured.
+- Known difference from the reference: the site renders `#app` at `zoom: .9`, so the headline is slightly smaller and wraps after "Launch in".
+- Screenshots: `docs/design/screenshots/hero-photo/home-{1440x900,1280x800,390x844}.png`.
+- Not committed: `generated.ts` and `Shell.tsx` also carry uncommitted pricing work on `feat/pricing-onboarding-checkout`.

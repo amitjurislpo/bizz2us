@@ -15,6 +15,7 @@ import {
   statusTone,
 } from "../../../src/lib/orders-status";
 import { parseListParams } from "../../../src/lib/page";
+import { ordersMissingAgent } from "../../../src/lib/registered-agent";
 import { Pagination } from "./pagination";
 import { formatDateTime } from "../../../src/lib/datetime";
 import { getAdminTimeZone } from "../../../src/lib/timezone";
@@ -47,12 +48,15 @@ export default async function OrdersPage({
         currency: true,
         createdAt: true,
         paidAt: true,
+        tags: true,
+        companyId: true,
         user: { select: { name: true, email: true, phone: true } },
         company: { select: { name: true } },
       },
     }),
     prisma.order.count({ where }),
   ]);
+  const agentMissing = await ordersMissingAgent(orders);
 
   return (
     <>
@@ -149,6 +153,12 @@ export default async function OrdersPage({
                     <Badge variant={statusTone(order.status)}>
                       {STATUS_LABELS[order.status]}
                     </Badge>
+                    {agentMissing.has(order.id) ? (
+                      <>
+                        {" "}
+                        <Badge variant="warning">Needs registered agent</Badge>
+                      </>
+                    ) : null}
                   </td>
                   <td className="text-right">
                     {formatMoney(order.totalUsd, order.currency)}
