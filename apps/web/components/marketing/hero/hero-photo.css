@@ -1,0 +1,434 @@
+/* Home hero with a real New York photo. Copied from
+   docs/design/final/Hero_Real_Photo_Brooklyn_Night.html; everything is scoped to .hero-photo. */
+#hero.hero-photo {
+  min-height: calc(100vh - 75px);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: 60px 0 !important;
+  background: #05070d !important;
+  color: #cbd5e1;
+}
+.hero-photo .photo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 66%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 32%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 32%);
+  opacity: 0;
+  animation: hp-phin 1.6s ease forwards;
+}
+.hero-photo .par {
+  position: absolute;
+  inset: -14px;
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+.hero-photo .photo svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.hero-photo .kb {
+  animation: hp-kb 28s ease-in-out infinite alternate;
+  transform-origin: 72% 45%;
+}
+.hero-photo .shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(5, 7, 13, 0.35) 0%,
+    transparent 22%,
+    transparent 70%,
+    rgba(5, 7, 13, 0.92) 100%
+  );
+}
+.hero-photo .tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    700px 420px at 70% 40%,
+    rgba(59, 130, 246, 0.18),
+    transparent 70%
+  );
+  mix-blend-mode: screen;
+}
+.hero-photo .hp-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 40px;
+  align-items: center;
+  width: 100%;
+}
+.hero-photo .txt {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 640px;
+}
+.hero-photo .pill {
+  align-self: flex-start;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: 30px;
+  background: rgba(5, 7, 13, 0.6);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 14px;
+  font-weight: 700;
+  backdrop-filter: blur(8px);
+}
+.hero-photo .live {
+  font-weight: 800;
+  color: #4ade80;
+  font-size: inherit;
+}
+.hero-photo .live::before {
+  background: #4ade80;
+  box-shadow: 0 0 8px #4ade80;
+  animation: hp-blink 1.6s infinite;
+}
+.hero-photo h1 {
+  font:
+    800 clamp(42px, 5.2vw, 78px) / 1.03 Sora,
+    Inter,
+    system-ui,
+    sans-serif;
+  color: #f1f5f9;
+  letter-spacing: -0.04em;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+}
+.hero-photo .g {
+  background: linear-gradient(90deg, #60a5fa, #22d3ee, #a5f3fc, #60a5fa);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: hp-gshine 6s linear infinite;
+}
+.hero-photo .lead {
+  font-size: 19px;
+  color: #e2e8f0;
+  max-width: 560px;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+}
+.hero-photo .ctas {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+#hero.hero-photo .ctas .btn {
+  padding: 16px 24px;
+  border-radius: 14px;
+  font-size: 16.5px;
+}
+.hero-photo .ctas .btn-primary {
+  box-shadow: 0 12px 30px rgba(37, 99, 235, 0.45);
+}
+.hero-photo .ctas .btn-ghost-w {
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  color: #fff;
+  background: rgba(5, 7, 13, 0.45);
+  backdrop-filter: blur(8px);
+}
+.hero-photo .sub {
+  color: #7dd3fc;
+  font-weight: 600;
+}
+.hero-photo .ticks {
+  gap: 22px;
+  color: #e2e8f0;
+  font-size: 15px;
+}
+.hero-photo .ticks > span::before {
+  color: #34d399;
+}
+.hero-photo .tagbox {
+  position: relative;
+  height: 560px;
+}
+.hero-photo .tag {
+  position: absolute;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(5, 7, 13, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14.5px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  animation:
+    hp-tagin 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards,
+    hp-float 6s ease-in-out 1s infinite;
+}
+.hero-photo .tag.mbg {
+  color: #86efac;
+  border-color: rgba(74, 222, 128, 0.5);
+  box-shadow: 0 0 24px rgba(74, 222, 128, 0.25);
+}
+.hero-photo .tag svg {
+  width: 16px;
+  height: 16px;
+}
+.hero-photo .credit {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  z-index: 3;
+  font:
+    500 11px "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  color: rgba(226, 232, 240, 0.6);
+  letter-spacing: 0.08em;
+}
+.hero-photo .place {
+  position: absolute;
+  right: 40px;
+  bottom: 46px;
+  z-index: 3;
+  text-align: right;
+}
+.hero-photo .place b {
+  display: block;
+  font:
+    700 13px "JetBrains Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.24em;
+  color: #7dd3fc;
+}
+.hero-photo .place span {
+  font:
+    600 15px Sora,
+    Inter,
+    system-ui,
+    sans-serif;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+}
+.hero-photo .twk {
+  animation: hp-twk 4s ease-in-out infinite;
+  opacity: 0.15;
+}
+.hero-photo .bcn {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hp-bcn 2.4s ease-in-out infinite;
+}
+.hero-photo .rv {
+  opacity: 0;
+  transform: translateY(18px);
+  animation: hp-rv 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+.hero-photo .hp-chip-text {
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  fill: #f1f5f9;
+}
+/* Off-screen: CSS animations stop too (the script pauses its own loop). */
+.hero-photo.hp-paused * {
+  animation-play-state: paused !important;
+}
+@keyframes hp-kb {
+  to {
+    transform: scale(1.07);
+  }
+}
+@keyframes hp-twk {
+  0%,
+  100% {
+    opacity: 0.1;
+  }
+  45% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.85;
+  }
+}
+@keyframes hp-bcn {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+@keyframes hp-phin {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes hp-rv {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hp-tagin {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hp-float {
+  50% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes hp-gshine {
+  to {
+    background-position: 200% 0;
+  }
+}
+@keyframes hp-blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+@media (max-width: 1000px) {
+  #hero.hero-photo {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0 0 40px !important;
+    min-height: 0;
+  }
+  .hero-photo .photo {
+    position: relative;
+    width: 100%;
+    height: 340px;
+    -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent);
+    mask-image: linear-gradient(180deg, #000 70%, transparent);
+  }
+  .hero-photo .hp-grid {
+    grid-template-columns: 1fr;
+    margin-top: -10px;
+  }
+  .hero-photo .tag,
+  .hero-photo .tagbox,
+  .hero-photo .place {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-photo * {
+    animation: none !important;
+  }
+  .hero-photo .rv,
+  .hero-photo .tag,
+  .hero-photo .photo {
+    opacity: 1;
+    transform: none;
+  }
+  .hero-photo .twk {
+    opacity: 0.6;
+  }
+}
+/* Desktop: less empty space between the header and the hero content (Amit, 2026-12-08). */
+@media (min-width: 1001px) {
+  #hero.hero-photo {
+    align-items: flex-start;
+    min-height: min(calc(100vh - 75px), 760px);
+    padding: 40px 0 56px !important;
+  }
+}
+/* "LIVE World → USA" sits right of the One WTC spire so the beacon stays visible. */
+.hero-photo .tag.hp-live {
+  right: -14%;
+  top: 6%;
+}
+@media (max-width: 1399px) {
+  .hero-photo .tag.hp-live {
+    right: -7%;
+    top: 14%;
+  }
+}
+/* "Formed in ~7 business days": cyan highlight, matching the green Money-Back tag. */
+.hero-photo .tag.hp-fast {
+  color: #a5f3fc;
+  border-color: rgba(34, 211, 238, 0.55);
+  background: linear-gradient(
+    135deg,
+    rgba(8, 145, 178, 0.32),
+    rgba(5, 7, 13, 0.75)
+  );
+  box-shadow:
+    0 0 24px rgba(34, 211, 238, 0.28),
+    0 10px 30px rgba(0, 0, 0, 0.35);
+}
+/* "NEW YORK · USA" caption: a glass card with a glowing accent edge. */
+.hero-photo .place {
+  padding: 12px 18px 12px 20px;
+  border-radius: 14px;
+  background: linear-gradient(
+    135deg,
+    rgba(5, 7, 13, 0.78),
+    rgba(15, 30, 61, 0.7)
+  );
+  border: 1px solid rgba(125, 211, 252, 0.35);
+  border-right: 3px solid #22d3ee;
+  backdrop-filter: blur(12px);
+  box-shadow:
+    0 0 28px rgba(34, 211, 238, 0.22),
+    0 12px 32px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  animation: hp-tagin 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 1.5s forwards;
+}
+.hero-photo .place b {
+  margin-bottom: 4px;
+  text-shadow: 0 0 12px rgba(34, 211, 238, 0.6);
+}
+.hero-photo .place span {
+  font-size: 16px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-photo .place {
+    opacity: 1;
+  }
+}
+/* Keep "Formed in ~7 days" clear of the NEW YORK caption on every screen height:
+   it sits at a fixed place in the 560px tag box instead of at its bottom edge. */
+.hero-photo .tag.hp-fast {
+  top: 58%;
+  bottom: auto !important;
+}
+@media (max-width: 1279px) {
+  .hero-photo .tag.hp-live {
+    right: 0;
+    top: 16%;
+  }
+}
+/* On the water: below the bridge deck, above the NEW YORK caption. */
+.hero-photo .tag.hp-fast {
+  top: 77%;
+}
+/* Wide screens show the photo larger, so the deck sits lower: move the tag down with it. */
+@media (min-width: 1400px) {
+  .hero-photo .tag.hp-fast {
+    top: calc(77% + 50px);
+  }
+}

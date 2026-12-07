@@ -3,7 +3,8 @@ import type { PathBreadcrumbsProps } from "@juris/ui";
 /** Names for the website's pages (breadcrumbs). Service pages are listed by their full path. */
 export const SITE_CRUMBS: PathBreadcrumbsProps = {
   root: [{ label: "Home", href: "/" }],
-  hideOn: ["/"],
+  // The start flow is a full-screen app-like flow (no breadcrumbs, as in the design).
+  hideOn: ["/", "/start", "/start/checkout", "/start/success"],
   labels: {
     "/about": "About Us",
     "/pricing": "Pricing",
@@ -16,6 +17,8 @@ export const SITE_CRUMBS: PathBreadcrumbsProps = {
     "/blogs/what-does-a-registered-agent-do": "What is a registered agent?",
     "/services": "Services",
     "/start": "Start your business",
+    "/start/checkout": "Checkout",
+    "/start/success": "Payment successful",
     "/track-order": "Track your order",
     "/login": "Log in",
     "/terms": "Terms & Conditions",

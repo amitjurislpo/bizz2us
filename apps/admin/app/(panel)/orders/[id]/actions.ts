@@ -14,6 +14,7 @@ import {
   orderRef,
   selectableStatuses,
 } from "../../../../src/lib/orders-status";
+import { orderMissingAgent } from "../../../../src/lib/registered-agent";
 
 export interface OrderFormState {
   error: string | null;
@@ -59,6 +60,8 @@ export async function changeStatusAction(
       id: true,
       kind: true,
       status: true,
+      tags: true,
+      companyId: true,
       user: { select: { email: true, name: true } },
       detailsSubmittedAt: true,
       kycDocuments: { select: { status: true } },
@@ -72,6 +75,7 @@ export async function changeStatusAction(
     detailsSubmitted: order.detailsSubmittedAt !== null,
     kycStatuses: order.kycDocuments.map((doc) => doc.status),
     einOrdered: order.items.some((item) => item.catalogItem.slug === "ein"),
+    registeredAgentMissing: await orderMissingAgent(order),
   });
   if (!selectableStatuses(order.status, context).includes(to)) {
     return {

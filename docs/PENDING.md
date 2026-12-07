@@ -183,3 +183,50 @@ Open questions:
 - In the approved design the five chips are 50 units apart but about 100-170 wide, so they overlap on the bridge. Kept as designed; confirm.
 - Business types are a typed constant (`hero/business-types.ts`), not yet editable in admin.
 - Other plane visuals remain: Home `#fly` take-off section and departures board; unused design-gallery code in `final-runtime.js`.
+
+## 2026-12-07 · New Pricing + "Start my business" onboarding + checkout (branch `feat/pricing-onboarding-checkout`, NOT committed)
+
+Built from `docs/design/final/pricing-onboarding/Juris_USA_Pricing_Onboarding_Checkout_Prototype.html` (decisions #52–#54).
+
+**Done:** `/pricing` (new page), `/start` (6 steps, URL `?step=`, browser Back works, live certificate, confetti/toast, focus to heading, reduced motion = no confetti/animation), `/start/checkout` (USD/INR display, card/Amazon Pay/Cash App Pay via MockPaymentProvider, promo message, server-side summary), `/start/success` (receipt, registered agent add-on or "included"), `/api/auth/verify-email`, dashboard "Action needed" card, admin flags + filing gate, migration `20261207000000_onboarding_drafts` (`OnboardingDraft`, `Company.industry`, `Company.nameEnding`), `@juris/core/client` (browser-safe entry), funnel events (`window.dataLayer` + `juris:funnel` DOM event). Tests: core unit tests for every total and password/name rules; Playwright `e2e/start-flow.spec.ts` (3 flows, pass).
+
+**Waiting (owners in brackets):**
+- Final prices and the plan name "Juris One" [Vansh / management]. Then set `PRICING_DRAFT=false`.
+- Non-US single-member LLC tax filing price (shows "Price to confirm") [Vansh].
+- Is the state filing fee added to the second payment with the registered agent? (not charged anywhere in the new flow today) [Ritu / Vansh].
+- Old pricing had 9 states; onboarding offers 3 options (Delaware LLC, Wyoming LLC, Delaware C-Corp) [Vansh].
+- INR rate (`INR_DISPLAY_RATE`, default 84.50, display only) and whether to charge in INR [Gopal].
+- Stripe account and live payment methods (Card, Amazon Pay, Cash App Pay map to the Stripe Payment Element; Juris One monthly needs a real subscription; "Save payment preferences" and "Use another method" do nothing until then) [Gopal].
+- Google OAuth credentials (`AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET`; button hidden until set) [Amit].
+- Email sender domain (verify-email and payment emails log to the console in dev) [Gopal].
+
+**Old prices replaced (same branch, Amit asked):** sticky bar now "Start from $99" (read from `PRICING_CATALOG`, links to `/start?plan=start`); home hero tick "Start from $99"; home pricing section (old Premium $849 / Starter $249 / Global $49 picker with 9-state fees) replaced by a two-card Start / Juris One section linking to `/pricing`; FAQ "EIN … $80 add-on" → EIN setup and bank account help included in Start and Juris One; LLC service page "EIN is a separate step ($80)" → included; registered agent service page → "Included in Juris One. With Start: $299 a year per state". Home and service page HTML in `generated.ts` now uses `{{price:key}}` tokens that `FinalPage` fills from `pricing.catalog.ts` (`fillPriceTokens`; unknown key throws), so the catalog is the one place to change a price. Warehousing consultation set to $99 (Amit, 2026-12-07; `PRICING_CATALOG.warehousing`). Also by Amit the same day: Accounting $199/mo ($1,990/yr, 10 × monthly as before), Mailroom Basic $49/mo ($441/yr, 25% off as before), Tax Filing C-Corp/multi-member $1,699; the "required" notes on the Pricing page got our own quiet style (small cyan info icon on a soft cyan box, no "Required" word, instead of the orange dot). Open: Mailroom Premium is still $50/mo, only $1 above Basic [Vansh / Amit].
+
+**Later (Amit, 2026-12-07):** move these prices from `pricing.catalog.ts` into a database table that admins can edit any time (CLAUDE.md rule). Config file is accepted for now. [Foundation]
+
+**Open questions:** Mailbox ($25/mo), office address ($200/mo) and bookkeeping ($200/mo) old prices remain only in the unused prototype data in `public/final-runtime.js` and the old, no longer rendered `FINAL_PAGES.pricing`. Sign-up has no rate limit yet. The stale `e2e/foundation.spec.ts` (expects a home heading that no longer exists) fails; it was already failing before this work.
+
+## 2026-12-08 — Home hero photo + pricing polish (uncommitted)
+
+**Done**
+- Home hero now uses the real Brooklyn Bridge night photo. See WORK_MEMORY 2026-12-08.
+- Pricing page:
+  - "Pay once" is highlighted as Best value (Save $389).
+  - The heading is centred, with a gradient on "start and run".
+  - Plan cards are compact: max 1060px wide and about 605px tall at desktop.
+  - Add-on icons sit beside their text.
+  - New motion: entrance, hover lift and shine, a travelling glow border on Juris One, and a price pop when billing switches. All of it is off with reduced motion.
+
+**Open**
+- Hero photo licence (TODO(licence)): who buys or provides a commercially licensed photo?
+- Commit plan: the hero should go to its own branch `feat/hero-real-photo`. The pricing work shares `generated.ts` and `Shell.tsx`, so decide the order. The options are to commit pricing first, or to split by hand.
+- `e2e/foundation.spec.ts` is stale: it looks for a "Juris Consultants USA" heading that the home page has not had since the design port. It needs updating.
+- 2026-12-08 (later), Amit's round 2:
+  - Hero: photo credit removed, water ripple 20% stronger (scale 6, dx 168, dy 7.2), less gap under the header on desktop.
+  - Pricing: heading and cards left-aligned on the header's line, plan buttons turn into the brand gradient on hover.
+  - "Draft prices" text removed everywhere (`PRICING_DRAFT = false`; home pricing note deleted).
+- 2026-12-08, round 3 (hero):
+  - "LIVE World → USA" moved right of the One WTC spire, with its own position below 1400px.
+  - "Formed in ~7 business days" highlighted in cyan with a clock icon.
+  - The "NEW YORK · USA" caption is now a glowing glass card.
+  - Mouse parallax removed: Amit wants the photo still on hover. This differs from the reference HTML.

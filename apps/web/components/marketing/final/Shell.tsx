@@ -7,8 +7,15 @@ import { expandFaqMarker, FAQ_MARKER } from "../../../content/faq";
 import { AuthNav } from "./AuthNav";
 import { HeroBridge } from "../hero/HeroBridge";
 import { HERO_BRIDGE_MARKER, heroBridgeMarkup } from "../hero/markup";
+import { HeroPhoto } from "../hero/HeroPhoto";
+import { HERO_PHOTO_MARKER, heroPhotoMarkup } from "../hero/photo-markup";
 import { JourneyEnhancer } from "../journey/JourneyEnhancer";
 import { JOURNEY_MARKER, journeyMarkup } from "../journey/markup";
+import {
+  fillPriceTokens,
+  formatUsd,
+  PRICING_CATALOG,
+} from "@juris/core/client";
 import { FINAL_MEGA } from "./generated";
 
 /* Markup copied 1:1 from the final design HTML (announce bar, header, footer,
@@ -203,9 +210,9 @@ export function FinalShell({ children }: { children: ReactNode }) {
 
       <div className="sticky-cta" id="stickyCta">
         <span>
-          <b>LLC from $249</b>
+          <b>Start from {formatUsd(PRICING_CATALOG.start.priceCents)}</b>
         </span>
-        <a className="btn btn-primary btn-sm" href="/start?flow=start">
+        <a className="btn btn-primary btn-sm" href="/start?plan=start">
           Launch Your Company
         </a>
       </div>
@@ -229,9 +236,11 @@ export function FinalPage({
   const hasFaq = FAQ_MARKER.test(html);
   const hasJourney = html.includes(JOURNEY_MARKER);
   const hasHero = html.includes(HERO_BRIDGE_MARKER);
-  let body = hasFaq ? expandFaqMarker(html) : html;
+  const hasHeroPhoto = html.includes(HERO_PHOTO_MARKER);
+  let body = fillPriceTokens(hasFaq ? expandFaqMarker(html) : html);
   if (hasJourney) body = body.replace(JOURNEY_MARKER, journeyMarkup());
   if (hasHero) body = body.replace(HERO_BRIDGE_MARKER, heroBridgeMarkup());
+  if (hasHeroPhoto) body = body.replace(HERO_PHOTO_MARKER, heroPhotoMarkup());
   return (
     <>
       <main
@@ -246,6 +255,7 @@ export function FinalPage({
       />
       {hasFaq ? <FaqFlipEnhancer /> : null}
       {hasHero ? <HeroBridge /> : null}
+      {hasHeroPhoto ? <HeroPhoto /> : null}
       {hasJourney ? <JourneyEnhancer /> : null}
     </>
   );

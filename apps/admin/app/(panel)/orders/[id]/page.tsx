@@ -16,6 +16,7 @@ import {
   selectableStatuses,
   statusTone,
 } from "../../../../src/lib/orders-status";
+import { orderMissingAgent } from "../../../../src/lib/registered-agent";
 import { buildTimeline } from "../../../../src/lib/orders-timeline";
 import { NoteForm } from "./note-form";
 import { AssignForm } from "./assign-form";
@@ -91,11 +92,13 @@ export default async function OrderDetailPage({
     orderBy: { at: "desc" },
   });
 
+  const agentMissing = await orderMissingAgent(order);
   const context = buildStatusContext({
     kind: order.kind,
     detailsSubmitted: order.detailsSubmittedAt !== null,
     kycStatuses: order.kycDocuments.map((doc) => doc.status),
     einOrdered: order.items.some((item) => item.catalogItem.slug === "ein"),
+    registeredAgentMissing: agentMissing,
   });
   const statusOptions = hasPermission(user.role, "CHANGE_ORDER_STATUS")
     ? selectableStatuses(order.status, context).map((value) => ({
@@ -155,8 +158,19 @@ export default async function OrderDetailPage({
         ) : (
           <Badge>Not paid</Badge>
         )}
+        {agentMissing ? (
+          <Badge variant="warning">
+            Action needed: registered agent not paid
+          </Badge>
+        ) : null}
         <Link href="/orders">Back to orders</Link>
       </div>
+      {agentMissing ? (
+        <p className="muted" role="status">
+          Start plan: the customer has not added the registered agent yet. The
+          state filing cannot be submitted until it is paid.
+        </p>
+      ) : null}
 
       <div className="detail-grid">
         <Card solid>

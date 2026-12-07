@@ -138,6 +138,7 @@ model User {
 
   accounts     Account[]
   sessions     Session[]
+  onboardingDrafts OnboardingDraft[]
   companies    Company[]
   orders       Order[]
   leads        Lead[]
@@ -214,6 +215,10 @@ model Company {
   state      StateCode
   entityType EntityType
   isExisting Boolean    @default(false)
+  /// Ending chosen in onboarding (e.g. "LLC", "Inc."); null = not chosen yet.
+  nameEnding String?
+  /// Industry chosen in onboarding ("Other: <text>" for free text).
+  industry   String?
   ein        String?
   address    Json
   createdAt  DateTime   @default(now())
@@ -537,4 +542,20 @@ model Enquiry {
   createdAt   DateTime      @default(now())
 
   @@index([status, createdAt])
+}
+
+/// Answers from the public "Start my business" onboarding, saved as the visitor goes (before an
+/// account exists). Linked to a browser cookie; attached to the user when the account is created.
+model OnboardingDraft {
+  id        String   @id @default(cuid())
+  userId    String?
+  data      Json
+  /// The paid order created from this draft (the draft is finished once set).
+  orderId   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt])
 }

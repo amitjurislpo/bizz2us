@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { preload } from "react-dom";
 import { FinalPage } from "../../components/marketing/final/Shell";
 import { FINAL_PAGES } from "../../components/marketing/final/generated";
+import { HERO_PHOTO_SRC } from "../../components/marketing/hero/photo-markup";
 
 export const metadata: Metadata = {
   title: "Go global from anywhere. Launch in the US. | Juris Consultants USA",

@@ -42,6 +42,7 @@ import {
   orderStatusInfo,
 } from "../../../../src/lib/portal";
 import { customerTimeZone } from "../../../../src/lib/portal-server";
+import { companiesMissingAgent } from "../../../../src/lib/onboarding-server";
 import { prisma } from "@juris/db";
 
 export const metadata = { title: "Dashboard | Juris Consultants USA" };
@@ -115,20 +116,72 @@ function BankHelpCard({
   );
 }
 
-export default async function DashboardPage() {
+/** Start plan bought without the registered agent: filing cannot start until it is added. */
+function AgentNeededCard({
+  items,
+}: {
+  items: { companyId: string; name: string; state: string; orderId: string }[];
+}) {
+  if (items.length === 0) return null;
+  return (
+    <>
+      {items.map((item) => (
+        <DCard className="d-mt" delay={0.05} key={item.companyId}>
+          <div className="d-row" style={{ alignItems: "flex-start", gap: 14 }}>
+            <div className="d-ic">
+              <DashIcon name="lock" />
+            </div>
+            <div style={{ flex: 1 }}>
+              <div className="d-ct">
+                <h3 style={{ fontSize: 17, margin: 0 }}>
+                  Action needed: add registered agent
+                </h3>
+                <DChip tone="warn">Required to file</DChip>
+              </div>
+              <p className="d-sm" style={{ margin: "6px 0 0" }}>
+                {item.name === "Name to be decided"
+                  ? "Your company"
+                  : item.name}{" "}
+                needs a registered agent in{" "}
+                {item.state.charAt(0) + item.state.slice(1).toLowerCase()}. We
+                can&apos;t file your company with the state until it is added.
+              </p>
+              <Link
+                className="d-btn"
+                href={`/start/success?order=${item.orderId}`}
+                style={{ marginTop: 14 }}
+              >
+                <DashIcon name="arrow" />
+                Add registered agent
+              </Link>
+            </div>
+          </div>
+        </DCard>
+      ))}
+    </>
+  );
+}
+
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ verified?: string }>;
+}) {
   const session = await auth().catch(() => null);
   if (!session?.user?.id || session.user.role !== "CUSTOMER") {
     redirect("/login?next=/account/dashboard");
   }
   const userId = session.user.id;
 
-  const [timeZone, data, user] = await Promise.all([
+  const { verified } = await searchParams;
+  const [timeZone, data, user, agentNeeded] = await Promise.all([
     customerTimeZone(userId),
     loadDashboardData(userId),
     prisma.user.findUnique({
       where: { id: userId },
       select: { name: true, email: true },
     }),
+    companiesMissingAgent(userId),
   ]);
   const first = displayName(user?.name, user?.email ?? "").split(" ")[0];
   const { orders, payments, kyc, deliverables, events, requirements } = data;
@@ -152,11 +205,22 @@ export default async function DashboardPage() {
       title={`${greeting(timeZone)}, ${first}`}
     />
   );
+  const verifiedNote =
+    verified === "ok" ? (
+      <p className="d-sm" role="status" style={{ margin: "0 0 12px" }}>
+        ✓ Your email address is confirmed.
+      </p>
+    ) : verified === "invalid" ? (
+      <p className="d-sm" role="status" style={{ margin: "0 0 12px" }}>
+        That confirmation link is not valid or has expired.
+      </p>
+    ) : null;
 
   if (orders.length === 0) {
     return (
       <>
         {hello}
+        {verifiedNote}
         <DEmpty
           action={
             <Link className="d-btn" href="/start?flow=start">
@@ -201,6 +265,8 @@ export default async function DashboardPage() {
   return (
     <>
       {hello}
+      {verifiedNote}
+      <AgentNeededCard items={agentNeeded} />
       <div className="d-g d-cols-4">
         <GradKpi
           delay={0}
