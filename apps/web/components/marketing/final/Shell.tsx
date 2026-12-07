@@ -11,6 +11,8 @@ import { HeroPhoto } from "../hero/HeroPhoto";
 import { HERO_PHOTO_MARKER, heroPhotoMarkup } from "../hero/photo-markup";
 import { JourneyEnhancer } from "../journey/JourneyEnhancer";
 import { JOURNEY_MARKER, journeyMarkup } from "../journey/markup";
+import { StatsFlipEnhancer } from "../stats/StatsFlipEnhancer";
+import { STATS_MARKER, statsMarkup } from "../stats/markup";
 import {
   fillPriceTokens,
   formatUsd,
@@ -237,10 +239,12 @@ export function FinalPage({
   const hasJourney = html.includes(JOURNEY_MARKER);
   const hasHero = html.includes(HERO_BRIDGE_MARKER);
   const hasHeroPhoto = html.includes(HERO_PHOTO_MARKER);
+  const hasStats = html.includes(STATS_MARKER);
   let body = fillPriceTokens(hasFaq ? expandFaqMarker(html) : html);
   if (hasJourney) body = body.replace(JOURNEY_MARKER, journeyMarkup());
   if (hasHero) body = body.replace(HERO_BRIDGE_MARKER, heroBridgeMarkup());
   if (hasHeroPhoto) body = body.replace(HERO_PHOTO_MARKER, heroPhotoMarkup());
+  if (hasStats) body = body.replace(STATS_MARKER, statsMarkup());
   return (
     <>
       <main
@@ -257,6 +261,7 @@ export function FinalPage({
       {hasHero ? <HeroBridge /> : null}
       {hasHeroPhoto ? <HeroPhoto /> : null}
       {hasJourney ? <JourneyEnhancer /> : null}
+      {hasStats ? <StatsFlipEnhancer /> : null}
     </>
   );
 }
