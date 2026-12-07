@@ -120,6 +120,22 @@ and "from India" wording are kept as in the design. `final-runtime.js` still con
 gallery/hero-variant code (could be pruned). Page links are plain `<a>` (full page loads).
 Nothing committed.
 
+## 2026-12-08 — Home stats: border trace + 3D flip
+
+Source of truth: `docs/design/final/Stats_Section_FINAL_BorderTrace_Flip.html`. Branch `feat/stats-flip` (stacked on `feat/hero-gemini-photo`). Committed and pushed 2026-12-08; its PR targets `feat/hero-gemini-photo`, so merge the hero PR first.
+
+- New files in `apps/web/components/marketing/stats/`:
+  - `markup.ts`: `STATS_MARKER = "<!--stats-flip-->"`, the `STATS` array (numbers, labels, back-face text, icons) and `statsMarkup()`. The server HTML carries the final numbers (SEO, no JS, reduced motion).
+  - `StatsFlipEnhancer.tsx`: arms the cards (adds `armed`, so without JS they stay visible), then on first view (IntersectionObserver 0.35) adds `go` and counts each number up after its flip (900 + i×150 ms, 1600 ms, ease-out cubic), with a one-time cyan glow. Plays once; cleans up observer, rAFs and timeouts.
+  - `stats.css`: all rules under `.js-stats` with `js-` classes, so `/final.css` `.stat` theme rules don't touch them.
+- `generated.ts` (home only): the `grid g4` of four `.stat` cards in `#trust` is replaced by `<!--stats-flip-->`. `.guarantee` unchanged. `Shell.tsx` wires the marker and the enhancer.
+- **TODO(content):** the stat numbers live in `stats/markup.ts` and still need approval from Vansh/Ritu (the Google rating must match the real profile).
+- Differences from the reference:
+  - The back faces use line SVG icons, not emoji (Amit said emoji chip icons look machine-made).
+  - Cards are 224px tall at 4 columns (200px in the reference), because two labels wrap to 3 lines and the reference clips them.
+  - The hidden start state only applies after the script runs (`armed` class), so the numbers are visible without JS.
+- Screenshots: `docs/design/screenshots/stats-flip/` (mid-flip, after-count, hover-back).
+
 ## 2026-12-08 — Home hero: Gemini night photo (v6) replaces the copyrighted photo
 
 Source of truth: `docs/design/final/Hero_Gemini_Photo_v6_Night.html`. Branch `feat/hero-gemini-photo` (from `feat/pricing-onboarding-checkout`, now in dev). Committed and pushed 2026-12-08; PR into `dev`.
