@@ -1,0 +1,237 @@
+/* Home stat cards: border trace + 3D flip. Copied from
+   docs/design/final/Stats_Section_FINAL_BorderTrace_Flip.html, scoped to .js-stats with
+   js- class names so the /final.css theme rules on .stat (body.L2, L5, L12 …) don't apply. */
+@property --js-a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.js-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 26px;
+  perspective: 1200px;
+}
+@media (max-width: 1200px) {
+  .js-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .js-stats {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+.js-stats .js-st {
+  position: relative;
+  height: 200px;
+  cursor: default;
+}
+@media (max-width: 640px) {
+  .js-stats .js-st {
+    height: 180px;
+  }
+}
+
+/* Flip */
+.js-stats .js-inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition:
+    transform 1.05s cubic-bezier(0.3, 1.25, 0.5, 1),
+    opacity 0.5s ease;
+}
+/* Hidden only once the script has armed the cards, so without JS the numbers show. */
+.js-stats.armed .js-inner {
+  transform: rotateY(180deg) translateY(28px);
+  opacity: 0;
+}
+.js-stats.armed.go .js-inner {
+  transform: none;
+  opacity: 1;
+}
+.js-stats.go .js-st:nth-child(2) .js-inner {
+  transition-delay: 0.15s;
+}
+.js-stats.go .js-st:nth-child(3) .js-inner {
+  transition-delay: 0.3s;
+}
+.js-stats.go .js-st:nth-child(4) .js-inner {
+  transition-delay: 0.45s;
+}
+.js-stats.go .js-st:hover .js-inner {
+  transform: rotateY(180deg);
+  transition-delay: 0s;
+}
+@media (hover: none) {
+  .js-stats.go .js-st:hover .js-inner {
+    transform: none;
+  }
+}
+.js-stats .js-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Front: border-trace card */
+.js-stats .js-front {
+  padding: 34px 32px;
+  overflow: hidden;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#0b1224, #0b1224) padding-box,
+    conic-gradient(
+        from var(--js-a),
+        rgba(59, 130, 246, 0.18) 0 66%,
+        #22d3ee 80%,
+        #3b82f6 88%,
+        rgba(59, 130, 246, 0.18) 100%
+      )
+      border-box;
+  animation: js-trace 4.5s linear infinite;
+}
+.js-stats .js-st:nth-child(2) .js-front {
+  animation-delay: -1.1s;
+}
+.js-stats .js-st:nth-child(3) .js-front {
+  animation-delay: -2.2s;
+}
+.js-stats .js-st:nth-child(4) .js-front {
+  animation-delay: -3.3s;
+}
+@keyframes js-trace {
+  to {
+    --js-a: 360deg;
+  }
+}
+.js-stats .js-front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    280px 130px at 0% 0%,
+    rgba(59, 130, 246, 0.18),
+    transparent 70%
+  );
+}
+
+/* Number, label and landing glow */
+.js-stats .js-num {
+  font:
+    800 52px/1.05 Sora,
+    Inter,
+    system-ui,
+    sans-serif;
+  color: #3b82f6;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.js-stats .js-suf {
+  font-size: 0.85em;
+}
+.js-stats .js-lbl {
+  color: #cbd5e1;
+  font-size: 18px;
+  line-height: 1.55;
+  margin-top: 14px;
+  max-width: 330px;
+}
+@media (max-width: 640px) {
+  .js-stats .js-num {
+    font-size: 44px;
+  }
+  .js-stats .js-lbl {
+    font-size: 16.5px;
+  }
+  .js-stats .js-front {
+    padding: 28px 26px;
+  }
+}
+.js-stats .js-num.land {
+  animation: js-land 1s ease-out;
+}
+@keyframes js-land {
+  0% {
+    text-shadow: 0 0 0 rgba(34, 211, 238, 0);
+  }
+  35% {
+    text-shadow: 0 0 22px rgba(34, 211, 238, 0.8);
+  }
+  100% {
+    text-shadow: 0 0 0 rgba(34, 211, 238, 0);
+  }
+}
+
+/* Back: icon side */
+.js-stats .js-back {
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  padding: 24px;
+  color: #fff;
+  background:
+    radial-gradient(
+      circle at 30% 20%,
+      rgba(255, 255, 255, 0.18),
+      transparent 55%
+    ),
+    linear-gradient(135deg, #1d4ed8, #0891b2);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 20px 50px rgba(8, 145, 178, 0.25);
+}
+.js-stats .js-ic {
+  width: 62px;
+  height: 62px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+.js-stats .js-back b {
+  font:
+    700 17px Inter,
+    sans-serif;
+  color: #fff;
+}
+.js-stats .js-back small {
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.85);
+  max-width: 240px;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js-stats .js-inner {
+    transform: none !important;
+    opacity: 1 !important;
+    transition: none !important;
+  }
+  .js-stats .js-front,
+  .js-stats .js-num.land {
+    animation: none;
+  }
+}
+/* 4 columns: two labels wrap to 3 lines, which a 200px card clips (the reference does
+   too). A little taller here keeps every label inside the border. */
+@media (min-width: 1201px) {
+  .js-stats .js-st {
+    height: 224px;
+  }
+}
