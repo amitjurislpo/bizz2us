@@ -33,3 +33,12 @@ export const HERO_BUSINESS_TYPES: readonly HeroBusinessType[] = [
     icon: '<path d="M3 10 12 4l9 6v10H3z"/><path d="M8 20v-6h8v6M8 17h8"/>',
   },
 ];
+
+/** Chips that glide across the real bridge in the photo hero, one at a time, in this order. */
+export const HERO_PHOTO_CHIPS: readonly { emoji: string; label: string }[] = [
+  { emoji: "🛒", label: "E-commerce" },
+  { emoji: "💻", label: "SaaS / Tech" },
+  { emoji: "📈", label: "Consulting" },
+  { emoji: "🎨", label: "Agency" },
+  { emoji: "🚢", label: "Import / Export" },
+];

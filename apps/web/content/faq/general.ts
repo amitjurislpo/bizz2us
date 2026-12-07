@@ -32,7 +32,7 @@ export const generalFaqs: FaqItem[] = [
     question: "Do you help with EIN and bank account setup?",
     short: "Yes, we help with both",
     answer:
-      "Yes. EIN is included in Premium and available as an $80 add-on with Starter. Bank account assistance unlocks in your dashboard once your company is formed with us.",
+      "Yes. EIN setup and help opening a US business bank account are included in both Start and Juris One.",
     draft: true,
   },
   {

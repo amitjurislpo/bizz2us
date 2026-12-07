@@ -1,4 +1,5 @@
 import { PrismaAdapter } from "@auth/prisma-adapter";
+import bcrypt from "bcryptjs";
 import { isUserRole } from "@juris/core";
 import { prisma } from "@juris/db";
 import { timingSafeEqual } from "node:crypto";
@@ -15,6 +16,14 @@ const otpCredentials = z.object({
     .email()
     .transform((email) => email.trim().toLowerCase()),
   code: z.string().regex(/^\d{6}$/),
+});
+
+const passwordCredentials = z.object({
+  email: z
+    .string()
+    .email()
+    .transform((email) => email.trim().toLowerCase()),
+  password: z.string().min(1).max(128),
 });
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -62,6 +71,41 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           }),
         ]
       : []),
+    // Email + password, for accounts created in the "Start my business" flow.
+    Credentials({
+      id: "password",
+      name: "Password",
+      credentials: {
+        email: { label: "Email", type: "email" },
+        password: { label: "Password", type: "password" },
+      },
+      async authorize(credentials) {
+        const parsed = passwordCredentials.safeParse(credentials);
+        if (!parsed.success) return null;
+        const user = await prisma.user.findUnique({
+          where: { email: parsed.data.email },
+        });
+        // Staff and admin accounts never sign in through the customer site.
+        if (
+          !user?.passwordHash ||
+          user.role !== "CUSTOMER" ||
+          user.status !== "ACTIVE"
+        ) {
+          return null;
+        }
+        const ok = await bcrypt.compare(
+          parsed.data.password,
+          user.passwordHash,
+        );
+        if (!ok) return null;
+        return {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role,
+        };
+      },
+    }),
     Credentials({
       id: "email-otp",
       name: "Email OTP",

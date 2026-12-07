@@ -64,6 +64,8 @@ export interface StatusContextInput {
   kycStatuses: readonly KycDocumentStatus[];
   /** An EIN line item was bought. */
   einOrdered: boolean;
+  /** Start plan without a paid registered agent (blocks the state filing). */
+  registeredAgentMissing?: boolean;
 }
 
 export function buildStatusContext(input: StatusContextInput): StatusContext {
@@ -72,6 +74,7 @@ export function buildStatusContext(input: StatusContextInput): StatusContext {
     detailsComplete: input.detailsSubmitted,
     kycDocuments: input.kycStatuses.map((status) => ({ status })),
     einOrdered: input.einOrdered,
+    registeredAgentMissing: input.registeredAgentMissing ?? false,
   };
 }
 

@@ -1,0 +1,1961 @@
+/* Generated from docs/design/final/pricing-onboarding/Juris_USA_Pricing_Onboarding_Checkout_Prototype.html
+   (classes prefixed po-, scoped under .jpo so they never clash with final.css). */
+.jpo {
+  --p-bg: #05070d;
+  --p-bg2: #0a0e1a;
+  --p-solid: #0d1324;
+  --p-card: rgba(255, 255, 255, 0.04);
+  --p-card2: rgba(255, 255, 255, 0.07);
+  --p-line: rgba(255, 255, 255, 0.1);
+  --p-line2: rgba(255, 255, 255, 0.18);
+  --p-tx: #f1f5f9;
+  --p-body: #cbd5e1;
+  --p-mu: #94a3b8;
+  --p-mu2: #64748b;
+  --p-blue: #3b82f6;
+  --p-blue2: #93c5fd;
+  --p-cyan: #22d3ee;
+  --p-acc: #7dd3fc;
+  --p-ok: #34d399;
+  --p-warn: #fbbf24;
+  --p-bad: #f87171;
+  --p-pink: #e879f9;
+  --p-grad: linear-gradient(135deg, #3b82f6, #22d3ee);
+  --p-btn: linear-gradient(135deg, #2563eb, #0891b2);
+  --p-h: "Sora", Inter, system-ui, sans-serif;
+  --p-f: "Inter", system-ui, sans-serif;
+  --p-m: "JetBrains Mono", ui-monospace, monospace;
+}
+.jpo,
+.jpo * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+.jpo,
+.jpo {
+  background: var(--p-bg);
+  color: var(--p-body);
+  font: 15px/1.55 var(--p-f);
+  -webkit-font-smoothing: antialiased;
+}
+.jpo a {
+  color: inherit;
+  text-decoration: none;
+}
+.jpo button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.jpo input,
+.jpo select {
+  font: inherit;
+  color: inherit;
+}
+.jpo h1,
+.jpo h2,
+.jpo h3,
+.jpo h4 {
+  font-family: var(--p-h);
+  color: var(--p-tx);
+  letter-spacing: -0.02em;
+}
+.jpo .po-container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+.jpo .po-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 15px;
+  transition: 0.2s;
+  white-space: nowrap;
+}
+.jpo .po-btn-primary {
+  background: var(--p-btn);
+  color: #fff;
+  box-shadow: 0 10px 26px rgba(37, 99, 235, 0.3);
+}
+.jpo .po-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 34px rgba(34, 211, 238, 0.35);
+}
+.jpo .po-btn-ghost {
+  border: 1px solid var(--p-line2);
+  color: var(--p-tx);
+}
+.jpo .po-btn-ghost:hover {
+  background: var(--p-card);
+}
+.jpo .po-btn-light {
+  background: #f8fafc;
+  color: #0b1220;
+}
+.jpo .po-btn-light:hover {
+  background: #fff;
+}
+.jpo .po-btn[disabled] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.jpo .po-btn-block {
+  width: 100%;
+}
+.jpo .po-btn svg {
+  width: 17px;
+  height: 17px;
+}
+.jpo .po-spin {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: po-sp 0.7s linear infinite;
+}
+@keyframes po-sp {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.jpo .po-draft {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px dashed rgba(251, 191, 36, 0.5);
+  color: var(--p-warn);
+  font: 600 11.5px var(--p-f);
+}
+.jpo .po-pr-hero {
+  padding: 70px 0 30px;
+}
+.jpo .po-eyebrow {
+  font: 700 15px var(--p-h);
+  background: linear-gradient(135deg, #93c5fd, #a78bfa);
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.jpo .po-pr-hero h1 {
+  font-size: clamp(34px, 4.4vw, 54px);
+  line-height: 1.08;
+  margin: 6px 0 14px;
+  max-width: 720px;
+}
+.jpo .po-pr-hero p {
+  color: var(--p-mu);
+  max-width: 620px;
+  font-size: 16.5px;
+}
+.jpo .po-plans {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 22px;
+  margin-top: 36px;
+}
+.jpo .po-plan {
+  border-radius: 24px;
+  border: 1px solid var(--p-line);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.05),
+    rgba(255, 255, 255, 0.015)
+  );
+  padding: 30px;
+  position: relative;
+  overflow: hidden;
+}
+.jpo .po-plan.po-one {
+  background:
+    radial-gradient(
+      500px 260px at 90% 0%,
+      rgba(139, 92, 246, 0.22),
+      transparent 70%
+    ),
+    linear-gradient(180deg, #121a3a, #0b1025);
+  border-color: rgba(167, 139, 250, 0.35);
+}
+.jpo .po-plan .po-pi {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: rgba(59, 130, 246, 0.18);
+  margin-bottom: 18px;
+}
+.jpo .po-plan.po-one .po-pi {
+  background: linear-gradient(135deg, #e879f9, #8b5cf6);
+}
+.jpo .po-plan .po-pi svg {
+  width: 26px;
+  height: 26px;
+  color: #fff;
+}
+.jpo .po-plan h3 {
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.jpo .po-new {
+  font: 700 11px var(--p-f);
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #e879f9, #8b5cf6);
+  color: #fff;
+}
+.jpo .po-offer {
+  display: inline-block;
+  margin: 12px 0 4px;
+  padding: 7px 14px;
+  border-radius: 30px;
+  border: 1px solid var(--p-line2);
+  font-size: 13px;
+  color: var(--p-tx);
+}
+.jpo .po-plan .po-sub {
+  color: var(--p-mu);
+  font-size: 14px;
+  margin-top: 4px;
+}
+.jpo .po-price {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+.jpo .po-price b {
+  font: 800 46px var(--p-h);
+  color: var(--p-tx);
+  letter-spacing: -0.03em;
+}
+.jpo .po-price s {
+  font: 600 24px var(--p-h);
+  color: #7c86a6;
+}
+.jpo .po-save {
+  font: 700 12px var(--p-f);
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(52, 211, 153, 0.18);
+  color: #6ee7b7;
+}
+.jpo .po-per {
+  color: var(--p-mu);
+  font-size: 14px;
+  margin-top: 2px;
+}
+.jpo .po-bill {
+  display: inline-flex;
+  margin-top: 14px;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--p-line2);
+  gap: 4px;
+}
+.jpo .po-bill button {
+  padding: 7px 12px;
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--p-mu);
+}
+.jpo .po-bill button.po-on {
+  background: var(--p-card2);
+  color: var(--p-tx);
+  box-shadow: inset 0 0 0 1px var(--p-line2);
+}
+/* "Pay once" is the better deal: make it stand out even when not chosen. */
+.jpo .po-bill {
+  margin-top: 26px;
+}
+.jpo .po-bill button.po-best {
+  position: relative;
+  color: #6ee7b7;
+  box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.45);
+  background: rgba(52, 211, 153, 0.08);
+}
+.jpo .po-bill button.po-best.po-on {
+  color: #04140d;
+  background: linear-gradient(135deg, #34d399, #22d3ee);
+  box-shadow: 0 6px 22px rgba(52, 211, 153, 0.35);
+}
+.jpo .po-best-tag {
+  position: absolute;
+  top: -11px;
+  right: 8px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: #34d399;
+  color: #04140d;
+  font: 700 10.5px/1.5 var(--p-f);
+  white-space: nowrap;
+  box-shadow: 0 0 14px rgba(52, 211, 153, 0.5);
+  animation: po-best-glow 2.6s ease-in-out infinite;
+}
+@keyframes po-best-glow {
+  50% {
+    box-shadow: 0 0 4px rgba(52, 211, 153, 0.2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jpo .po-best-tag {
+    animation: none;
+  }
+}
+.jpo .po-feat {
+  list-style: none;
+  margin-top: 22px;
+  display: grid;
+  gap: 9px;
+}
+.jpo .po-feat li {
+  display: flex;
+  gap: 10px;
+  font-size: 14.5px;
+  color: var(--p-body);
+}
+.jpo .po-feat li::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  background: no-repeat center/14px
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237DD3FC' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E");
+}
+.jpo .po-req {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 20px;
+  padding: 7px 14px 7px 10px;
+  border-radius: 10px;
+  background: rgba(34, 211, 238, 0.06);
+  border: 1px solid rgba(34, 211, 238, 0.16);
+  font-size: 12.5px;
+  color: var(--p-body);
+}
+/* A quiet "good to know" hint: info icon only, no label word. */
+.jpo .po-req::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: no-repeat center/16px
+    url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%2322D3EE%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%279%27/%3E%3Cpath d=%27M12 11v5%27/%3E%3Cpath d=%27M12 7.5h.01%27/%3E%3C/svg%3E");
+}
+.jpo .po-addons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px 26px;
+  margin-top: 26px;
+}
+.jpo .po-addon .po-ai {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(139, 92, 246, 0.2);
+  margin-bottom: 12px;
+}
+.jpo .po-addon .po-ai svg {
+  width: 22px;
+  height: 22px;
+  color: #c4b5fd;
+}
+.jpo .po-addon b {
+  color: var(--p-tx);
+  font-weight: 600;
+}
+.jpo .po-addon s {
+  color: #a78bfa;
+  margin-left: 4px;
+}
+.jpo .po-addon p {
+  color: var(--p-mu);
+  font-size: 14px;
+  margin-top: 2px;
+}
+.jpo .po-stand {
+  padding: 70px 0;
+}
+.jpo .po-stand-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.jpo .po-stand-head h2 {
+  font-size: clamp(28px, 3.4vw, 40px);
+  line-height: 1.15;
+  max-width: 560px;
+}
+.jpo .po-pill-save {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--p-card2);
+  border: 1px solid var(--p-line);
+  font-size: 13.5px;
+  color: var(--p-tx);
+}
+.jpo .po-pill-save i {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #e879f9, #8b5cf6);
+}
+.jpo .po-svc {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 40px;
+  padding: 44px 0;
+  border-top: 1px solid var(--p-line);
+}
+.jpo .po-svc .po-si {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: rgba(139, 92, 246, 0.2);
+  margin-bottom: 14px;
+}
+.jpo .po-svc .po-si svg {
+  width: 24px;
+  height: 24px;
+  color: #c4b5fd;
+}
+.jpo .po-svc h3 {
+  font-size: 26px;
+}
+.jpo .po-svc .po-tag {
+  color: #a78bfa;
+  font-size: 14.5px;
+  margin-top: 2px;
+}
+.jpo .po-svc .po-rt {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.jpo .po-svc .po-big {
+  font: 800 52px var(--p-h);
+  color: var(--p-tx);
+  letter-spacing: -0.03em;
+}
+.jpo .po-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  margin: 16px 0 4px;
+}
+.jpo .po-tabs button {
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--p-mu);
+}
+.jpo .po-tabs button.po-on {
+  background: rgba(139, 92, 246, 0.3);
+  color: #fff;
+}
+.jpo .po-x li::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+}
+.jpo .po-x {
+  color: var(--p-mu2);
+}
+.jpo .po-range {
+  margin: 8px 0 2px;
+}
+.jpo .po-range input {
+  width: 100%;
+  accent-color: #8b5cf6;
+}
+.jpo .po-range .po-lbl {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--p-card2);
+  font: 600 13px var(--p-f);
+  color: var(--p-tx);
+  margin-bottom: 8px;
+}
+.jpo .po-range small {
+  color: var(--p-mu2);
+  font-size: 12px;
+}
+.jpo .po-cta-band {
+  margin: 30px 0 80px;
+  padding: 50px;
+  border-radius: 24px;
+  text-align: center;
+  background:
+    radial-gradient(
+      500px 220px at 50% 0%,
+      rgba(59, 130, 246, 0.25),
+      transparent 70%
+    ),
+    var(--p-card);
+  border: 1px solid var(--p-line);
+}
+.jpo .po-cta-band h2 {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+.jpo .po-cta-band p {
+  color: var(--p-mu);
+  margin-bottom: 20px;
+}
+.jpo .po-ob {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: calc(100vh - 75px);
+}
+.jpo .po-ob-l {
+  padding: 56px 64px 60px;
+  display: flex;
+  flex-direction: column;
+}
+.jpo .po-ob-l .po-inner {
+  max-width: 520px;
+  width: 100%;
+  margin: auto 0;
+}
+.jpo .po-ob-r {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      500px 400px at 15% 85%,
+      rgba(232, 121, 249, 0.55),
+      transparent 60%
+    ),
+    radial-gradient(
+      600px 500px at 90% 10%,
+      rgba(34, 211, 238, 0.45),
+      transparent 60%
+    ),
+    linear-gradient(135deg, #1e1b4b, #0b1020);
+  display: grid;
+  place-items: center;
+  padding: 40px;
+}
+.jpo .po-steps-dots {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 26px;
+}
+.jpo .po-steps-dots i {
+  height: 4px;
+  flex: 1;
+  border-radius: 4px;
+  background: var(--p-line2);
+}
+.jpo .po-steps-dots i.po-on {
+  background: var(--p-grad);
+}
+.jpo .po-ob h1 {
+  font-size: clamp(28px, 3vw, 38px);
+  line-height: 1.15;
+  margin-bottom: 10px;
+}
+.jpo .po-ob .po-lead {
+  color: var(--p-mu);
+  font-size: 15px;
+  margin-bottom: 28px;
+}
+.jpo .po-fld {
+  margin-bottom: 18px;
+}
+.jpo .po-fld label,
+.jpo .po-lab {
+  display: flex;
+  justify-content: space-between;
+  font: 600 13.5px var(--p-f);
+  color: var(--p-tx);
+  margin-bottom: 7px;
+}
+.jpo .po-fld label em,
+.jpo .po-lab em {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--p-mu2);
+}
+.jpo .po-inp {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--p-line2);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--p-tx);
+  outline: none;
+  transition: 0.2s;
+}
+.jpo .po-inp:focus {
+  border-color: var(--p-blue);
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.18);
+}
+.jpo .po-inp.po-err {
+  border-color: var(--p-bad);
+}
+.jpo select.po-inp {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2.5'%3E%3Cpath d='M7 9l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+  padding-right: 38px;
+}
+.jpo select.po-inp option {
+  background: #0d1324;
+}
+.jpo .po-help {
+  font-size: 12.5px;
+  color: var(--p-mu);
+  margin-top: 7px;
+}
+.jpo .po-errt {
+  font-size: 12.5px;
+  color: var(--p-bad);
+  margin-top: 6px;
+}
+.jpo .po-row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.jpo .po-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 28px;
+}
+.jpo .po-back {
+  color: var(--p-mu);
+  font-weight: 600;
+  padding: 10px;
+  border-radius: 10px;
+  text-align: center;
+}
+.jpo .po-back:hover {
+  color: var(--p-tx);
+  background: var(--p-card);
+}
+.jpo .po-opt {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--p-line);
+  background: rgba(255, 255, 255, 0.025);
+  margin-bottom: 10px;
+  transition: 0.2s;
+}
+.jpo .po-opt b {
+  display: block;
+  color: var(--p-tx);
+  font-weight: 600;
+}
+.jpo .po-opt small {
+  color: var(--p-mu);
+  font-size: 13px;
+}
+.jpo .po-opt:hover {
+  border-color: var(--p-line2);
+}
+.jpo .po-opt.po-on {
+  border-color: var(--p-blue);
+  background: rgba(59, 130, 246, 0.1);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+.jpo .po-opt .po-tagp {
+  float: right;
+  font: 600 11px var(--p-f);
+  color: var(--p-acc);
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: rgba(59, 130, 246, 0.15);
+}
+.jpo .po-tips {
+  margin-top: 22px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--p-line);
+}
+.jpo .po-tips b {
+  color: var(--p-tx);
+  font-size: 13.5px;
+}
+.jpo .po-tips ul {
+  margin: 8px 0 0 18px;
+  color: var(--p-mu);
+  font-size: 13.5px;
+  display: grid;
+  gap: 4px;
+}
+.jpo .po-cert {
+  width: min(430px, 100%);
+  aspect-ratio: 3/4;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #1e1b4b 0%, #1f1e5c 40%, #2e1065 100%);
+  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.45);
+  padding: 36px 30px;
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+}
+.jpo .po-cert::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22%;
+  background: repeating-linear-gradient(
+    90deg,
+    #1d4ed8 0 6px,
+    #3b82f6 6px 10px,
+    #93c5fd 10px 12px,
+    #1e3a8a 12px 20px,
+    #e879f9 20px 22px,
+    #312e81 22px 30px
+  );
+  opacity: 0.75;
+}
+.jpo .po-cert h4 {
+  font: 600 19px var(--p-h);
+  color: #fff;
+  letter-spacing: -0.01em;
+}
+.jpo .po-cert .po-cs {
+  font: 500 17px var(--p-h);
+  color: #a5b4fc;
+}
+.jpo .po-cert .po-cg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 16px;
+  margin-top: 30px;
+}
+.jpo .po-cert .po-cg small {
+  display: block;
+  font-size: 10.5px;
+  color: #a5b4fc;
+  margin-bottom: 2px;
+}
+.jpo .po-cert .po-cg b {
+  font: 600 18px var(--p-h);
+  color: #fff;
+  word-break: break-word;
+}
+.jpo .po-cert .po-cg b.po-ph {
+  color: #6366f1;
+  font-weight: 500;
+}
+.jpo .po-seal {
+  position: absolute;
+  left: 28px;
+  bottom: 16%;
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    #fde68a,
+    #f59e0b,
+    #fde68a,
+    #d97706,
+    #fde68a
+  );
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 30px rgba(253, 230, 138, 0.45);
+  z-index: 2;
+  opacity: 0;
+  transform: scale(0.6) rotate(-30deg);
+  transition: 0.6s cubic-bezier(0.2, 0.8, 0.2, 1.3);
+}
+.jpo .po-seal.po-on {
+  opacity: 1;
+  transform: none;
+}
+.jpo .po-seal span {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 2px dashed rgba(120, 53, 15, 0.5);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font: 800 8px var(--p-h);
+  color: #78350f;
+  line-height: 1.2;
+}
+.jpo .po-sign {
+  position: absolute;
+  right: 30px;
+  bottom: 27%;
+  text-align: right;
+  z-index: 2;
+}
+.jpo .po-sign svg {
+  width: 90px;
+  height: 44px;
+}
+.jpo .po-sign small {
+  display: block;
+  font-size: 9px;
+  color: #c7d2fe;
+}
+.jpo .po-chk {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  background: rgba(52, 211, 153, 0.06);
+}
+.jpo .po-chk .po-ic {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--p-ok);
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #052e1f;
+}
+.jpo .po-chk b {
+  color: var(--p-tx);
+}
+.jpo .po-review {
+  margin-top: 10px;
+  border: 1px solid var(--p-line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.jpo .po-review summary {
+  cursor: pointer;
+  padding: 14px 16px;
+  font-weight: 600;
+  color: var(--p-tx);
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+}
+.jpo .po-review summary::-webkit-details-marker {
+  display: none;
+}
+.jpo .po-review dl {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 10px 14px;
+  padding: 4px 16px 16px;
+  font-size: 14px;
+}
+.jpo .po-review dt {
+  color: var(--p-mu);
+}
+.jpo .po-review dd {
+  color: var(--p-tx);
+  font-weight: 500;
+}
+.jpo .po-next-list {
+  display: grid;
+  gap: 14px;
+  width: min(460px, 100%);
+}
+.jpo .po-nx {
+  padding: 20px;
+  border-radius: 16px;
+  background: rgba(13, 19, 36, 0.82);
+  border: 1px solid var(--p-line2);
+  backdrop-filter: blur(10px);
+}
+.jpo .po-nx h4 {
+  font-size: 15.5px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.jpo .po-nx h4 i {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: rgba(59, 130, 246, 0.2);
+  font-style: normal;
+  font-size: 14px;
+}
+.jpo .po-nx p {
+  color: var(--p-mu);
+  font-size: 13.5px;
+}
+.jpo .po-nx ul {
+  margin: 8px 0 0 18px;
+  color: var(--p-body);
+  font-size: 13.5px;
+}
+.jpo .po-nx .po-why {
+  display: inline-block;
+  margin-top: 8px;
+  color: #fb923c;
+  font-size: 13px;
+  font-weight: 600;
+}
+.jpo .po-gbtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  background: #fff;
+  color: #1f2937;
+  font-weight: 600;
+}
+.jpo .po-gbtn svg {
+  width: 18px;
+  height: 18px;
+}
+.jpo .po-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--p-mu2);
+  font-size: 12.5px;
+  margin: 20px 0;
+}
+.jpo .po-or::before,
+.jpo .po-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--p-line);
+}
+.jpo .po-pw {
+  position: relative;
+}
+.jpo .po-pw .po-inp {
+  padding-right: 44px;
+}
+.jpo .po-eye {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--p-mu);
+}
+.jpo .po-eye:hover {
+  color: var(--p-tx);
+  background: var(--p-card);
+}
+.jpo .po-eye svg {
+  width: 18px;
+  height: 18px;
+}
+.jpo .po-rules {
+  list-style: none;
+  display: grid;
+  gap: 5px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.jpo .po-rules li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--p-mu);
+}
+.jpo .po-rules li i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid var(--p-mu2);
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: 10px;
+  flex: none;
+}
+.jpo .po-rules li.po-ok {
+  color: #a7f3d0;
+}
+.jpo .po-rules li.po-ok i {
+  background: var(--p-ok);
+  border-color: var(--p-ok);
+  color: #052e1f;
+}
+.jpo .po-meter {
+  height: 6px;
+  border-radius: 6px;
+  background: var(--p-line);
+  overflow: hidden;
+  margin-top: 10px;
+}
+.jpo .po-meter i {
+  display: block;
+  height: 100%;
+  width: 0;
+  transition: 0.3s;
+}
+.jpo .po-suggest {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--p-acc);
+  font-weight: 600;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.jpo .po-terms {
+  font-size: 12.5px;
+  color: var(--p-mu);
+  margin-top: 16px;
+}
+.jpo .po-terms a {
+  color: #fb923c;
+}
+.jpo .po-gdone {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  background: rgba(52, 211, 153, 0.07);
+}
+.jpo .po-gdone .po-av {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--p-grad);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 800;
+}
+.jpo .po-co {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  min-height: calc(100vh - 75px);
+}
+.jpo .po-co-l {
+  padding: 48px 56px;
+}
+.jpo .po-co-r {
+  padding: 48px 56px;
+  background: rgba(255, 255, 255, 0.025);
+  border-left: 1px solid var(--p-line);
+}
+.jpo .po-stripe {
+  font-size: 12.5px;
+  color: var(--p-mu);
+}
+.jpo .po-stripe b {
+  font-family: var(--p-h);
+  color: var(--p-tx);
+}
+.jpo .po-cur {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.jpo .po-cur button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--p-line2);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--p-tx);
+  font-weight: 600;
+}
+.jpo .po-cur button.po-on {
+  border-color: var(--p-blue);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+}
+.jpo .po-pm {
+  border: 1px solid var(--p-line2);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.jpo .po-pmo {
+  border-top: 1px solid var(--p-line);
+}
+.jpo .po-pmo:first-child {
+  border-top: 0;
+}
+.jpo .po-pmo > label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 16px;
+  cursor: pointer;
+  color: var(--p-tx);
+  font-weight: 600;
+}
+.jpo .po-pmo input[type="radio"] {
+  accent-color: #3b82f6;
+  width: 16px;
+  height: 16px;
+}
+.jpo .po-pmo .po-logos {
+  display: flex;
+  gap: 4px;
+  margin-left: 6px;
+}
+.jpo .po-pmo .po-logos i {
+  width: 28px;
+  height: 18px;
+  border-radius: 3px;
+  display: grid;
+  place-items: center;
+  font: 800 7px var(--p-f);
+  font-style: normal;
+  color: #fff;
+}
+.jpo .po-pmo .po-end {
+  margin-left: auto;
+  color: var(--p-mu);
+}
+.jpo .po-pmb {
+  display: none;
+  padding: 0 16px 16px;
+}
+.jpo .po-pmo.po-on .po-pmb {
+  display: block;
+}
+.jpo .po-pmb .po-note {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--p-mu);
+  font-size: 13px;
+}
+.jpo .po-save-pref {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--p-line);
+  font-size: 13px;
+  color: var(--p-mu);
+}
+.jpo .po-save-pref b {
+  display: block;
+  color: var(--p-tx);
+  font-size: 13.5px;
+}
+.jpo .po-promo {
+  display: flex;
+  gap: 8px;
+}
+.jpo .po-chipc {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(52, 211, 153, 0.15);
+  color: #6ee7b7;
+  font: 700 12.5px var(--p-m);
+}
+.jpo .po-chipc button {
+  color: #6ee7b7;
+}
+.jpo .po-sum {
+  margin-top: 8px;
+}
+.jpo .po-sum .po-r {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  color: var(--p-body);
+  font-size: 14.5px;
+}
+.jpo .po-sum .po-r.po-disc span:last-child {
+  color: #6ee7b7;
+}
+.jpo .po-sum .po-r.po-tot {
+  border-top: 1px solid var(--p-line);
+  margin-top: 6px;
+  padding-top: 14px;
+  color: var(--p-tx);
+  font-weight: 800;
+  font-size: 17px;
+}
+.jpo .po-sum small {
+  color: var(--p-mu2);
+  font-size: 12px;
+}
+.jpo .po-note-y {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(249, 115, 22, 0.08);
+  border: 1px solid rgba(249, 115, 22, 0.3);
+  font-size: 13px;
+  color: #fed7aa;
+}
+.jpo .po-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(0, 0, 0, 0.65);
+  display: none;
+  place-items: center;
+  padding: 20px;
+}
+.jpo .po-modal.po-on {
+  display: grid;
+}
+.jpo .po-mbox {
+  width: 320px;
+  border-radius: 16px;
+  background: #fff;
+  color: #111827;
+  padding: 26px;
+  text-align: center;
+  position: relative;
+}
+.jpo .po-mbox .po-x {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  font-size: 20px;
+  color: #6b7280;
+}
+.jpo .po-qr {
+  width: 160px;
+  height: 160px;
+  margin: 6px auto 14px;
+  background: #fff;
+  display: grid;
+  grid-template-columns: repeat(21, 1fr);
+  border: 6px solid #fff;
+}
+.jpo .po-qr i {
+  background: #111827;
+}
+.jpo .po-succ {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 60px 32px 80px;
+}
+.jpo .po-big-ok {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #34d399, #059669);
+  display: grid;
+  place-items: center;
+  margin: 0 auto 18px;
+  box-shadow: 0 0 40px rgba(52, 211, 153, 0.5);
+}
+.jpo .po-big-ok svg {
+  width: 36px;
+  height: 36px;
+  color: #fff;
+}
+.jpo .po-succ h1 {
+  text-align: center;
+  font-size: 34px;
+}
+.jpo .po-succ .po-lead {
+  text-align: center;
+  color: var(--p-mu);
+  margin: 8px 0 30px;
+}
+.jpo .po-receipt {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 20px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: var(--p-card);
+  border: 1px solid var(--p-line);
+  font-size: 14px;
+}
+.jpo .po-receipt span {
+  color: var(--p-mu);
+}
+.jpo .po-receipt b {
+  color: var(--p-tx);
+  text-align: right;
+}
+.jpo .po-ra {
+  margin-top: 24px;
+  border-radius: 20px;
+  padding: 26px;
+  border: 1px solid rgba(249, 115, 22, 0.45);
+  background:
+    radial-gradient(
+      400px 200px at 100% 0%,
+      rgba(249, 115, 22, 0.14),
+      transparent 70%
+    ),
+    rgba(255, 255, 255, 0.03);
+}
+.jpo .po-ra .po-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 12px var(--p-f);
+  letter-spacing: 0.08em;
+  color: #fdba74;
+}
+.jpo .po-ra .po-lbl::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f97316;
+  box-shadow: 0 0 8px #f97316;
+}
+.jpo .po-ra h2 {
+  font-size: 24px;
+  margin: 8px 0;
+}
+.jpo .po-ra p {
+  color: var(--p-body);
+  font-size: 14.5px;
+}
+.jpo .po-ra ul {
+  margin: 12px 0 0 18px;
+  color: var(--p-body);
+  font-size: 14px;
+  display: grid;
+  gap: 4px;
+}
+.jpo .po-ra .po-pr {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 18px 0;
+}
+.jpo .po-ra .po-pr b {
+  font: 800 36px var(--p-h);
+  color: var(--p-tx);
+}
+.jpo .po-ra .po-pr span {
+  color: var(--p-mu);
+}
+.jpo .po-ra-act {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.jpo .po-warnbox {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  color: #fde68a;
+  font-size: 13.5px;
+  display: none;
+}
+.jpo .po-confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+}
+.jpo .po-toast {
+  position: fixed;
+  top: 120px;
+  left: 50%;
+  transform: translate(-50%, -20px);
+  opacity: 0;
+  z-index: 95;
+  padding: 14px 20px;
+  border-radius: 14px;
+  background: #0d1324;
+  border: 1px solid rgba(52, 211, 153, 0.5);
+  color: var(--p-tx);
+  font-weight: 600;
+  transition: 0.35s;
+  pointer-events: none;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+.jpo .po-toast.po-on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.jpo .po-fade {
+  animation: po-fade 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes po-fade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 980px) {
+  .jpo .po-plans,
+  .jpo .po-svc,
+  .jpo .po-ob,
+  .jpo .po-co {
+    grid-template-columns: 1fr;
+  }
+  .jpo .po-ob-r {
+    min-height: 380px;
+    order: -1;
+    padding: 24px;
+  }
+  .jpo .po-cert {
+    width: min(300px, 100%);
+  }
+  .jpo .po-ob-l,
+  .jpo .po-co-l,
+  .jpo .po-co-r {
+    padding: 32px 20px;
+  }
+  .jpo .po-addons {
+    grid-template-columns: 1fr;
+  }
+  .jpo .po-co-r {
+    border-left: 0;
+    border-top: 1px solid var(--p-line);
+  }
+  .jpo .po-next-list {
+    width: 100%;
+  }
+}
+@media (max-width: 560px) {
+  .jpo .po-seal {
+    width: 62px;
+    height: 62px;
+    left: 16px;
+  }
+  .jpo .po-seal span {
+    width: 48px;
+    height: 48px;
+    font-size: 6px;
+  }
+  .jpo .po-ob-r {
+    min-height: 320px;
+  }
+  .jpo .po-container {
+    padding: 0 18px;
+  }
+  .jpo .po-row2 {
+    grid-template-columns: 1fr;
+  }
+  .jpo .po-receipt {
+    grid-template-columns: 1fr;
+  }
+  .jpo .po-receipt b {
+    text-align: left;
+  }
+  .jpo .po-price b {
+    font-size: 38px;
+  }
+  .jpo .po-cta-band {
+    padding: 30px 20px;
+  }
+}
+
+/* ---- additions for the app (not in the prototype) ---- */
+.jpo .po-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.jpo .po-linkbtn {
+  color: var(--p-acc);
+  font-size: inherit;
+}
+.jpo .po-linkbtn:hover {
+  text-decoration: underline;
+}
+.jpo .po-qr-test {
+  width: 160px;
+  height: 160px;
+  margin: 6px auto 14px;
+  border: 2px dashed #d1d5db;
+  border-radius: 10px;
+  display: grid;
+  place-content: center;
+  color: #6b7280;
+  font: 600 13px var(--p-f);
+  text-align: center;
+  padding: 10px;
+}
+.jpo .po-qr-test small {
+  font-weight: 500;
+  font-size: 11px;
+}
+.jpo h1:focus {
+  outline: none;
+}
+.jpo .po-mbox .po-x {
+  background: none;
+}
+.jpo a.po-back {
+  display: block;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jpo .po-fade,
+  .jpo .po-spin {
+    animation: none;
+  }
+  .jpo .po-seal {
+    transition: none;
+  }
+  .jpo .po-btn,
+  .jpo .po-toast,
+  .jpo .po-meter i {
+    transition: none;
+  }
+  .jpo .po-btn-primary:hover {
+    transform: none;
+  }
+}
+/* The rest of the site renders #app at zoom .9; these pages follow the prototype at 100%. */
+main.jpo#app {
+  zoom: 1;
+}
+
+/* ---- Pricing page: centred heading, compact plan cards, motion (Amit, 2026-12-08) ---- */
+@property --po-ang {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.jpo .po-pr-hero {
+  position: relative;
+  isolation: isolate;
+  padding: 56px 0 24px;
+  text-align: center;
+}
+/* Soft moving glow behind the heading */
+.jpo .po-pr-hero::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: min(900px, 92%);
+  height: 340px;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(
+      closest-side at 35% 50%,
+      rgba(59, 130, 246, 0.24),
+      transparent
+    ),
+    radial-gradient(
+      closest-side at 65% 50%,
+      rgba(167, 139, 250, 0.2),
+      transparent
+    );
+  filter: blur(40px);
+  pointer-events: none;
+  z-index: -1;
+  animation: po-aurora 9s ease-in-out infinite alternate;
+}
+.jpo .po-pr-hero > .po-eyebrow,
+.jpo .po-pr-hero > h1,
+.jpo .po-pr-hero > p {
+  animation: po-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.jpo .po-pr-hero > h1 {
+  font-size: clamp(32px, 4vw, 50px);
+  max-width: 860px;
+  margin: 6px auto 14px;
+  text-wrap: balance;
+  animation-delay: 0.08s;
+}
+.jpo .po-pr-hero > p {
+  margin: 0 auto;
+  max-width: 640px;
+  animation-delay: 0.16s;
+}
+.jpo .po-grad {
+  background: linear-gradient(90deg, #60a5fa, #22d3ee, #a78bfa, #60a5fa);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: po-shine 6s linear infinite;
+}
+/* Compact cards */
+.jpo .po-plans {
+  max-width: 1060px;
+  margin: 32px auto 0;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 20px;
+  text-align: left;
+}
+.jpo .po-plan {
+  padding: 24px 26px;
+  border-radius: 20px;
+  animation: po-rise 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: 0.22s;
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.35s,
+    border-color 0.35s;
+}
+.jpo .po-plan.po-one {
+  animation-delay: 0.34s;
+}
+.jpo .po-plan:hover {
+  transform: translateY(-6px);
+  border-color: rgba(125, 211, 252, 0.35);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.45),
+    0 0 40px rgba(59, 130, 246, 0.12);
+}
+.jpo .po-plan.po-one:hover {
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.45),
+    0 0 50px rgba(139, 92, 246, 0.25);
+}
+/* Light sweep across a card on hover */
+.jpo .po-plan::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.07) 50%,
+    transparent 65%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.9s ease;
+  pointer-events: none;
+}
+.jpo .po-plan:hover::after {
+  transform: translateX(120%);
+}
+/* Juris One: a glowing edge that travels round the card */
+.jpo .po-plan.po-one::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--po-ang),
+    transparent 0 60%,
+    #a78bfa 74%,
+    #22d3ee 84%,
+    transparent 96%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: po-orbit 6s linear infinite;
+  pointer-events: none;
+}
+.jpo .po-plan .po-pi {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  animation: po-bob 4s ease-in-out infinite;
+}
+.jpo .po-plan.po-one .po-pi {
+  box-shadow: 0 0 24px rgba(192, 132, 252, 0.45);
+}
+.jpo .po-plan .po-pi svg {
+  width: 22px;
+  height: 22px;
+}
+.jpo .po-plan h3 {
+  font-size: 22px;
+}
+.jpo .po-offer {
+  margin: 10px 0 2px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+}
+.jpo .po-price {
+  margin-top: 12px;
+}
+.jpo .po-price b {
+  font-size: 40px;
+}
+.jpo .po-price s {
+  font-size: 21px;
+}
+.jpo .po-pop {
+  display: inline-block;
+  animation: po-pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.jpo .po-plan .po-bill {
+  margin-top: 20px;
+}
+.jpo .po-plan .po-feat {
+  margin-top: 16px;
+  gap: 7px;
+}
+.jpo .po-plan .po-feat li {
+  font-size: 14px;
+  animation: po-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.jpo .po-plan .po-feat li:nth-child(1) {
+  animation-delay: 0.45s;
+}
+.jpo .po-plan .po-feat li:nth-child(2) {
+  animation-delay: 0.5s;
+}
+.jpo .po-plan .po-feat li:nth-child(3) {
+  animation-delay: 0.55s;
+}
+.jpo .po-plan .po-feat li:nth-child(4) {
+  animation-delay: 0.6s;
+}
+.jpo .po-plan .po-feat li:nth-child(5) {
+  animation-delay: 0.65s;
+}
+.jpo .po-plan .po-feat li:nth-child(6) {
+  animation-delay: 0.7s;
+}
+.jpo .po-plan .po-req {
+  margin-top: 16px;
+}
+.jpo .po-plan .po-addons {
+  gap: 14px 20px;
+  margin-top: 20px;
+}
+.jpo .po-plan .po-addon {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  transition:
+    background 0.25s,
+    border-color 0.25s;
+}
+.jpo .po-plan .po-addon:hover {
+  background: rgba(167, 139, 250, 0.08);
+  border-color: rgba(167, 139, 250, 0.25);
+}
+.jpo .po-plan .po-addon p {
+  font-size: 13px;
+}
+@keyframes po-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes po-aurora {
+  to {
+    transform: translateX(-50%) scale(1.12) rotate(4deg);
+    opacity: 0.75;
+  }
+}
+@keyframes po-shine {
+  to {
+    background-position: 200% 0;
+  }
+}
+@keyframes po-orbit {
+  to {
+    --po-ang: 360deg;
+  }
+}
+@keyframes po-bob {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes po-pop {
+  from {
+    opacity: 0.4;
+    transform: scale(0.88) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Phones: lighter motion, no hover lift */
+@media (max-width: 980px) {
+  .jpo .po-plan:hover {
+    transform: none;
+  }
+  .jpo .po-plan .po-pi {
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jpo .po-pr-hero::before,
+  .jpo .po-pr-hero > *,
+  .jpo .po-grad,
+  .jpo .po-plan,
+  .jpo .po-plan::before,
+  .jpo .po-plan .po-pi,
+  .jpo .po-plan .po-feat li,
+  .jpo .po-pop {
+    animation: none;
+  }
+  .jpo .po-plan,
+  .jpo .po-plan::after {
+    transition: none;
+  }
+  .jpo .po-plan:hover {
+    transform: none;
+  }
+}
+/* Release the entrance transform once it ends, so the hover lift can work. */
+.jpo .po-plan {
+  animation-fill-mode: backwards;
+}
+/* Add-on icons sit beside their text, not above it, so the Juris One card is shorter. */
+.jpo .po-plan .po-addon .po-ai {
+  float: left;
+  width: 36px;
+  height: 36px;
+  margin: 2px 12px 0 0;
+}
+.jpo .po-plan .po-addon .po-ai svg {
+  width: 18px;
+  height: 18px;
+}
+.jpo .po-plan .po-addon p {
+  overflow: hidden;
+}
+.jpo .po-plan .po-addon {
+  position: relative;
+  padding-left: 60px;
+}
+.jpo .po-plan .po-addon .po-ai {
+  float: none;
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  margin: 0;
+}
+@media (max-width: 980px) {
+  .jpo .po-plans {
+    grid-template-columns: 1fr;
+  }
+}
+/* Pricing heading: left-aligned (Amit, 2026-12-08, second pass). */
+.jpo .po-pr-hero {
+  text-align: left;
+}
+.jpo .po-pr-hero::before {
+  left: 0;
+  transform: none;
+  width: min(820px, 92%);
+}
+.jpo .po-pr-hero > h1,
+.jpo .po-pr-hero > p {
+  margin-left: 0;
+  margin-right: 0;
+}
+@keyframes po-aurora {
+  to {
+    transform: scale(1.12) rotate(4deg);
+    opacity: 0.75;
+  }
+}
+/* Plan buttons: a clear hover state (white → brand gradient, lift and glow). */
+.jpo .po-btn-light,
+.jpo .po-btn-ghost {
+  transition:
+    background 0.25s,
+    color 0.25s,
+    transform 0.25s,
+    box-shadow 0.25s;
+}
+.jpo .po-btn-light:hover {
+  background: linear-gradient(135deg, #2563eb, #0891b2);
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(37, 99, 235, 0.45);
+}
+.jpo .po-btn-ghost:hover {
+  border-color: rgba(125, 211, 252, 0.6);
+  background: rgba(59, 130, 246, 0.12);
+  transform: translateY(-2px);
+}
+.jpo .po-btn-light:focus-visible {
+  outline: 2px solid #7dd3fc;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jpo .po-btn-light:hover,
+  .jpo .po-btn-ghost:hover {
+    transform: none;
+  }
+}
+/* Heading, text and cards share the container's full line, like the other pages. */
+.jpo .po-pr-hero > h1,
+.jpo .po-pr-hero > p {
+  max-width: none;
+}
+.jpo .po-pr-hero > h1 {
+  text-wrap: wrap;
+}
+.jpo .po-plans {
+  max-width: none;
+  margin: 32px 0 0;
+}
+.jpo .po-pr-hero::before {
+  width: 100%;
+}
+/* Same left/right line as the site header (its .container is 1334px at zoom .9 on desktop). */
+@media (min-width: 1001px) {
+  .jpo .po-container {
+    max-width: 1200.6px;
+    padding: 0 21.6px;
+  }
+}
