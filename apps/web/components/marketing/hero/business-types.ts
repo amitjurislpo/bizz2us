@@ -34,11 +34,44 @@ export const HERO_BUSINESS_TYPES: readonly HeroBusinessType[] = [
   },
 ];
 
-/** Chips that glide across the real bridge in the photo hero, one at a time, in this order. */
-export const HERO_PHOTO_CHIPS: readonly { emoji: string; label: string }[] = [
-  { emoji: "🛒", label: "E-commerce" },
-  { emoji: "💻", label: "SaaS / Tech" },
-  { emoji: "📈", label: "Consulting" },
-  { emoji: "🎨", label: "Agency" },
-  { emoji: "🚢", label: "Import / Export" },
+/**
+ * Chips that glide across the bridge in the photo hero, one at a time, in this order. Each icon is a 24x24 line icon (stroke only),
+ * drawn in the brand cyan instead of emoji, so it matches the site's own icon style.
+ */
+export const HERO_PHOTO_CHIPS: readonly { icon: readonly string[]; label: string }[] = [
+  {
+    label: "E-commerce",
+    icon: [
+      "M3 3h2.2l2.4 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.5L21.4 7H6.1",
+      "M10 20.5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1z",
+      "M18 20.5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1z",
+    ],
+  },
+  {
+    label: "SaaS / Tech",
+    icon: ["M16 18l6-6-6-6", "M8 6l-6 6 6 6", "M14 4l-4 16"],
+  },
+  {
+    label: "Consulting",
+    icon: ["M22 7l-8.5 8.5-5-5L2 17", "M16 7h6v6"],
+  },
+  {
+    label: "Agency",
+    icon: [
+      "M12 19l7-7 3 3-7 7-3-3z",
+      "M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z",
+      "M2 2l7.6 7.6",
+      "M13 11a2 2 0 1 1-4 0 2 2 0 0 1 4 0z",
+    ],
+  },
+  {
+    label: "Import / Export",
+    icon: [
+      "M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1",
+      "M19.4 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.9 5.3 2.8 7.8",
+      "M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6",
+      "M12 10v4",
+      "M12 2v3",
+    ],
+  },
 ];

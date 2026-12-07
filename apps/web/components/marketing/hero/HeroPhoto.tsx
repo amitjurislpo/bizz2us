@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import "./hero-photo.css";
 import { HERO_PHOTO_CHIPS } from "./business-types";
+import { VIEWBOX_DESKTOP, VIEWBOX_MOBILE } from "./photo-data";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 /** Seconds each business-type chip takes to cross the deck. */
@@ -67,7 +68,7 @@ export function HeroPhoto() {
       };
     });
 
-    const chips = HERO_PHOTO_CHIPS.map(({ emoji, label }) => {
+    const chips = HERO_PHOTO_CHIPS.map(({ icon, label }) => {
       const w = 44 + label.length * 8.2;
       const g = el("g", { opacity: 0 });
       const pill = el("g", { transform: "translate(0,-40)" });
@@ -82,7 +83,19 @@ export function HeroPhoto() {
           stroke: "#22D3EE",
           "stroke-opacity": 0.7,
         }),
-        el("text", { x: -w / 2 + 13, y: 5, "font-size": 13 }, emoji),
+        (() => {
+          // 24-unit line icon scaled to 15px, vertically centred in the pill.
+          const ic = el("g", {
+            transform: `translate(${-w / 2 + 12},-7.5) scale(0.625)`,
+            fill: "none",
+            stroke: "#22D3EE",
+            "stroke-width": 2,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+          });
+          for (const d of icon) ic.appendChild(el("path", { d }));
+          return ic;
+        })(),
         el("text", { x: -w / 2 + 34, y: 5, class: "hp-chip-text" }, label),
         el("path", { d: "M-6 15 L0 23 L6 15Z", fill: "rgba(5,7,13,.82)" }),
       );
@@ -157,8 +170,44 @@ export function HeroPhoto() {
     observer.observe(hero);
     reduced.addEventListener("change", sync);
 
+    // "LIVE World → USA" sits just left of the One WTC spire tip, level with the
+    // beacon, so it never covers it. Measured, because the photo scales with the screen.
+    const live = hero.querySelector<HTMLElement>(".tag.hp-live");
+    const tagbox = live?.offsetParent as HTMLElement | null;
+    const beacon = svg.querySelector<SVGCircleElement>(".bcn");
+    const placeLiveTag = () => {
+      if (!live || !tagbox || !beacon || tagbox.offsetWidth === 0) return;
+      const box = tagbox.getBoundingClientRect();
+      const b = beacon.getBoundingClientRect();
+      // The site renders #app with CSS zoom: convert screen px to the tag's own px.
+      const z = box.width / tagbox.offsetWidth || 1;
+      const cx = (b.left + b.width / 2 - box.left) / z;
+      const cy = (b.top + b.height / 2 - box.top) / z;
+      const gap = 30;
+      live.style.right = "auto";
+      live.style.left = `${Math.max(0, cx - gap - live.offsetWidth)}px`;
+      live.style.top = `${Math.max(0, cy - live.offsetHeight / 2)}px`;
+    };
+
+    // Framing: the whole photo zoomed out on desktop, bridge + skyline crop on mobile.
+    let fitFrame = 0;
+    const fit = () => {
+      const f = window.innerWidth < 1000 ? VIEWBOX_MOBILE : VIEWBOX_DESKTOP;
+      svg.setAttribute("viewBox", f.box);
+      svg.setAttribute("preserveAspectRatio", f.par);
+      placeLiveTag();
+    };
+    const onResize = () => {
+      cancelAnimationFrame(fitFrame);
+      fitFrame = requestAnimationFrame(fit);
+    };
+    fit();
+    window.addEventListener("resize", onResize);
+
     return () => {
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(fitFrame);
+      window.removeEventListener("resize", onResize);
       observer.disconnect();
       reduced.removeEventListener("change", sync);
       carsG.replaceChildren();
