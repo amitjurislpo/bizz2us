@@ -120,6 +120,20 @@ and "from India" wording are kept as in the design. `final-runtime.js` still con
 gallery/hero-variant code (could be pruned). Page links are plain `<a>` (full page loads).
 Nothing committed.
 
+## 2026-12-08 — Home hero: Gemini night photo (v6) replaces the copyrighted photo
+
+Source of truth: `docs/design/final/Hero_Gemini_Photo_v6_Night.html`. Branch `feat/hero-gemini-photo` (from `feat/pricing-onboarding-checkout`, now in dev). Committed and pushed 2026-12-08; PR into `dev`.
+
+- The photo is now **AI-generated (Google Gemini, text prompt only)**: `apps/web/public/hero/brooklyn-night-gemini-v6.jpg` (1199 x 736, 224 KB, extracted from the reference base64).
+- The old NYC Tourism photo `brooklyn-night.jpg` is **deleted** (copyrighted, must not ship). The only remaining mentions are historical notes in docs.
+- All overlay data lives in `apps/web/components/marketing/hero/photo-data.ts` (twinkles, glints, deck paths, beacon, water polygons, framing, Gemini-mark clip). `photo-markup.ts` only renders it.
+- New in the markup: `hpVbClip` (hides the Gemini mark at bottom-right), four edge fades inside `.kb`, stronger ripple (scale 11, dx 220, dy 9), 40 light glints on the river. The beacon is drawn after the edge fades, as in the reference.
+- `HeroPhoto.tsx` switches the SVG viewBox: desktop `0 -110 1060 960` (xMaxYMid meet), below 1000px `60 50 992 680` (slice). rAF-throttled resize listener, cleaned up on unmount.
+- CSS: photo 66% wide (74% at <=1700px), left mask 0/9%/20%, Ken Burns origin 62% 50%, mobile strip 240px.
+- Kept from Amit's earlier decisions (different from the v6 brief): **no mouse parallax**, **no credit line** under the photo.
+- **TODO:** before launch, regenerate the photo in 4K from a paid Gemini account. Same composition: replace only the jpg. New composition: regenerate `photo-data.ts`.
+- Screenshots: `docs/design/screenshots/hero-gemini-v6/home-{1920x1000,1440x900,390x844}.png`.
+
 ## 2026-12-08 — Home hero: real New York photo (replaces the SVG bridge)
 
 Source of truth: `docs/design/final/Hero_Real_Photo_Brooklyn_Night.html` (Amit's latest version).

@@ -218,7 +218,7 @@ Built from `docs/design/final/pricing-onboarding/Juris_USA_Pricing_Onboarding_Ch
   - New motion: entrance, hover lift and shine, a travelling glow border on Juris One, and a price pop when billing switches. All of it is off with reduced motion.
 
 **Open**
-- Hero photo licence (TODO(licence)): who buys or provides a commercially licensed photo?
+- Hero photo licence: resolved 2026-12-08 by the AI-generated Gemini photo (v6, branch feat/hero-gemini-photo). Open instead: regenerate it in 4K from a paid Gemini account before launch (same composition = jpg swap only).
 - Commit plan: the hero should go to its own branch `feat/hero-real-photo`. The pricing work shares `generated.ts` and `Shell.tsx`, so decide the order. The options are to commit pricing first, or to split by hand.
 - `e2e/foundation.spec.ts` is stale: it looks for a "Juris Consultants USA" heading that the home page has not had since the design port. It needs updating.
 - 2026-12-08 (later), Amit's round 2:
