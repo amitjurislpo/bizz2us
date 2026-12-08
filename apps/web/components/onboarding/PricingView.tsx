@@ -1,6 +1,6 @@
 "use client";
 
-import { PRICING_CATALOG as P, formatUsd as usd } from "@juris/core/client";
+import { formatUsd as usd, type PricingCatalog } from "@juris/core/client";
 import { useState, type ReactNode } from "react";
 import { track } from "./fx";
 import { Icon } from "./icons";
@@ -125,7 +125,14 @@ function Tabs<T extends string>({
   );
 }
 
-export function PricingView({ draft }: { draft: boolean }) {
+export function PricingView({
+  catalog: P,
+  draft,
+}: {
+  /** Prices from the database, loaded by the page. */
+  catalog: PricingCatalog;
+  draft: boolean;
+}) {
   const [oneBill, setOneBill] = useState<"monthly" | "once">("monthly");
   const [mailTab, setMailTab] = useState<"basic" | "premium">("basic");
   const [taxTab, setTaxTab] = useState<"ccorp" | "smllc">("ccorp");
@@ -355,7 +362,7 @@ export function PricingView({ draft }: { draft: boolean }) {
               <div className="po-big">{usd(mail.monthlyCents)}</div>
               <div className="po-per">
                 monthly or {usd(mail.yearlyCents)} annually{" "}
-                <span className="po-save">{P.mailroom.savePercent}% off</span>
+                <span className="po-save">{mail.savePercent}% off</span>
               </div>
             </>
           }

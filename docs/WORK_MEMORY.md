@@ -120,6 +120,31 @@ and "from India" wording are kept as in the design. `final-runtime.js` still con
 gallery/hero-variant code (could be pruned). Page links are plain `<a>` (full page loads).
 Nothing committed.
 
+## 2026-12-09 — Home: "Already have a US company?" banner, design #10 (live updates feed)
+
+Source of truth: `docs/design/final/Existing_Company_CTA_Design10_FINAL.html`. Branch `feat/existing-company-design10` (created from `feat/home-br-v1`, which carries uncommitted work).
+
+- New files in `apps/web/components/marketing/existing-company/`:
+  - `markup.ts`: `EC_MARKER = "<!--existing-company-->"`, `UPDATES` (the 4 toast texts) and `existingCompanyMarkup()`. It server-renders the first 3 toasts at their stacked positions.
+  - `ExistingCompanyEnhancer.tsx`: adds a toast every 2.2 s. Toasts are built with `createElement` and `textContent`. At most 4 stay in the DOM; the oldest is removed 700 ms after it fades. The interval runs only while the banner is at least 30% visible. Nothing runs under reduced motion. Cleanup on unmount.
+  - `existing-company.css`: the reference CSS with the `ec-` prefix, scoped under `.ec-bn`.
+- **The toast texts are illustrations, not real client data.** They are kept in `UPDATES`.
+- `generated.ts` (home): the old `.onboard` card is replaced by the marker inside `<section class="sec" id="onboard"><div class="container">`. The `#onboard` id, its `order:7` and the `/start` link stay. The button had no `data-*` attributes or click handler. `Shell.tsx` wires the marker and the enhancer. The old `.onboard*` rules are removed from `final.css`.
+- The "Ready to launch your US company?" banner (`#final`) was removed earlier the same day (Amit).
+- Differences from the reference:
+  - **Compact (Amit, 2026-12-09: "height bahut badi hai", then "abhi bhi bada lag raha hai")**:
+    - banner padding 28px 44px, icon 84px
+    - heading 38px (32px at 1100px and below), body text 17px, chips 15px
+    - feed 190px tall, toast step 64px (78px when the feed is under 400px wide)
+    - toasts: padding 10px 14px, 34px icon box, 15px / 13px text
+    - button: padding 14px 28px, 17px text
+    - resulting height: 316px at desktop (440px with the reference sizes)
+  - **The button is centred under the toast stack** (Amit). On tablet the toast column is 420px wide and left-aligned; on mobile the button is full width.
+  - The site container is 1152px wide; the reference page is about 1440px.
+  - The heading is an `h2` (the reference uses `h3`), to keep the page outline.
+  - Below 380px the toast text is cut with an ellipsis. Otherwise the toasts wrap and overlap at 320px, as they also do in the reference.
+- Screenshots: `docs/design/screenshots/existing-company/home_{1920x1000,1600x900,1100x900,390x844}.png`. They were taken with the sticky header and the sticky CTA bar hidden.
+
 ## 2026-12-08 — Journey: growing 3D building replaces the LLC container
 
 Reference: design #1 "3D Glass Office Tower" in `docs/design/final/Journey_Traveller_3D_10_Options.html`. Branch `feat/journey-building` (made from `feat/stats-flip`). Committed locally, **not pushed**.

@@ -5,7 +5,6 @@ import {
   FORMATION_OPTIONS,
   INDUSTRIES,
   PASSWORD_RULES,
-  PRICING_CATALOG,
   formationOption,
   formatUsd as usd,
   generateStrongPassword,
@@ -14,6 +13,7 @@ import {
   passwordScore,
   validateCompanyName,
   type OnboardingDraftData,
+  type PricingCatalog,
 } from "@juris/core/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -61,7 +61,10 @@ export function Onboarding({
   account,
   googleOn,
   saveOnMount,
+  catalog,
 }: {
+  /** Prices from the database, loaded by the page. */
+  catalog: PricingCatalog;
   initial: OnboardingDraftData;
   initialStep: number;
   account: OnboardingAccount;
@@ -329,9 +332,9 @@ export function Onboarding({
             <i>③</i>Pay{" "}
             {d.plan === "one"
               ? d.billing === "once"
-                ? usd(PRICING_CATALOG.one.onceCents)
-                : usd(PRICING_CATALOG.one.monthlyCents)
-              : usd(PRICING_CATALOG.start.priceCents)}{" "}
+                ? usd(catalog.one.onceCents)
+                : usd(catalog.one.monthlyCents)
+              : usd(catalog.start.priceCents)}{" "}
             and we start
           </h4>
           <p>Secure checkout in USD or INR.</p>
@@ -630,12 +633,12 @@ export function Onboarding({
           <ul>
             <li>
               Registered agent —{" "}
-              {usd(PRICING_CATALOG.registeredAgent.yearlyPerStateCents)}/yr per
+              {usd(catalog.registeredAgent.yearlyPerStateCents)}/yr per
               state, required by law, with automated annual reports and
               reminders
             </li>
             <li>
-              Mailroom — from {usd(PRICING_CATALOG.mailroom.basic.monthlyCents)}
+              Mailroom — from {usd(catalog.mailroom.basic.monthlyCents)}
               /mo (optional)
             </li>
           </ul>

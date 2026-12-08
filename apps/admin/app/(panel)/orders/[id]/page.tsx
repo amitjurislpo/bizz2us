@@ -97,7 +97,7 @@ export default async function OrderDetailPage({
     kind: order.kind,
     detailsSubmitted: order.detailsSubmittedAt !== null,
     kycStatuses: order.kycDocuments.map((doc) => doc.status),
-    einOrdered: order.items.some((item) => item.catalogItem.slug === "ein"),
+    einOrdered: order.items.some((item) => item.catalogItem?.slug === "ein"),
     registeredAgentMissing: agentMissing,
   });
   const statusOptions = hasPermission(user.role, "CHANGE_ORDER_STATUS")

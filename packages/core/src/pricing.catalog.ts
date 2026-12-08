@@ -1,8 +1,9 @@
 /*
- * The one place for the new Pricing page, onboarding and checkout prices.
- * DRAFT prices: management will approve them later. Change them here only.
- * Every amount is in US cents. The server computes every total from this file;
- * amounts sent by a browser are never trusted.
+ * Prices for the Pricing page, onboarding, checkout and the marketing pages.
+ * The amounts live in the database (CatalogItem rows, edited in admin Settings): the web app
+ * loads the rows listed in PRICE_SLUGS and turns them into a PricingCatalog with
+ * buildPricingCatalog. Nothing here holds a price. Every amount is in US cents. The server
+ * computes every total from the catalog; amounts sent by a browser are never trusted.
  */
 
 /**
@@ -11,43 +12,180 @@
  */
 export const PRICING_DRAFT = false;
 
-export const PRICING_CATALOG = {
-  start: { listCents: 39_900, priceCents: 9_900 },
-  one: {
-    /** Monthly list price before the plan discount. */
-    listCents: 36_200,
-    monthlyCents: 19_900,
-    /** 12 monthly payments. */
-    yearlyCents: 238_800,
-    /** Pay once for the year. */
-    onceCents: 199_900,
-    months: 12,
-    discountPercent: 45,
-  },
-  registeredAgent: { yearlyPerStateCents: 29_900 },
-  /** Warehousing & fulfilment: consultation and warehousing plan (fees quoted after the call). */
-  warehousing: { consultationCents: 9_900 },
-  accounting: { monthlyCents: 19_900, yearlyCents: 199_000, savePercent: 17 },
-  mailroom: {
-    basic: { monthlyCents: 4_900, yearlyCents: 44_100 },
-    premium: { monthlyCents: 5_000, yearlyCents: 45_000 },
-    savePercent: 25,
-  },
-  tax: {
-    ccorpCents: 169_900,
-    /** Non-US owned single-member LLCs: price not decided yet. */
-    smllcCents: null as number | null,
-  },
-  /** Struck-through values of the four add-ons included in Juris One. */
-  oneIncludedListCents: {
-    mailroomPremium: 35_000,
-    registeredAgent: 29_900,
-    accounting: 199_000,
-    tax: 169_900,
-  },
-  /** "Save up to ... a year with Juris One" on the Pricing page. */
-  oneSavesUpToCents: 195_000,
+/** Juris One is a 12-month plan (a term, not a price). */
+export const JURIS_ONE_MONTHS = 12;
+
+/** CatalogItem slugs the pricing catalog is built from. */
+export const PRICE_SLUGS = {
+  start: "start-plan",
+  oneOnce: "juris-one",
+  oneMonthly: "juris-one-monthly",
+  registeredAgent: "registered-agent",
+  warehousingConsultation: "warehousing-consultation",
+  expertCall: "expert-call",
+  accountingMonthly: "accounting-monthly",
+  accountingYearly: "accounting-yearly",
+  mailroomBasicMonthly: "mailroom-basic-monthly",
+  mailroomBasicYearly: "mailroom-basic-yearly",
+  mailroomPremiumMonthly: "mailroom-premium-monthly",
+  mailroomPremiumYearly: "mailroom-premium-yearly",
+  taxCcorp: "tax-ccorp",
+  /** Optional: non-US owned single-member LLC tax filing (price not decided yet). */
+  taxSmllc: "tax-smllc",
 } as const;
+
+export type PriceKey = keyof typeof PRICE_SLUGS;
+
+/** One active CatalogItem row, in cents. */
+export interface PriceRow {
+  readonly slug: string;
+  readonly priceCents: number;
+  /** Struck-through "was" price, or null. */
+  readonly listCents: number | null;
+}
+
+export interface PricingCatalog {
+  readonly start: { readonly listCents: number; readonly priceCents: number };
+  readonly one: {
+    /** Monthly list price before the plan discount. */
+    readonly listCents: number;
+    readonly monthlyCents: number;
+    /** 12 monthly payments. */
+    readonly yearlyCents: number;
+    /** Pay once for the year. */
+    readonly onceCents: number;
+    readonly months: number;
+    readonly discountPercent: number;
+  };
+  readonly registeredAgent: { readonly yearlyPerStateCents: number };
+  readonly warehousing: { readonly consultationCents: number };
+  readonly expertCall: { readonly cents: number };
+  readonly accounting: {
+    readonly monthlyCents: number;
+    readonly yearlyCents: number;
+    readonly savePercent: number;
+  };
+  readonly mailroom: {
+    readonly basic: {
+      readonly monthlyCents: number;
+      readonly yearlyCents: number;
+      readonly savePercent: number;
+    };
+    readonly premium: {
+      readonly monthlyCents: number;
+      readonly yearlyCents: number;
+      readonly savePercent: number;
+    };
+  };
+  readonly tax: {
+    readonly ccorpCents: number;
+    /** Null while the price is not decided (no active row). */
+    readonly smllcCents: number | null;
+  };
+  /** Struck-through values of the four add-ons included in Juris One (their yearly prices). */
+  readonly oneIncludedListCents: {
+    readonly mailroomPremium: number;
+    readonly registeredAgent: number;
+    readonly accounting: number;
+    readonly tax: number;
+  };
+  /** "Save up to ... a year with Juris One": included add-ons minus 12 monthly payments. */
+  readonly oneSavesUpToCents: number;
+}
+
+/** Thrown when an active price the website needs is missing from the database. */
+export class MissingPriceError extends Error {
+  constructor(readonly slugs: readonly string[]) {
+    super(
+      `Missing or inactive prices in the catalog: ${slugs.join(", ")}. Add them in admin Settings.`,
+    );
+    this.name = "MissingPriceError";
+  }
+}
+
+const percentOff = (paid: number, full: number) =>
+  full > 0 ? Math.round((1 - paid / full) * 100) : 0;
+
+/** Builds the pricing catalog from active CatalogItem rows. Throws if a required price is missing. */
+export function buildPricingCatalog(rows: readonly PriceRow[]): PricingCatalog {
+  const bySlug = new Map(rows.map((r) => [r.slug, r]));
+  const missing: string[] = [];
+  const row = (key: PriceKey): PriceRow => {
+    const r = bySlug.get(PRICE_SLUGS[key]);
+    if (!r) {
+      missing.push(PRICE_SLUGS[key]);
+      return { slug: PRICE_SLUGS[key], priceCents: 0, listCents: null };
+    }
+    return r;
+  };
+  const start = row("start");
+  const oneOnce = row("oneOnce");
+  const oneMonthly = row("oneMonthly");
+  const ra = row("registeredAgent");
+  const warehousing = row("warehousingConsultation");
+  const expert = row("expertCall");
+  const accM = row("accountingMonthly");
+  const accY = row("accountingYearly");
+  const mbM = row("mailroomBasicMonthly");
+  const mbY = row("mailroomBasicYearly");
+  const mpM = row("mailroomPremiumMonthly");
+  const mpY = row("mailroomPremiumYearly");
+  const taxC = row("taxCcorp");
+  if (missing.length) throw new MissingPriceError(missing);
+  const smllc = bySlug.get(PRICE_SLUGS.taxSmllc)?.priceCents ?? null;
+
+  const monthly = oneMonthly.priceCents;
+  const oneList = oneMonthly.listCents ?? monthly;
+  const yearly = monthly * JURIS_ONE_MONTHS;
+  const included = {
+    mailroomPremium: mpY.priceCents,
+    registeredAgent: ra.priceCents,
+    accounting: accY.priceCents,
+    tax: taxC.priceCents,
+  };
+  const includedTotal =
+    included.mailroomPremium +
+    included.registeredAgent +
+    included.accounting +
+    included.tax;
+  return {
+    start: {
+      listCents: start.listCents ?? start.priceCents,
+      priceCents: start.priceCents,
+    },
+    one: {
+      listCents: oneList,
+      monthlyCents: monthly,
+      yearlyCents: yearly,
+      onceCents: oneOnce.priceCents,
+      months: JURIS_ONE_MONTHS,
+      discountPercent: percentOff(monthly, oneList),
+    },
+    registeredAgent: { yearlyPerStateCents: ra.priceCents },
+    warehousing: { consultationCents: warehousing.priceCents },
+    expertCall: { cents: expert.priceCents },
+    accounting: {
+      monthlyCents: accM.priceCents,
+      yearlyCents: accY.priceCents,
+      savePercent: percentOff(accY.priceCents, accM.priceCents * 12),
+    },
+    mailroom: {
+      basic: {
+        monthlyCents: mbM.priceCents,
+        yearlyCents: mbY.priceCents,
+        savePercent: percentOff(mbY.priceCents, mbM.priceCents * 12),
+      },
+      premium: {
+        monthlyCents: mpM.priceCents,
+        yearlyCents: mpY.priceCents,
+        savePercent: percentOff(mpY.priceCents, mpM.priceCents * 12),
+      },
+    },
+    tax: { ccorpCents: taxC.priceCents, smllcCents: smllc },
+    oneIncludedListCents: included,
+    oneSavesUpToCents: Math.max(0, includedTotal - yearly),
+  };
+}
 
 export type PlanId = "start" | "one";
 export type OneBilling = "monthly" | "once";
@@ -95,24 +233,29 @@ export function formatUsd(cents: number): string {
 }
 
 /** Prices that static marketing HTML may show as `{{price:key}}`. */
-export const PRICE_TOKENS: Readonly<Record<string, number>> = {
-  start: PRICING_CATALOG.start.priceCents,
-  startList: PRICING_CATALOG.start.listCents,
-  oneMonthly: PRICING_CATALOG.one.monthlyCents,
-  oneList: PRICING_CATALOG.one.listCents,
-  oneOnce: PRICING_CATALOG.one.onceCents,
-  registeredAgent: PRICING_CATALOG.registeredAgent.yearlyPerStateCents,
-  warehousingConsultation: PRICING_CATALOG.warehousing.consultationCents,
-};
+export function priceTokens(
+  c: PricingCatalog,
+): Readonly<Record<string, number>> {
+  return {
+    start: c.start.priceCents,
+    startList: c.start.listCents,
+    oneMonthly: c.one.monthlyCents,
+    oneList: c.one.listCents,
+    oneOnce: c.one.onceCents,
+    registeredAgent: c.registeredAgent.yearlyPerStateCents,
+    warehousingConsultation: c.warehousing.consultationCents,
+  };
+}
 
 /**
  * Fills `{{price:key}}` tokens in static page HTML from the catalog, so the
- * catalog stays the one place to change a price. An unknown key throws, so a
+ * database stays the one place to change a price. An unknown key throws, so a
  * typo can never reach a visitor as a raw placeholder.
  */
-export function fillPriceTokens(html: string): string {
+export function fillPriceTokens(html: string, c: PricingCatalog): string {
+  const tokens = priceTokens(c);
   return html.replace(/\{\{price:([A-Za-z]+)\}\}/g, (_, key: string) => {
-    const cents = PRICE_TOKENS[key];
+    const cents = tokens[key];
     if (cents === undefined) throw new Error(`Unknown price token: ${key}`);
     return formatUsd(cents);
   });
@@ -136,10 +279,13 @@ export function inrDisplayRate(raw: string | undefined): number {
   return Number.isFinite(n) && n > 0 ? n : 84.5;
 }
 
-export function quoteCheckout(input: QuoteInput): CheckoutQuote {
+export function quoteCheckout(
+  c: PricingCatalog,
+  input: QuoteInput,
+): CheckoutQuote {
   const where = `${input.entityLabel} · ${input.stateLabel}`;
   if (input.plan === "start") {
-    const p = PRICING_CATALOG.start;
+    const p = c.start;
     return {
       plan: "start",
       billing: null,
@@ -154,7 +300,7 @@ export function quoteCheckout(input: QuoteInput): CheckoutQuote {
       registeredAgentIncluded: false,
     };
   }
-  const o = PRICING_CATALOG.one;
+  const o = c.one;
   if (input.billing === "once") {
     return {
       plan: "one",
@@ -199,8 +345,11 @@ export function quoteCheckout(input: QuoteInput): CheckoutQuote {
 }
 
 /** The separate registered agent payment after the Start plan. */
-export function quoteRegisteredAgent(stateLabel: string): CheckoutQuote {
-  const cents = PRICING_CATALOG.registeredAgent.yearlyPerStateCents;
+export function quoteRegisteredAgent(
+  c: PricingCatalog,
+  stateLabel: string,
+): CheckoutQuote {
+  const cents = c.registeredAgent.yearlyPerStateCents;
   return {
     plan: "start",
     billing: null,

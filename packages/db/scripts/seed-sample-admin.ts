@@ -63,8 +63,8 @@ async function main() {
 
   const catalog = await prisma.catalogItem.findMany();
   const bySlug = new Map(catalog.map((c) => [c.slug, c]));
-  const plan = bySlug.get("starter-llc");
-  const corp = bySlug.get("premium-c-corp");
+  const plan = bySlug.get("start-plan");
+  const corp = bySlug.get("juris-one");
   const ein = bySlug.get("ein");
   const bank = bySlug.get("virtual-bank");
   const expert = bySlug.get("expert-call");
@@ -105,7 +105,7 @@ async function main() {
 
     const lines =
       kind === "CONSULTATION"
-        ? [{ item: expert, price: 49 }]
+        ? [{ item: expert, price: 99 }]
         : kind === "SERVICES"
           ? [
               { item: bank, price: 100 },
@@ -114,7 +114,7 @@ async function main() {
           : [
               {
                 item: i % 5 === 0 ? corp : plan,
-                price: i % 5 === 0 ? 849 : 249,
+                price: i % 5 === 0 ? 1999 : 99,
               },
               ...(i % 3 === 0 ? [{ item: ein, price: 80 }] : []),
             ];

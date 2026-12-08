@@ -25,6 +25,7 @@ export function catalogRecord(row: CatalogItem): FormRecord {
     name: row.name,
     description: row.description ?? "",
     priceUsd: row.priceUsd.toFixed(2),
+    listPriceUsd: row.listPriceUsd ? row.listPriceUsd.toFixed(2) : "",
     billing: row.billing,
     mandatory: on(row.mandatory),
     active: on(row.active),

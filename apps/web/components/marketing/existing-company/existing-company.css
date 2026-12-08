@@ -1,0 +1,282 @@
+/* "Already have a US company?" banner, design #10 (live updates feed).
+   Source: docs/design/final/Existing_Company_CTA_Design10_FINAL.html.
+   Classes use the ec- prefix: final.css already styles .chip, .pill, .cta and .g. */
+.ec-bn {
+  --ec-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ec-mu: #94a3b8;
+  position: relative;
+  border-radius: 28px;
+  padding: 28px 44px;
+  background: linear-gradient(135deg, #0b1328, #060a14);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  color: #f1f5f9;
+  font-family: Inter, system-ui, sans-serif;
+  text-align: left;
+}
+.ec-bn .ec-ic {
+  width: 84px;
+  height: 84px;
+  flex: none;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #3b82f6, #22d3ee);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 18px 40px rgba(34, 211, 238, 0.25);
+}
+.ec-bn .ec-ic svg {
+  width: 40px;
+  height: 40px;
+  stroke: #fff;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ec-bn .ec-txt {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  z-index: 2;
+}
+.ec-bn .ec-pill {
+  display: inline-block;
+  padding: 7px 16px;
+  border-radius: 30px;
+  border: 1px solid rgba(125, 211, 252, 0.35);
+  background: rgba(34, 211, 238, 0.08);
+  font:
+    700 14px Inter,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.08em;
+  color: #7dd3fc;
+}
+.ec-bn .ec-txt h2 {
+  font:
+    800 38px/1.1 Sora,
+    Inter,
+    sans-serif;
+  letter-spacing: -0.02em;
+  margin: 10px 0 8px;
+  color: #f1f5f9;
+}
+.ec-bn .ec-g {
+  background: linear-gradient(90deg, #3b82f6, #22d3ee);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.ec-bn .ec-sub {
+  color: #a8b3c7;
+  font-size: 17px;
+  line-height: 1.5;
+  margin: 0;
+}
+.ec-bn .ec-chips {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.ec-bn .ec-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 30px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(255, 255, 255, 0.03);
+  font:
+    600 15px Inter,
+    system-ui,
+    sans-serif;
+  color: #f1f5f9;
+}
+.ec-bn .ec-chip svg {
+  width: 16px;
+  height: 16px;
+  stroke: #22d3ee;
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ec-bn .ec-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  z-index: 2;
+}
+.ec-bn .ec-cta {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 28px;
+  border-radius: 14px;
+  border: 0;
+  background: linear-gradient(90deg, #2563eb, #0891b2);
+  color: #fff;
+  font:
+    700 17px Inter,
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+  box-shadow: 0 14px 40px rgba(37, 99, 235, 0.35);
+  white-space: nowrap;
+  text-decoration: none;
+  overflow: hidden;
+  transition:
+    transform 0.25s var(--ec-ease),
+    box-shadow 0.25s;
+}
+.ec-bn .ec-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 50px rgba(34, 211, 238, 0.4);
+  color: #fff;
+}
+.ec-bn .ec-cta .ec-ar {
+  display: inline-block;
+  transition: transform 0.25s;
+}
+.ec-bn .ec-cta:hover .ec-ar {
+  transform: translateX(5px);
+}
+
+/* Live updates feed: toasts stacked by ExistingCompanyEnhancer (decorative). */
+.ec-bn .ec-feed {
+  position: relative;
+  width: 440px;
+  height: 190px;
+  flex: none;
+  margin-bottom: 6px;
+}
+.ec-bn .ec-toast {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #0f1830;
+  border: 1px solid rgba(125, 211, 252, 0.22);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  transition:
+    top 0.6s var(--ec-ease),
+    opacity 0.6s var(--ec-ease),
+    transform 0.6s var(--ec-ease);
+}
+.ec-bn .ec-toast .ec-ti {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 9px;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(52, 211, 153, 0.14);
+}
+.ec-bn .ec-toast b {
+  display: block;
+  font:
+    700 15px Inter,
+    system-ui,
+    sans-serif;
+  color: #f1f5f9;
+}
+.ec-bn .ec-toast span {
+  font-size: 13px;
+  color: var(--ec-mu);
+}
+.ec-bn .ec-toast .ec-ok {
+  margin-left: auto;
+  color: #34d399;
+  font-weight: 800;
+}
+
+@media (max-width: 1100px) {
+  .ec-bn {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 28px 24px;
+    gap: 24px;
+  }
+  .ec-bn .ec-txt h2 {
+    font-size: 32px;
+  }
+  .ec-bn .ec-txt {
+    width: 100%;
+  }
+  .ec-bn .ec-col {
+    width: 100%;
+    max-width: 420px;
+  }
+  .ec-bn .ec-feed {
+    width: 100%;
+    max-width: 420px;
+  }
+}
+@media (max-width: 600px) {
+  .ec-bn .ec-cta {
+    white-space: normal;
+    width: 100%;
+    justify-content: center;
+    padding: 15px 20px;
+    font-size: 17px;
+  }
+  .ec-bn .ec-txt h2 {
+    font-size: 30px;
+  }
+  .ec-bn .ec-sub {
+    font-size: 16px;
+  }
+  .ec-bn .ec-ic {
+    width: 76px;
+    height: 76px;
+    border-radius: 20px;
+  }
+  .ec-bn .ec-ic svg {
+    width: 36px;
+    height: 36px;
+  }
+  .ec-bn .ec-feed {
+    height: 236px;
+  }
+  .ec-bn .ec-toast b {
+    font-size: 13.5px;
+  }
+}
+/* Very narrow phones: keep each toast to two short lines so the stack never overlaps. */
+@media (max-width: 380px) {
+  .ec-bn .ec-tx {
+    min-width: 0;
+  }
+  .ec-bn .ec-tx b,
+  .ec-bn .ec-tx span {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ec-bn,
+  .ec-bn *,
+  .ec-bn *::before,
+  .ec-bn *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

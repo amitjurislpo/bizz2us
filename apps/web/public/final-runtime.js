@@ -28,25 +28,29 @@ const LAYOUTS_OLD = [
 
 /* ================= DATA (from current website) ================= */
 const SERVICES = {
-  llc:{name:'US LLC Formation',group:'Start',price:'$249',unit:'+ state fee',time:'~7 business days',desc:'LLC in Delaware, Wyoming, Texas and 6 more states. The simplest way to own a US company from anywhere in the world.',who:'E-commerce sellers, IT services, freelancers and consultants billing US clients.',incl:['Name availability check (LLC)','Articles of organization','Basic operating agreement','State filing','Email support'],good:['You don’t need to be a US citizen or visit the US','Owners can live anywhere','EIN is a separate step ($80)','Not sure LLC is right? Compare it with a C-Corp'],plan:'starter'},
-  ccorp:{name:'US C-Corp Formation',group:'Start',price:'$849',unit:'+ state fee',time:'~7 business days',desc:'C-Corporation for startups that plan to raise money from investors.',who:'Startups and founders planning to raise investment or issue shares.',incl:['Name availability check for C-Corp','C-Corp formation','Bylaws & certificates','Articles of incorporation','Registered agent (1 year)','EIN included','State filing'],good:['Investors usually prefer a Delaware C-Corp','You can issue shares to co-founders','Owners can live anywhere'],plan:'premium'},
-  ein:{name:'EIN & Tax Registration',group:'Start',price:'$80',unit:'one-time',time:'[timeline to confirm]',desc:'Your US tax ID from the IRS — needed for a bank account, payments and taxes.',who:'Every new US company, and existing companies without an EIN.',incl:['Preparation of IRS Form SS-4','Filing with the IRS','EIN letter shared in your dashboard'],good:['No SSN needed','Required to open a US bank account']},
-  agent:{name:'Registered Agent',group:'Start',price:'[Price]',unit:'per year',time:'Yearly',desc:'The official address in your state where legal notices are received.',who:'Every US company (required in each state).',incl:['Registered address in your state','Legal notices scanned & forwarded','Compliance reminders'],good:['Included for 1 year in the Premium plan']},
-  bank:{name:'Bank Account Assistance',group:'Run',price:'$100',unit:'one-time',time:'After formation',desc:'Unlocks in your dashboard once your company is formed with us.',who:'Companies we have formed, once the state has approved them.',incl:['Document checklist','Application support','Follow-up until approved'],good:['Needs your EIN first']},
-  mailbox:{name:'Virtual Address & Mailbox',group:'Run',price:'$25',unit:'per month',time:'Monthly',desc:'A US mailing address with scanned mail in your dashboard.',who:'Founders who need a US address for mail and websites.',incl:['US mailing address','Mail scanned and uploaded','Forwarding on request'],good:['Cancel any time <span class="ph">[confirm terms]</span>']},
-  office:{name:'Physical Office Address',group:'Run',price:'$200',unit:'per month',time:'Monthly',desc:'A real office address for bank and platform verifications.',who:'Sellers and companies that need a verifiable physical address.',incl:['Physical US office address','Usable for verifications'],good:['Useful for marketplace and bank checks']},
-  books:{name:'Accounting & Bookkeeping',group:'Run',price:'$200',unit:'per month',time:'Monthly',desc:'Monthly books kept by our accounting team.',who:'Companies with regular US income and expenses.',incl:['Monthly bookkeeping','Reports in your dashboard','Year-end ready books'],good:['Makes tax filing simple']},
-  warehouse:{name:'Warehousing & Fulfilment',group:'Grow',price:'$49',unit:'one-time',time:'[timeline to confirm]',desc:'Store and ship your products from New York, Texas or California.',who:'E-commerce and import-export sellers shipping to US customers.',incl:['Warehousing in NY, TX or CA','Order processing & fulfilment','<span class="ph">[What the $49 covers vs ongoing fees]</span>'],good:['Only warehousing questions are asked — no company-formation form'],plan:'warehouse'},
-  compliance:{name:'Compliance & Annual Filings',group:'Grow',price:'[Price]',unit:'per year',time:'Yearly',desc:'Annual reports and state filings, done on time.',who:'Every active US company.',incl:['Annual report filing','Deadline reminders'],good:['Avoid state penalties']},
-  tax:{name:'US Tax Filing',group:'Grow',price:'[Price]',unit:'per year',time:'Yearly',desc:'Federal and state tax returns for your US company.',who:'Every US company with an EIN.',incl:['Federal return','State return where needed'],good:['Prepared with your bookkeeping data']}
+  llc:{name:'US LLC Formation',group:'Start',price:'',unit:'+ state fee',time:'~7 business days',desc:'LLC in Delaware, Wyoming, Texas and 6 more states. The simplest way to own a US company from anywhere in the world.',who:'E-commerce sellers, IT services, freelancers and consultants billing US clients.',incl:['Name availability check (LLC)','Articles of organization','Basic operating agreement','State filing','Email support'],good:['You don’t need to be a US citizen or visit the US','Owners can live anywhere','EIN is a separate step ($80)','Not sure LLC is right? Compare it with a C-Corp'],plan:'starter'},
+  ccorp:{name:'US C-Corp Formation',group:'Start',price:'',unit:'+ state fee',time:'~7 business days',desc:'C-Corporation for startups that plan to raise money from investors.',who:'Startups and founders planning to raise investment or issue shares.',incl:['Name availability check for C-Corp','C-Corp formation','Bylaws & certificates','Articles of incorporation','Registered agent (1 year)','EIN included','State filing'],good:['Investors usually prefer a Delaware C-Corp','You can issue shares to co-founders','Owners can live anywhere'],plan:'premium'},
+  ein:{name:'EIN & Tax Registration',group:'Start',price:'',unit:'one-time',time:'[timeline to confirm]',desc:'Your US tax ID from the IRS — needed for a bank account, payments and taxes.',who:'Every new US company, and existing companies without an EIN.',incl:['Preparation of IRS Form SS-4','Filing with the IRS','EIN letter shared in your dashboard'],good:['No SSN needed','Required to open a US bank account']},
+  agent:{name:'Registered Agent',group:'Start',price:'',unit:'per year',time:'Yearly',desc:'The official address in your state where legal notices are received.',who:'Every US company (required in each state).',incl:['Registered address in your state','Legal notices scanned & forwarded','Compliance reminders'],good:['Included for 1 year in the Premium plan']},
+  bank:{name:'Bank Account Assistance',group:'Run',price:'',unit:'one-time',time:'After formation',desc:'Unlocks in your dashboard once your company is formed with us.',who:'Companies we have formed, once the state has approved them.',incl:['Document checklist','Application support','Follow-up until approved'],good:['Needs your EIN first']},
+  mailbox:{name:'Virtual Address & Mailbox',group:'Run',price:'',unit:'per month',time:'Monthly',desc:'A US mailing address with scanned mail in your dashboard.',who:'Founders who need a US address for mail and websites.',incl:['US mailing address','Mail scanned and uploaded','Forwarding on request'],good:['Cancel any time <span class="ph">[confirm terms]</span>']},
+  office:{name:'Physical Office Address',group:'Run',price:'',unit:'per month',time:'Monthly',desc:'A real office address for bank and platform verifications.',who:'Sellers and companies that need a verifiable physical address.',incl:['Physical US office address','Usable for verifications'],good:['Useful for marketplace and bank checks']},
+  books:{name:'Accounting & Bookkeeping',group:'Run',price:'',unit:'per month',time:'Monthly',desc:'Monthly books kept by our accounting team.',who:'Companies with regular US income and expenses.',incl:['Monthly bookkeeping','Reports in your dashboard','Year-end ready books'],good:['Makes tax filing simple']},
+  warehouse:{name:'Warehousing & Fulfilment',group:'Grow',price:'',unit:'one-time',time:'[timeline to confirm]',desc:'Store and ship your products from New York, Texas or California.',who:'E-commerce and import-export sellers shipping to US customers.',incl:['Warehousing in NY, TX or CA','Order processing & fulfilment','Consultation call to plan your setup'],good:['Only warehousing questions are asked — no company-formation form'],plan:'warehouse'},
+  compliance:{name:'Compliance & Annual Filings',group:'Grow',price:'',unit:'per year',time:'Yearly',desc:'Annual reports and state filings, done on time.',who:'Every active US company.',incl:['Annual report filing','Deadline reminders'],good:['Avoid state penalties']},
+  tax:{name:'US Tax Filing',group:'Grow',price:'',unit:'per year',time:'Yearly',desc:'Federal and state tax returns for your US company.',who:'Every US company with an EIN.',incl:['Federal return','State return where needed'],good:['Prepared with your bookkeeping data']}
 };
 const STATES = [{n:'Wyoming',fee:103.75},{n:'Texas',fee:310},{n:'Delaware',fee:90},{n:'Florida',fee:125},{n:'Nevada',fee:425},{n:'New York',fee:200},{n:'California',fee:70},{n:'New Mexico',fee:50},{n:'Washington',fee:200}];
 const PLANS = {
-  starter:{name:'Starter',sub:'LLC',price:249,who:'Freelancers, IT services and e-commerce sellers.',incl:['Name availability check (LLC)','Articles of organization','Basic operating agreement','State filing','Email support'],not:['EIN ($80 extra)','Registered agent'],form:true},
-  premium:{name:'Premium',sub:'C-Corp',price:849,rec:true,who:'Startups planning to raise money from investors.',incl:['Name availability check for C-Corp','C-Corp formation','Bylaws & certificates','Articles of incorporation','Registered agent (1 year)','EIN included'],not:[],form:true},
-  warehouse:{name:'Warehousing',sub:'Fulfilment',price:49,who:'Sellers shipping products to US customers.',incl:['Warehousing in NY, TX or CA','Order processing & fulfilment'],not:[],form:false}
+  starter:{name:'Starter',sub:'LLC',price:null,who:'Freelancers, IT services and e-commerce sellers.',incl:['Name availability check (LLC)','Articles of organization','Basic operating agreement','State filing','Email support'],not:['EIN (extra)','Registered agent'],form:true},
+  premium:{name:'Premium',sub:'C-Corp',price:null,rec:true,who:'Startups planning to raise money from investors.',incl:['Name availability check for C-Corp','C-Corp formation','Bylaws & certificates','Articles of incorporation','Registered agent (1 year)','EIN included'],not:[],form:true},
+  warehouse:{name:'Warehousing',sub:'Fulfilment',price:null,who:'Sellers shipping products to US customers.',incl:['Warehousing in NY, TX or CA','Order processing & fulfilment'],not:[],form:false}
 };
-const ADDONS = [{id:'ein',n:'EIN (US tax ID)',one:80},{id:'bank',n:'Bank account assistance',one:100},{id:'mail',n:'Virtual mailbox',mo:25},{id:'books',n:'Bookkeeping',mo:200},{id:'office',n:'Physical office address',mo:200}];
+/* Filled from /api/catalog (database prices): {id,n,one|mo|yr}. */
+const ADDONS = [];
+const adPrice=a=>a.one!=null?a.one:a.mo!=null?a.mo:a.yr;
+const adUnit=a=>a.one!=null?'':a.mo!=null?'/mo':'/yr';
+const adLabel=a=>money(adPrice(a))+(a.one!=null?' one-time':a.mo!=null?'/month':'/year');
 const CHANGES = [
   [1,'Sticky glass header + Services mega-menu','home','top','Phone, “Talk to an Expert” and “Launch” always visible.'],
   [2,'Hero — 20 designs (switch in the toolbar)','home','hero','See all 20 together in the Design gallery.'],
@@ -76,7 +80,7 @@ const CHANGES = [
 /* ================= HELPERS ================= */
 const $=(s,el=document)=>el.querySelector(s);
 const $$=(s,el=document)=>[...el.querySelectorAll(s)];
-const money=n=>'$'+(Math.round(n*100)/100).toFixed(2).replace(/\.00$/,'');
+const money=n=>{if(n==null)return '—';const v=Math.round(n*100)/100;return '$'+v.toLocaleString('en-US',Number.isInteger(v)?{}:{minimumFractionDigits:2,maximumFractionDigits:2});};
 const FINAL={theme3:'10',hero3:'11',layout3:'19',anim4:'8,8,7,6,1,5,1'};
 const store={get(k,d){return k in FINAL?FINAL[k]:d},set(k,v){}};
 const ICON={
@@ -128,7 +132,7 @@ const HEROES=[
     <h1>Start your US company from India, with experts beside you</h1>
     <p class="lead">Pick how much help you want. Same fast filing either way.</p>
     <label class="radio-card sel rc"><input type="radio" name="path${Math.random()}" checked data-go="#/start"><span><b>I know what I need</b><br><span class="muted" style="font-size:14px">Choose a plan and pay online in 5 minutes.</span></span></label>
-    <label class="radio-card rc"><input type="radio" name="pathx" data-go="#/service/expert"><span><b>I want an expert to guide me</b><br><span class="muted" style="font-size:14px">Book a 30-minute call ($49) with our team first.</span></span></label>
+    <label class="radio-card rc"><input type="radio" name="pathx" data-go="#/service/expert"><span><b>I want an expert to guide me</b><br><span class="muted" style="font-size:14px">Book a paid 30-minute call with our team first.</span></span></label>
     <a class="btn btn-primary btn-lg rc-go" style="align-self:flex-start" href="#/start">Continue ${ICON.arrow}</a>
   </div>
   <div style="display:flex;flex-direction:column;gap:16px">
@@ -724,9 +728,9 @@ function faqBlock(id,plain){const f=[
  ['Do I need to be a U.S. citizen to start a business?','No. Founders living anywhere in the world can own a US LLC or C-Corp. You don’t need to visit the US.'],
  ['Which state should I choose from India?','Most founders pick Wyoming or Delaware. Our experts help you choose based on your business and plans to raise money.'],
  ['How long does it take?','Company formation takes about 7 business days. The EIN usually takes longer for founders without an SSN — <span class="ph">[timeline to confirm]</span>.'],
- ['Do you help with EIN and bank account setup?','Yes. EIN is included in Premium and available as an $80 add-on with Starter. Bank account assistance is $100.'],
+ ['Do you help with EIN and bank account setup?','Yes. EIN and bank account assistance are available as add-ons; see the pricing page.'],
  ['What is your money-back guarantee?','If your company isn’t formed because of our mistake, we refund our service fee in full. State fees are paid to the government and are not refundable. See our <a href="/refund">refund policy</a>.'],
- ['Can I talk to someone before paying?','Yes — message us or book a paid 30-minute expert call ($49).']];
+ ['Can I talk to someone before paying?','Yes — message us or book a paid 30-minute expert call.']];
  const inner=`<div class="faq">${f.map((q,i)=>`<details ${i?'':'open'}><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}</div>`;
  if(plain) return `<div><h3 style="margin-bottom:10px">FAQs</h3>${inner}</div>`;
  return `<section class="sec" id="${id}" data-chg="12" data-ghost="FAQ"><div class="container"><div class="sec-head"><span class="eyebrow">FAQ</span><h2>Questions founders ask us</h2></div>${inner}</div></section>`;}
@@ -785,14 +789,14 @@ const EMAIL_RE=/^(?!.*\.\.)[A-Za-z0-9](?:[A-Za-z0-9._%+-]{0,62}[A-Za-z0-9])?@(?:
 const REQ_IDS=['oName','oEmail','oPhone','oNeed','cfName','cfEmail','cfPhone','cfMsg','aStreet','aCity','aState','aRegion','aZip','aCountry'];
 function markReq(){REQ_IDS.forEach(id=>{const l=document.querySelector('label[for='+id+']'),i=document.getElementById(id);if(l)l.classList.add('req');if(i)i.setAttribute('aria-required','true');});}
 function setErr(input,msg){const f=input.closest('.field');f.classList.toggle('err',!!msg);$('.msg',f).textContent=msg||'';return !msg;}
-let FEE_CONSULT=49;
+let FEE_CONSULT=null;
 const isConsult=()=>state.flow==='global';
 /* Bank account help is sold only after the customer's company is formed with us (the server checks it again). */
 const bankOk=()=>state.flow==='manage'&&!!state.bankUnlocked;
 const addonOn=a=>a.id!=='bank'||bankOk();
-function obTotals(){const manage=state.flow==='manage',p=manage?{name:'Existing company services',sub:'',price:0,form:false}:PLANS[state.plan],st=STATES.find(s=>s.n===state.st),showFee=!manage&&p.form,fee=showFee?st.fee:0,einInc=!manage&&state.plan==='premium';let one=0,mo=0,lines=[];
- if(p.form||manage)ADDONS.forEach(a=>{if(addonOn(a)&&state.add[a.id]&&!(a.id==='ein'&&einInc)){one+=a.one||0;mo+=a.mo||0;lines.push([a.n,a.one?money(a.one):money(a.mo)+'/mo']);}});
- return {p,st,fee,showFee,one,mo,lines,manage,einInc,total:p.price+(fee||0)+one+mo};}
+function obTotals(){const manage=state.flow==='manage',p=manage?{name:'Existing company services',sub:'',price:0,form:false}:PLANS[state.plan],st=STATES.find(s=>s.n===state.st),showFee=!manage&&p.form,fee=showFee?st.fee:0,einInc=!manage&&state.plan==='premium';let one=0,mo=0,yr=0,lines=[];
+ if(p.form||manage)ADDONS.forEach(a=>{if(addonOn(a)&&state.add[a.id]&&!(a.id==='ein'&&einInc)){one+=a.one||0;mo+=a.mo||0;yr+=a.yr||0;lines.push([a.n,money(adPrice(a))+adUnit(a)]);}});
+ return {p,st,fee,showFee,one,mo,yr,lines,manage,einInc,total:(p.price||0)+(fee||0)+one+mo+yr};}
 function summaryHTML(){if(isConsult())return `<div class="card summary" style="display:flex;flex-direction:column;gap:10px"><h4>Your order</h4>
  <div class="trow"><span>${state.flow==='global'?'Global plan — warehousing consultation':'Expert consultation (30 min)'}</span><b>${money(FEE_CONSULT)}</b></div>
  <div class="trow" style="font-size:17px;border-top:1px solid var(--line);padding-top:10px"><b>Total today</b><b>${money(FEE_CONSULT)}</b></div>
@@ -806,13 +810,15 @@ function summaryHTML(){if(isConsult())return `<div class="card summary" style="d
  <div class="trow muted"><span>Tax</span><span>Confirmed at checkout</span></div>
  <div class="trow" style="font-size:17px;border-top:1px solid var(--line);padding-top:10px"><b>Total today</b><b>${money(t.total)}${t.fee==null&&t.showFee?' + state fee':''}</b></div>
  ${t.mo?`<div class="trow muted"><span>Then every month</span><span>${money(t.mo)}/mo</span></div>`:''}
+ ${t.yr?`<div class="trow muted"><span>Then every year</span><span>${money(t.yr)}/yr</span></div>`:''}
  <div style="background:var(--amber-50);border-radius:12px;padding:12px;font-size:13px;color:var(--amber-d)">Secure card payment — card details never touch our servers.</div></div>`;}
 function stepperHTML(){const s=isConsult()?['Your details','Pay consultation fee','Book a call']:state.flow==='manage'?['About you','Your services','Total & notices','Review & pay','Done']:['About you','Plan, state & type','Add-ons & total','Review & pay','Done'];return `<div class="stepper">${s.map((x,i)=>`<span class="stp ${state.step===i+1?'on':state.step>i+1?'done':''}"><i>${state.step>i+1?'✓':i+1}</i>${x}</span>${i<s.length-1?'<span class="stp-line"></span>':''}`).join('')}</div>`;}
-function chipsHTML(attr){const t=obTotals();return `<div class="opt-grid">${ADDONS.filter(addonOn).map(a=>{const inc=a.id==='ein'&&t.einInc,on=inc||state.add[a.id];return `<button type="button" class="opt ${on?'on':''}" data-${attr}="${a.id}"><b>${on?'✓':'+'} ${a.n}</b><span>${inc?'Included':a.one?money(a.one)+' one-time':money(a.mo)+'/month'}</span></button>`}).join('')}</div>`;}
+function chipsHTML(attr){const t=obTotals();return `<div class="opt-grid">${ADDONS.filter(addonOn).map(a=>{const inc=a.id==='ein'&&t.einInc,on=inc||state.add[a.id];return `<button type="button" class="opt ${on?'on':''}" data-${attr}="${a.id}"><b>${on?'✓':'+'} ${a.n}</b><span>${inc?'Included':adLabel(a)}</span></button>`}).join('')}</div>`;}
 function warningsHTML(){const t=obTotals(),w=[];
  if(t.showFee&&t.fee==null)w.push(`The ${state.st} state fee is not final yet. We confirm it with you before we file, and you pay it only then.`);
- if(!t.manage&&state.plan==='starter'&&!state.add.ein)w.push('Without an EIN you cannot open a US bank account or file US taxes. You can add it now ($80) or later.');
+ if(!t.manage&&state.plan==='starter'&&!state.add.ein)w.push('Without an EIN you cannot open a US bank account or file US taxes. You can add it now or later.');
  if(t.mo)w.push(`Monthly services (${money(t.mo)}/mo) renew every month until you cancel. The first month is included in today’s total.`);
+ if(t.yr)w.push(`Yearly services (${money(t.yr)}/yr) renew every year until you cancel. The first year is included in today’s total.`);
  if(t.manage&&!t.lines.length)w.push('You have not chosen any service yet. Go back and pick at least one.');
  return w.length?`<div class="ok-msg" style="background:var(--amber-50);color:var(--amber-d);display:flex;flex-direction:column;gap:6px"><b>Please note</b>${w.map(x=>`<span>• ${x}</span>`).join('')}</div>`:`<div class="ok-msg" style="background:var(--green-50);color:var(--green)">Nothing to flag — your selection looks complete.</div>`;}
 function loginHintHTML(){return `<p class="muted" id="obAcct" style="font-size:14px">Your account is created from your email. <a href="/login" style="color:var(--blue);font-weight:600">Already have an account? Log in</a></p>`;}
@@ -828,7 +834,7 @@ function renderOB(){const ob=$('#ob');if(!ob)return;let body='';
   <div class="card locked" style="text-align:center;color:var(--muted)">${ICON.lock}<div style="margin-top:6px"><b style="color:var(--text)">Secure card payment</b></div><div style="font-size:13px">Card details are entered on the payment provider’s secure page — never stored by us.</div></div>
   <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px"><input type="checkbox" id="oAgree" ${state.agree?'checked':''} style="margin-top:3px;width:18px;height:18px;accent-color:var(--blue)"> I agree to the <a href="/terms" target="_blank" rel="noopener" style="color:var(--blue)">Terms</a> and <a href="/refund" target="_blank" rel="noopener" style="color:var(--blue)">Refund policy</a></label>
   <span id="agreeMsg" style="color:var(--red);font-size:13px"></span>
-  <div style="display:flex;gap:12px;justify-content:space-between"><button type="button" class="btn btn-outline" data-back>← Back</button><button type="button" class="btn btn-primary" data-pay>Place order · ${money(FEE_CONSULT)}</button></div></div>`;
+  <div style="display:flex;gap:12px;justify-content:space-between"><button type="button" class="btn btn-outline" data-back>← Back</button><button type="button" class="btn btn-primary" data-pay ${FEE_CONSULT==null?'disabled':''}>Place order · ${money(FEE_CONSULT)}</button></div></div>`;
  if(consult&&state.step===3){const cal=($('#app')&&$('#app').dataset.calendly)||'';body=`<div class="card" style="text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;padding:40px"><div style="width:70px;height:70px;border-radius:50%;background:var(--green-50);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:34px">✓</div><h2>Payment received — book your call</h2><p class="muted">Pick a time that suits you. You will get a confirmation email and the call appears in your dashboard.</p>${cal?`<a class="btn btn-primary btn-lg" href="${cal}" target="_blank" rel="noopener">Book on Calendly</a>`:'<div class="ok-msg" style="background:var(--amber-50);color:var(--amber-d)">The booking calendar is being connected. Our team will email you a booking link shortly.</div>'}<a class="btn btn-outline" href="/track-order">Go to my dashboard</a></div>`;}
  if(!consult&&state.step===2){body=manage?`<div class="card form"><h2 style="font-size:30px">Choose your services</h2><p class="muted">Already have a US company? Pick what you want us to handle.</p>${chipsHTML('oadd')}<span id="stepMsg" style="color:var(--red);font-size:13px"></span>
   <div style="display:flex;gap:12px;justify-content:space-between"><button type="button" class="btn btn-outline" data-back>← Back</button><button type="button" class="btn btn-primary" data-next>Continue</button></div></div>`
@@ -890,14 +896,14 @@ function applyStartParams(){const q=new URLSearchParams(location.search),f=q.get
 /* ===== Pricing builder: pick a card, add chips, total updates ===== */
 const pk={plan:'premium',st:'Wyoming',add:{}};
 function pkTotals(){const p=PLANS[pk.plan],einInc=pk.plan==='premium',st=STATES.find(s=>s.n===pk.st);let one=0,mo=0;const parts=[`${p.name}${p.form?' ('+p.sub+')':''} ${money(p.price)}`];
- let feeUnknown=false;if(p.form){if(st.fee==null)feeUnknown=true;else parts.push(`${st.n} state fee ${money(st.fee)}`);ADDONS.forEach(a=>{if(a.id!=='bank'&&pk.add[a.id]&&!(a.id==='ein'&&einInc)){one+=a.one||0;mo+=a.mo||0;parts.push(`${a.n} ${a.one?money(a.one):money(a.mo)+'/mo'}`);}});}
- return {p,einInc,st,one,mo,feeUnknown,parts,total:p.price+(p.form&&st.fee?st.fee:0)+one+mo};}
+ let feeUnknown=false;if(p.form){if(st.fee==null)feeUnknown=true;else parts.push(`${st.n} state fee ${money(st.fee)}`);ADDONS.forEach(a=>{if(a.id!=='bank'&&pk.add[a.id]&&!(a.id==='ein'&&einInc)){one+=a.one||0;mo+=(a.mo||0)+(a.yr||0);parts.push(`${a.n} ${money(adPrice(a))+adUnit(a)}`);}});}
+ return {p,einInc,st,one,mo,feeUnknown,parts,total:(p.price||0)+(p.form&&st.fee?st.fee:0)+one+mo};}
 function renderPk(){const root=$('#pk');if(!root)return;const t=pkTotals();
  $('.pk-cards',root).style.setProperty('--s',['premium','starter','warehouse'].indexOf(pk.plan));
  $$('.pk-card',root).forEach(c=>{const on=c.dataset.pk===pk.plan;c.classList.toggle('sel',on);c.setAttribute('aria-pressed',on);});
  $('#pkOpts').classList.toggle('hide',!t.p.form);
  const sel=$('#pkState');if(sel&&sel.value!==pk.st)sel.value=pk.st;
- $('#pkChips').innerHTML=ADDONS.filter(a=>a.id!=='bank').map(a=>{const inc=a.id==='ein'&&t.einInc,on=inc||pk.add[a.id];return `<button type="button" class="pk-chip ${on?'on':''}" data-chip="${a.id}" aria-pressed="${!!on}" ${inc?'disabled':''}>${inc?'✓':'+'} ${a.n} · ${inc?'Included':a.one?money(a.one):money(a.mo)+'/mo'}</button>`}).join('');
+ $('#pkChips').innerHTML=ADDONS.filter(a=>a.id!=='bank').map(a=>{const inc=a.id==='ein'&&t.einInc,on=inc||pk.add[a.id];return `<button type="button" class="pk-chip ${on?'on':''}" data-chip="${a.id}" aria-pressed="${!!on}" ${inc?'disabled':''}>${inc?'✓':'+'} ${a.n} · ${inc?'Included':money(adPrice(a))+adUnit(a)}</button>`}).join('');
  $('#pkFormula').textContent=t.parts.join(' + ')+(t.feeUnknown?' + state fee (confirmed before filing)':'');
  $('#pkTotal').textContent=money(t.total);
  $('#pkSub').textContent=t.mo?`Includes the first month of monthly add-ons. Then ${money(t.mo)}/mo.`:(t.p.form?'One-time total. No hidden fees.':'One-time consultation fee.');
@@ -907,8 +913,9 @@ function bindPk(){const root=$('#pk');if(!root||root.dataset.on)return;root.data
  root.addEventListener('click',e=>{const c=e.target.closest('[data-pk]'),ch=e.target.closest('[data-chip]');if(c){pk.plan=c.dataset.pk;renderPk();}else if(ch&&!ch.disabled){pk.add[ch.dataset.chip]=!pk.add[ch.dataset.chip];renderPk();}});
  $('#pkState').addEventListener('change',e=>{pk.st=e.target.value;renderPk();});renderPk();}
 
-const WHO=[{t:'E-Commerce sellers',d:'Sell on Amazon US, Shopify or your own store, and ship to US customers.',s:[['US LLC Formation','llc'],['EIN & Tax Registration','ein'],['Warehousing & Fulfilment','warehouse'],['Virtual Address & Mailbox','mailbox']]},{t:'Import-Export businesses',d:'Buy and sell across borders with a US company and bank account.',s:[['US LLC Formation','llc'],['EIN & Tax Registration','ein'],['Bank Account Assistance','bank'],['Physical Office Address','office']]},{t:'IT Services & freelancers',d:'Bill US clients in dollars, through a US company.',s:[['US LLC Formation','llc'],['EIN & Tax Registration','ein'],['Bank Account Assistance','bank'],['Accounting & Bookkeeping','books']]},{t:'Startups & Founders',d:'Raise money from US investors and issue shares.',s:[['US C-Corp Formation','ccorp'],['Registered Agent (1 year incl.)','agent'],['Bank Account Assistance','bank'],['US Tax Filing','tax']]}];
-function renderWho(i){const w=WHO[i],p=$('#whoPanel');if(!p)return;p.innerHTML=`<div style="display:flex;flex-direction:column;gap:14px"><h3 style="font-size:30px">${w.t}</h3><p class="muted" style="font-size:17px">${w.d}</p><a class="btn btn-primary" style="align-self:flex-start" href="#/start?plan=${i===3?'premium':'starter'}">Start my setup</a></div><div class="who-list">${w.s.map(s=>`<a class="who-item" href="#/service/${s[1]}"><span><span class="check">✓</span> ${s[0]}</span><span class="muted" style="font-size:14px">${s[1]==='bank'?'After formation':SERVICES[s[1]].price+' '+SERVICES[s[1]].unit}</span></a>`).join('')}</div>`;}
+const WHO=[{t:'E-Commerce sellers',d:'Sell on Amazon US, Shopify or your own store, and ship to US customers.',s:[['US LLC Formation','llc-formation'],['EIN & Tax Registration','ein-tax-registration'],['Warehousing & Fulfilment','warehousing-fulfilment'],['Virtual Address & Mailbox','virtual-address-mailbox']]},{t:'IT Services & freelancers',d:'Bill US clients in dollars, through a US company.',s:[['US LLC Formation','llc-formation'],['EIN & Tax Registration','ein-tax-registration'],['Bank Account Assistance','bank-account-assistance'],['Accounting & Bookkeeping','accounting-bookkeeping']]},{t:'Startups & Founders',d:'Raise money from US investors and issue shares.',s:[['US C-Corp Formation','c-corp-formation'],['Registered Agent','registered-agent'],['Bank Account Assistance','bank-account-assistance'],['US Tax Filing','us-tax-filing']]}];
+/* Each card shows the Start plan price only (filled from the pricing catalog into data-start-price); the service rows link to their pages. */
+function renderWho(i){const w=WHO[i],p=$('#whoPanel');if(!p||!w)return;const price=p.dataset.startPrice;p.innerHTML=`<div style="display:flex;flex-direction:column;gap:14px"><h3 style="font-size:30px">${w.t}</h3><p class="muted" style="font-size:17px">${w.d}</p>${price?`<p class="who-price">Start plan from <b>${price}</b></p>`:''}<a class="btn btn-primary" style="align-self:flex-start" href="/start">Start my setup</a></div><div class="who-list">${w.s.map(s=>`<a class="who-item" href="/services/${s[1]}"><span><span class="check">✓</span> ${s[0]}</span><span class="muted" aria-hidden="true">→</span></a>`).join('')}</div>`;}
 
 /* ================= HERO BINDINGS (scoped) ================= */
 function bindHero(root){
@@ -967,9 +974,8 @@ window.addEventListener('scroll',()=>{$('#stickyCta').classList.toggle('show',wi
 
 /* ================= MOUNT (real URLs; markup is server-rendered) ================= */
 function applyCatalog(c){if(!c)return;
- if(c.plans){if(c.plans.starter!=null)PLANS.starter.price=c.plans.starter;if(c.plans.premium!=null)PLANS.premium.price=c.plans.premium;}
  if(c.consult!=null){FEE_CONSULT=c.consult;PLANS.warehouse.price=c.consult;}
- if(c.addons)ADDONS.forEach(a=>{const x=c.addons[a.id];if(!x)return;delete a.one;delete a.mo;if(x.billing==='MONTHLY')a.mo=x.price;else a.one=x.price;});
+ if(Array.isArray(c.addons)){ADDONS.length=0;c.addons.forEach(x=>{const a={id:x.id,n:x.name};if(x.billing==='MONTHLY')a.mo=x.price;else if(x.billing==='YEARLY')a.yr=x.price;else a.one=x.price;ADDONS.push(a);});}
  if(Array.isArray(c.states)&&c.states.length){STATES.length=0;c.states.forEach(s=>STATES.push({n:s.name,fee:s.fee}));if(!STATES.some(s=>s.n===state.st))state.st=STATES[0].n;}}
 fetch('/api/catalog',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(function(cat){applyCatalog(cat);
  const {page,arg,params}=parseHash();

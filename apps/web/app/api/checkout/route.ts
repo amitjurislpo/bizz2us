@@ -4,28 +4,23 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "../../../auth";
 import {
-  ADDON_SLUGS,
-  CONSULT_SLUG,
-  PLAN_SLUGS,
+  GLOBAL_CONSULT_SLUG,
+  MANAGE_ADDON_IDS,
+  MANAGE_ADDON_SLUGS,
   loadCatalog,
-  stateCodeFromLabel,
-  type AddonId,
 } from "../../../src/lib/catalog";
 import { bankHelpUnlockedFor } from "../../../src/lib/portal-server";
 
 const body = z.object({
-  // The paid expert call was withdrawn; only these flows can still be ordered.
-  flow: z.enum(["START", "MANAGE", "GLOBAL"]),
-  plan: z.enum(["starter", "premium"]).optional(),
-  state: z.string().max(40).optional(),
+  // New companies are formed through /start (onboarding). This route serves the
+  // existing-company services and the Global plan consultation.
+  flow: z.enum(["MANAGE", "GLOBAL"]),
   add: z
-    .array(z.enum(["ein", "bank", "mail", "books", "office"]))
-    .max(5)
+    .array(z.enum(MANAGE_ADDON_IDS))
+    .max(MANAGE_ADDON_IDS.length)
     .default([]),
   company: z.string().trim().max(160).optional(),
 });
-
-type StateCode = Parameters<typeof prisma.company.create>[0]["data"]["state"];
 
 /* Turns a signed-in customer's choices into an unpaid order. The browser only says WHAT was
    chosen; every price comes from the database here. The order is paid later, by the payment
@@ -56,7 +51,7 @@ export async function POST(request: Request) {
     }
   }
 
-  const { bySlug, states } = await loadCatalog();
+  const { bySlug } = await loadCatalog();
   const lines: { item: PricingItem; catalogItemId: string }[] = [];
   const line = (slug: string) => {
     const row = bySlug.get(slug);
@@ -72,62 +67,20 @@ export async function POST(request: Request) {
     });
   };
 
-  let kind: "FORMATION" | "SERVICES" | "CONSULTATION" | "GLOBAL";
-  let companyData: {
-    name: string;
-    state: StateCode;
-    entityType: "LLC" | "CCORP";
-  } | null = null;
-
+  let kind: "SERVICES" | "GLOBAL";
   try {
     if (d.flow === "GLOBAL") {
       kind = "GLOBAL";
-      line(CONSULT_SLUG);
-    } else if (d.flow === "MANAGE") {
+      line(GLOBAL_CONSULT_SLUG);
+    } else {
       kind = "SERVICES";
-      for (const id of d.add) line(ADDON_SLUGS[id]);
+      for (const id of new Set(d.add)) line(MANAGE_ADDON_SLUGS[id]);
       if (lines.length === 0) {
         return NextResponse.json(
           { error: "Choose at least one service." },
           { status: 400 },
         );
       }
-    } else {
-      kind = "FORMATION";
-      if (!d.plan || !d.state) {
-        return NextResponse.json(
-          { error: "Choose a plan and a state." },
-          { status: 400 },
-        );
-      }
-      const code = stateCodeFromLabel(d.state);
-      const fee = states.find((s) => s.code === code);
-      if (!code || !fee) {
-        return NextResponse.json(
-          { error: "That state is not available." },
-          { status: 400 },
-        );
-      }
-      line(PLAN_SLUGS[d.plan]);
-      // The state fee has no catalog row; it is stored against the plan's catalog item.
-      lines.push({
-        catalogItemId: lines[0]?.catalogItemId ?? "",
-        item: {
-          id: fee.id,
-          name: `${fee.name} state filing fee`,
-          priceUsd: fee.fee,
-          billing: "ONE_TIME",
-        },
-      });
-      for (const id of d.add as AddonId[]) {
-        if (id === "ein" && d.plan === "premium") continue; // EIN is included in Premium
-        line(ADDON_SLUGS[id]);
-      }
-      companyData = {
-        name: d.company || `New ${fee.name} company`,
-        state: code as StateCode,
-        entityType: d.plan === "premium" ? "CCORP" : "LLC",
-      };
     }
   } catch {
     return NextResponse.json(
@@ -159,27 +112,16 @@ export async function POST(request: Request) {
     .filter(({ l }) => l.id !== "none");
 
   const order = await prisma.$transaction(async (tx) => {
-    const company = companyData
-      ? await tx.company.create({
-          data: {
-            userId,
-            name: companyData.name,
-            state: companyData.state,
-            entityType: companyData.entityType,
-            address: {},
-          },
-        })
-      : null;
     return tx.order.create({
       data: {
         userId,
-        companyId: company?.id ?? null,
+        companyId: null,
         kind,
         status: "DRAFT",
         totalUsd,
         items: {
           create: stored.map(({ l, from }) => ({
-            catalogItemId: lines[from]?.catalogItemId ?? "",
+            catalogItemId: lines[from]?.catalogItemId ?? null,
             nameSnapshot: l.name,
             priceUsdSnapshot: l.unitPriceUsd,
             billing: l.billing,

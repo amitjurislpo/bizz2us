@@ -155,7 +155,7 @@
   font-weight: 600;
 }
 .hero-photo .ticks {
-  gap: 22px;
+  gap: 10px 22px;
   color: #e2e8f0;
   font-size: 15px;
 }
@@ -402,19 +402,6 @@
     top: 14%;
   }
 }
-/* "Formed in ~7 business days": cyan highlight, matching the green Money-Back tag. */
-.hero-photo .tag.hp-fast {
-  color: #a5f3fc;
-  border-color: rgba(34, 211, 238, 0.55);
-  background: linear-gradient(
-    135deg,
-    rgba(8, 145, 178, 0.32),
-    rgba(5, 7, 13, 0.75)
-  );
-  box-shadow:
-    0 0 24px rgba(34, 211, 238, 0.28),
-    0 10px 30px rgba(0, 0, 0, 0.35);
-}
 /* "NEW YORK · USA" caption: a glass card with a glowing accent edge. */
 .hero-photo .place {
   padding: 12px 18px 12px 20px;
@@ -445,26 +432,10 @@
     opacity: 1;
   }
 }
-/* Keep "Formed in ~7 days" clear of the NEW YORK caption on every screen height:
-   it sits at a fixed place in the 560px tag box instead of at its bottom edge. */
-.hero-photo .tag.hp-fast {
-  top: 58%;
-  bottom: auto !important;
-}
 @media (max-width: 1279px) {
   .hero-photo .tag.hp-live {
     right: 0;
     top: 16%;
-  }
-}
-/* On the water: below the bridge deck, above the NEW YORK caption. */
-.hero-photo .tag.hp-fast {
-  top: 77%;
-}
-/* Wide screens show the photo larger, so the deck sits lower: move the tag down with it. */
-@media (min-width: 1400px) {
-  .hero-photo .tag.hp-fast {
-    top: calc(77% + 50px);
   }
 }
 /* HeroPhoto.tsx places "LIVE World → USA" just left of the One WTC beacon; keep it on one line. */

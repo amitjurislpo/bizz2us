@@ -10,6 +10,7 @@ import {
   registeredAgentStatus,
 } from "../../../../src/lib/onboarding-server";
 import { orderRef } from "../../../../src/lib/portal";
+import { loadPricingCatalog } from "../../../../src/lib/pricing-server";
 
 export const metadata: Metadata = {
   title: "Payment successful | Juris Consultants USA",
@@ -105,6 +106,9 @@ export default async function Page({
         email={order.user.email}
         first={(order.user.name ?? "").split(/\s+/)[0] ?? ""}
         justPaid={paid === "1"}
+        raPriceCents={
+          (await loadPricingCatalog()).registeredAgent.yearlyPerStateCents
+        }
         order={{
           id: order.id,
           ref: orderRef(order.id),
