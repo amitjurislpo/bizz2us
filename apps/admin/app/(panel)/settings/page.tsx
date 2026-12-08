@@ -59,6 +59,13 @@ const CATALOG_FIELDS = (existing: boolean): FieldDef[] => [
   },
   { name: "priceUsd", label: "Price (USD)", kind: "text" },
   {
+    name: "listPriceUsd",
+    label: "List price (USD)",
+    kind: "text",
+    helper:
+      "Optional. Shown struck through next to the price. Leave empty for none.",
+  },
+  {
     name: "billing",
     label: "Billing",
     kind: "select",

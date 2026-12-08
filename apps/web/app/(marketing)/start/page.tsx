@@ -8,6 +8,7 @@ import { Onboarding } from "../../../components/onboarding/Onboarding";
 import { STEP_KEYS } from "../../../components/onboarding/steps";
 import "../../../components/onboarding/onboarding.css";
 import { readDraft } from "../../../src/lib/onboarding-server";
+import { loadPricingCatalog } from "../../../src/lib/pricing-server";
 import { bankHelpUnlockedFor } from "../../../src/lib/portal-server";
 
 export const metadata: Metadata = {
@@ -88,6 +89,7 @@ export default async function Page({
   return (
     <main className="jpo" data-page="onboarding" id="app">
       <Onboarding
+        catalog={await loadPricingCatalog()}
         account={{
           loggedIn: Boolean(customer),
           google: Boolean(customer) && one(params.google) === "1",

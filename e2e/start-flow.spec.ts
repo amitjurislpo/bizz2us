@@ -95,7 +95,7 @@ test("logged-out visitor: pricing → onboarding → account → pay → add reg
   await expect(page.getByTestId("receipt")).toContainText("$99 · Card");
   await expect(page.getByText("REQUIRED TO FILE YOUR COMPANY")).toBeVisible();
   await page
-    .getByRole("button", { name: "Add registered agent · Pay $299" })
+    .getByRole("button", { name: "Add registered agent · Pay $289" })
     .click();
   await expect(page.getByText("Registered agent added ✓")).toBeVisible();
 });

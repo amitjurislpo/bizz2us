@@ -1,5 +1,6 @@
 "use server";
 
+import { PRICE_SLUGS } from "@juris/core";
 import { Prisma, prisma } from "@juris/db";
 import { revalidatePath } from "next/cache";
 import type { z } from "zod";
@@ -43,6 +44,8 @@ interface SaveSpec<T extends Record<string, unknown>> {
   /** Fields that identify the row; they cannot change once it exists. */
   locked: (keyof T)[];
   find: (record: FormRecord, data: T) => Promise<Existing | null>;
+  /** Extra rule on the parsed values; returns an error message or null. */
+  check?: (data: T) => string | null;
   write: (data: T, existingId: string | null) => Promise<string>;
 }
 
@@ -64,6 +67,8 @@ async function save<T extends Record<string, unknown>>(
 
   const parsed = spec.schema.safeParse(record);
   if (!parsed.success) return fail(firstIssue(parsed.error));
+  const problem = spec.check?.(parsed.data);
+  if (problem) return fail(problem);
 
   const existing = await spec.find(record, parsed.data);
   if (record.id && !existing) {
@@ -109,6 +114,11 @@ async function save<T extends Record<string, unknown>>(
   return { error: null, saved: true };
 }
 
+/** Prices the website reads (optional ones excluded); turning one off would break the site. */
+const WEBSITE_PRICE_SLUGS = new Set<string>(
+  Object.values(PRICE_SLUGS).filter((slug) => slug !== PRICE_SLUGS.taxSmllc),
+);
+
 export async function saveCatalogItem(
   _previous: SettingsFormState,
   formData: FormData,
@@ -119,6 +129,10 @@ export async function saveCatalogItem(
       auditPrefix: "CATALOG_ITEM",
       schema: catalogItemSchema,
       locked: ["slug"],
+      check: (data) =>
+        !data.active && WEBSITE_PRICE_SLUGS.has(data.slug)
+          ? "The website shows this price, so it must stay active. Change the price instead."
+          : null,
       find: async ({ id }) => {
         const row = id
           ? await prisma.catalogItem.findUnique({ where: { id } })

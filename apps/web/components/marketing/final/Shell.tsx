@@ -9,24 +9,21 @@ import { HeroBridge } from "../hero/HeroBridge";
 import { HERO_BRIDGE_MARKER, heroBridgeMarkup } from "../hero/markup";
 import { HeroPhoto } from "../hero/HeroPhoto";
 import { HERO_PHOTO_MARKER, heroPhotoMarkup } from "../hero/photo-markup";
+import { ExistingCompanyEnhancer } from "../existing-company/ExistingCompanyEnhancer";
+import { EC_MARKER, existingCompanyMarkup } from "../existing-company/markup";
 import { JourneyEnhancer } from "../journey/JourneyEnhancer";
 import { JOURNEY_MARKER, journeyMarkup } from "../journey/markup";
 import { StatsFlipEnhancer } from "../stats/StatsFlipEnhancer";
 import { STATS_MARKER, statsMarkup } from "../stats/markup";
-import {
-  fillPriceTokens,
-  formatUsd,
-  PRICING_CATALOG,
-} from "@juris/core/client";
+import { fillPriceTokens, formatUsd } from "@juris/core";
+import { loadPricingCatalog } from "../../../src/lib/pricing-server";
 import { FINAL_MEGA } from "./generated";
 
 /* Markup copied 1:1 from the final design HTML (announce bar, header, footer,
    sticky CTA). Links use real URLs instead of #/ hashes. */
 
-const bodyClassScript =
-  "document.body.classList.add('dm','L20','L7','L12','hr1','cu0','ck1','no-chg');";
-
-export function FinalShell({ children }: { children: ReactNode }) {
+export async function FinalShell({ children }: { children: ReactNode }) {
+  const prices = await loadPricingCatalog();
   return (
     <>
       <link href="https://fonts.googleapis.com" rel="preconnect" />
@@ -35,7 +32,6 @@ export function FinalShell({ children }: { children: ReactNode }) {
         rel="stylesheet"
       />
       <link href="/final.css" precedence="default" rel="stylesheet" />
-      <script dangerouslySetInnerHTML={{ __html: bodyClassScript }} />
       <header className="site">
         <div className="container nav">
           <a aria-label="Juris Consultants USA home" className="logo" href="/">
@@ -212,7 +208,7 @@ export function FinalShell({ children }: { children: ReactNode }) {
 
       <div className="sticky-cta" id="stickyCta">
         <span>
-          <b>Start from {formatUsd(PRICING_CATALOG.start.priceCents)}</b>
+          <b>Start from {formatUsd(prices.start.priceCents)}</b>
         </span>
         <a className="btn btn-primary btn-sm" href="/start?plan=start">
           Launch Your Company
@@ -223,7 +219,7 @@ export function FinalShell({ children }: { children: ReactNode }) {
   );
 }
 
-export function FinalPage({
+export async function FinalPage({
   html,
   page,
   arg,
@@ -240,11 +236,14 @@ export function FinalPage({
   const hasHero = html.includes(HERO_BRIDGE_MARKER);
   const hasHeroPhoto = html.includes(HERO_PHOTO_MARKER);
   const hasStats = html.includes(STATS_MARKER);
-  let body = fillPriceTokens(hasFaq ? expandFaqMarker(html) : html);
+  const hasExisting = html.includes(EC_MARKER);
+  const prices = await loadPricingCatalog();
+  let body = fillPriceTokens(hasFaq ? expandFaqMarker(html) : html, prices);
   if (hasJourney) body = body.replace(JOURNEY_MARKER, journeyMarkup());
   if (hasHero) body = body.replace(HERO_BRIDGE_MARKER, heroBridgeMarkup());
   if (hasHeroPhoto) body = body.replace(HERO_PHOTO_MARKER, heroPhotoMarkup());
   if (hasStats) body = body.replace(STATS_MARKER, statsMarkup());
+  if (hasExisting) body = body.replace(EC_MARKER, existingCompanyMarkup());
   return (
     <>
       <main
@@ -262,6 +261,7 @@ export function FinalPage({
       {hasHeroPhoto ? <HeroPhoto /> : null}
       {hasJourney ? <JourneyEnhancer /> : null}
       {hasStats ? <StatsFlipEnhancer /> : null}
+      {hasExisting ? <ExistingCompanyEnhancer /> : null}
     </>
   );
 }

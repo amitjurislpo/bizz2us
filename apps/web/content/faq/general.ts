@@ -63,7 +63,7 @@ export const faqPageExtras: FaqItem[] = [
     question: "Can I start an order or log in?",
     short: "Yes, from the home page",
     answer:
-      "Yes. Choose Start your business or Manage your business on the home page, or log in from the top right to see your orders.",
+      "Yes. Choose Start your business on the home page, or log in from the top right to see your orders.",
     draft: true,
   },
 ];

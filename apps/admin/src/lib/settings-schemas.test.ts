@@ -9,8 +9,8 @@ import {
 
 const item = {
   type: "PLAN",
-  slug: "starter-llc",
-  name: "Starter LLC",
+  slug: "start-plan",
+  name: "Start",
   description: "",
   priceUsd: "99.5",
   billing: "ONE_TIME",
@@ -29,6 +29,15 @@ describe("catalogItemSchema", () => {
       sort: 10,
       warnings: ["Check state", "Second"],
     });
+  });
+  it("keeps an optional list price, empty means none", () => {
+    expect(catalogItemSchema.parse(item).listPriceUsd).toBeNull();
+    expect(
+      catalogItemSchema.parse({ ...item, listPriceUsd: " 399 " }).listPriceUsd,
+    ).toBe("399.00");
+    expect(
+      catalogItemSchema.safeParse({ ...item, listPriceUsd: "abc" }).success,
+    ).toBe(false);
   });
   it("rejects a negative or malformed price and a bad slug", () => {
     expect(

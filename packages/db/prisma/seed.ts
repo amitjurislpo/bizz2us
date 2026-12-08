@@ -45,33 +45,52 @@ async function main() {
     });
   }
 
-  // Launch prices from the approved website. They are only written while an item is still at
-  // the old $0.00 placeholder, so prices edited later in admin Settings are never overwritten.
+  // Current website prices. The website reads every price from these rows, and admins edit them
+  // in Settings. A row is only created when missing, so later admin edits are never overwritten.
+  // Migration 20261209000000_prices_in_database writes the same values on existing databases.
   const D = (value: string) => new Prisma.Decimal(value);
-  const catalog = [
+  const catalog: {
+    slug: string;
+    type: "PLAN" | "ADDON" | "SERVICE";
+    name: string;
+    price: string;
+    list?: string;
+    billing: "ONE_TIME" | "MONTHLY" | "YEARLY";
+    sort: number;
+  }[] = [
     {
-      slug: "starter-llc",
+      slug: "start-plan",
       type: "PLAN",
-      name: "Starter (LLC)",
-      price: "249",
+      name: "Start",
+      price: "99",
+      list: "399",
       billing: "ONE_TIME",
       sort: 10,
     },
     {
-      slug: "premium-c-corp",
+      slug: "juris-one",
       type: "PLAN",
-      name: "Premium (C-Corp)",
-      price: "849",
-      billing: "ONE_TIME",
+      name: "Juris One (pay once, 12 months)",
+      price: "1999",
+      billing: "YEARLY",
       sort: 20,
     },
     {
-      slug: "warehousing",
+      slug: "juris-one-monthly",
       type: "PLAN",
-      name: "Warehousing (Fulfilment)",
-      price: "49",
-      billing: "ONE_TIME",
-      sort: 25,
+      name: "Juris One (monthly, 12 months)",
+      price: "199",
+      list: "362",
+      billing: "MONTHLY",
+      sort: 21,
+    },
+    {
+      slug: "registered-agent",
+      type: "ADDON",
+      name: "Registered agent",
+      price: "289",
+      billing: "YEARLY",
+      sort: 30,
     },
     {
       slug: "ein",
@@ -90,20 +109,52 @@ async function main() {
       sort: 50,
     },
     {
-      slug: "virtual-mailbox",
+      slug: "mailroom-basic-monthly",
       type: "ADDON",
-      name: "Virtual mailbox",
-      price: "25",
+      name: "Mailroom Basic (monthly)",
+      price: "29",
       billing: "MONTHLY",
       sort: 60,
     },
     {
-      slug: "bookkeeping",
+      slug: "mailroom-basic-yearly",
       type: "ADDON",
-      name: "Bookkeeping",
-      price: "200",
+      name: "Mailroom Basic (yearly)",
+      price: "261",
+      billing: "YEARLY",
+      sort: 61,
+    },
+    {
+      slug: "mailroom-premium-monthly",
+      type: "ADDON",
+      name: "Mailroom Premium (monthly)",
+      price: "49",
+      billing: "MONTHLY",
+      sort: 62,
+    },
+    {
+      slug: "mailroom-premium-yearly",
+      type: "ADDON",
+      name: "Mailroom Premium (yearly)",
+      price: "441",
+      billing: "YEARLY",
+      sort: 63,
+    },
+    {
+      slug: "accounting-monthly",
+      type: "ADDON",
+      name: "Accounting (monthly)",
+      price: "199",
       billing: "MONTHLY",
       sort: 70,
+    },
+    {
+      slug: "accounting-yearly",
+      type: "ADDON",
+      name: "Accounting (yearly)",
+      price: "1990",
+      billing: "YEARLY",
+      sort: 71,
     },
     {
       slug: "office-address",
@@ -114,14 +165,30 @@ async function main() {
       sort: 80,
     },
     {
+      slug: "tax-ccorp",
+      type: "ADDON",
+      name: "US tax filing (C-Corp)",
+      price: "1699",
+      billing: "YEARLY",
+      sort: 85,
+    },
+    {
+      slug: "warehousing-consultation",
+      type: "SERVICE",
+      name: "Warehousing consultation (Global plan)",
+      price: "99",
+      billing: "ONE_TIME",
+      sort: 88,
+    },
+    {
       slug: "expert-call",
       type: "SERVICE",
       name: "Expert consultation (30 min)",
-      price: "49",
+      price: "99",
       billing: "ONE_TIME",
       sort: 90,
     },
-  ] as const;
+  ];
   for (const item of catalog) {
     await prisma.catalogItem.upsert({
       where: { slug: item.slug },
@@ -131,57 +198,14 @@ async function main() {
         slug: item.slug,
         name: item.name,
         priceUsd: D(item.price),
+        listPriceUsd: item.list ? D(item.list) : null,
         billing: item.billing,
         active: true,
         sort: item.sort,
         warnings: [],
       },
     });
-    await prisma.catalogItem.updateMany({
-      where: { slug: item.slug, priceUsd: D("0.00") },
-      data: {
-        name: item.name,
-        priceUsd: D(item.price),
-        billing: item.billing,
-        description: null,
-      },
-    });
   }
-
-  // Not part of the approved price list yet (price unknown), so it is not sold.
-  await prisma.catalogItem.upsert({
-    where: { slug: "registered-agent" },
-    update: {},
-    create: {
-      type: "ADDON",
-      slug: "registered-agent",
-      name: "Registered agent",
-      description: "Price not decided yet",
-      priceUsd: D("0.00"),
-      billing: "ONE_TIME",
-      mandatory: false,
-      active: false,
-      sort: 30,
-      warnings: [],
-    },
-  });
-  await prisma.catalogItem.upsert({
-    where: { slug: "boir" },
-    update: {},
-    create: {
-      type: "ADDON",
-      slug: "boir",
-      name: "BOIR",
-      description: "Inactive add-on; legal review pending",
-      priceUsd: D("0.00"),
-      billing: "ONE_TIME",
-      active: false,
-      sort: 100,
-      warnings: [
-        "US-formed companies are exempt since Mar 2025; legal confirmation pending",
-      ],
-    },
-  });
 
   // State filing fees from the approved website. Same rule: only replaces a $0.00 placeholder.
   const stateFees = [

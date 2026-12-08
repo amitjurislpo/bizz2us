@@ -9,6 +9,7 @@ import {
   formationFromDraft,
   readDraft,
 } from "../../../../src/lib/onboarding-server";
+import { loadPricingCatalog } from "../../../../src/lib/pricing-server";
 
 export const metadata: Metadata = {
   title: "Checkout | Juris Consultants USA",
@@ -27,8 +28,8 @@ export default async function Page() {
   if (!draft || !formation) redirect("/start");
   if (!draft.data.industry) redirect("/start?step=industry");
 
-  // The summary is calculated on the server from the price config.
-  const quote = quoteCheckout({
+  // The summary is calculated on the server from the database prices.
+  const quote = quoteCheckout(await loadPricingCatalog(), {
     plan: draft.data.plan,
     billing: draft.data.billing,
     stateLabel: formation.stateLabel,

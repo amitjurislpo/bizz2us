@@ -1,6 +1,6 @@
 "use client";
 
-import { PRICING_CATALOG, formatUsd as usd } from "@juris/core/client";
+import { formatUsd as usd } from "@juris/core/client";
 import { useEffect, useRef, useState } from "react";
 import {
   addRegisteredAgentAction,
@@ -27,7 +27,10 @@ export function Success({
   email,
   ra,
   justPaid,
+  raPriceCents,
 }: {
+  /** Registered agent price per state per year, from the database. */
+  raPriceCents: number;
   order: SuccessOrder;
   first: string;
   email: string;
@@ -40,7 +43,7 @@ export function Success({
   const [error, setError] = useState("");
   const [toastNode, toast] = useToast();
   const heading = useRef<HTMLHeadingElement>(null);
-  const raPrice = PRICING_CATALOG.registeredAgent.yearlyPerStateCents;
+  const raPrice = raPriceCents;
 
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });

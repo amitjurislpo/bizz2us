@@ -127,8 +127,8 @@ describe("ordersByState / ordersByService", () => {
     const rows = [
       {
         items: [
-          { slug: "starter-llc", name: "Starter (LLC)" },
-          { slug: "starter-llc", name: "Wyoming state filing fee" },
+          { slug: "start-plan", name: "Start" },
+          { slug: "start-plan", name: "Wyoming state filing fee" },
           { slug: "ein", name: "EIN" },
         ],
       },
@@ -136,7 +136,7 @@ describe("ordersByState / ordersByService", () => {
     ];
     expect(ordersByService(rows)).toEqual([
       { label: "EIN", count: 2 },
-      { label: "LLC", count: 1 },
+      { label: "Start", count: 1 },
     ]);
   });
 });

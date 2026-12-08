@@ -285,14 +285,15 @@ model Order {
 model OrderItem {
   id               String       @id @default(cuid())
   orderId          String
-  catalogItemId    String
+  /// Null once its catalog item is deleted; the line keeps its name and price snapshot.
+  catalogItemId    String?
   nameSnapshot     String
   priceUsdSnapshot Decimal      @db.Decimal(12, 2)
   billing          BillingCycle
   qty              Int          @default(1)
 
-  order       Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  catalogItem CatalogItem @relation(fields: [catalogItemId], references: [id], onDelete: Restrict)
+  order       Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  catalogItem CatalogItem? @relation(fields: [catalogItemId], references: [id], onDelete: SetNull)
 
   @@index([orderId])
   @@index([catalogItemId])
@@ -322,6 +323,8 @@ model CatalogItem {
   name        String
   description String?
   priceUsd    Decimal          @db.Decimal(12, 2)
+  /// Struck-through "was" price shown next to priceUsd (e.g. the Start plan launch offer). Null = none.
+  listPriceUsd Decimal?        @db.Decimal(12, 2)
   billing     BillingCycle     @default(ONE_TIME)
   mandatory   Boolean          @default(false)
   active      Boolean          @default(true)

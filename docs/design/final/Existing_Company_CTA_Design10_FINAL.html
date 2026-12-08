@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Juris Consultants USA — “Already have a US company?” banner (final: #10 Live Updates Feed)</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05070D;--blue:#3B82F6;--cyan:#22D3EE;--green:#34D399;--tx:#F1F5F9;--mu:#94A3B8;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:Inter,system-ui,sans-serif}
+.page{max-width:1760px;margin:0 auto;padding:80px}
+/* shared banner parts */
+.bn{position:relative;border-radius:28px;padding:48px 56px;background:linear-gradient(135deg,#0b1328,#060a14);border:1px solid rgba(59,130,246,.3);overflow:hidden;display:flex;align-items:center;gap:40px}
+.ic{width:100px;height:100px;flex:none;border-radius:26px;background:linear-gradient(135deg,#3B82F6,#22D3EE);display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px rgba(34,211,238,.25)}
+.ic svg{width:46px;height:46px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.txt{flex:1;position:relative;z-index:2}
+.pill{display:inline-block;padding:7px 16px;border-radius:30px;border:1px solid rgba(125,211,252,.35);background:rgba(34,211,238,.08);font:700 14px Inter;letter-spacing:.08em;color:#7DD3FC}
+.txt h3{font:800 46px/1.1 Sora,Inter,sans-serif;letter-spacing:-.02em;margin:14px 0 10px}
+.g{background:linear-gradient(90deg,#3B82F6,#22D3EE);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#A8B3C7;font-size:19px;line-height:1.5}
+.chips{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:30px;border:1px solid rgba(148,163,184,.2);background:rgba(255,255,255,.03);font:600 16px Inter}
+.chip svg{width:16px;height:16px;stroke:#22D3EE;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.cta{position:relative;z-index:2;display:inline-flex;align-items:center;gap:12px;padding:22px 40px;border-radius:14px;border:0;background:linear-gradient(90deg,#2563EB,#0891B2);color:#fff;font:700 20px Inter;cursor:pointer;box-shadow:0 14px 40px rgba(37,99,235,.35);white-space:nowrap;text-decoration:none;overflow:hidden;transition:transform .25s var(--ease),box-shadow .25s}
+.cta:hover{transform:translateY(-2px);box-shadow:0 20px 50px rgba(34,211,238,.4)}
+.cta .ar{transition:transform .25s}.cta:hover .ar{transform:translateX(5px)}
+.col{display:flex;flex-direction:column;align-items:flex-start;gap:14px;position:relative;z-index:2}
+.small{font-size:13px;color:var(--mu)}
+
+
+/* 10 — Live updates toasts */
+.feed{position:relative;width:440px;height:300px;flex:none}
+.toast{position:absolute;left:0;right:0;display:flex;align-items:center;gap:14px;padding:18px 20px;border-radius:14px;background:#0F1830;border:1px solid rgba(125,211,252,.22);box-shadow:0 16px 40px rgba(0,0,0,.45);transition:all .6s var(--ease)}
+.toast .ti{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;background:rgba(52,211,153,.14)}
+.toast b{display:block;font:700 17px Inter}.toast span{font-size:14.5px;color:var(--mu)}
+.toast .ok{margin-left:auto;color:#34D399;font-weight:800}
+
+
+.toast .ok{margin-left:auto;color:#34D399;font-weight:800}
+.feed{margin-bottom:6px}
+@media(max-width:1100px){.bn{flex-direction:column;align-items:flex-start;padding:34px 26px}.txt h3{font-size:34px}.col{width:100%}.feed{width:100%;max-width:420px}}
+@media(max-width:600px){.page{padding:20px}.cta{white-space:normal;width:100%;justify-content:center;padding:18px 20px;font-size:17px}.txt h3{font-size:30px}.sub{font-size:16px}.ic{width:76px;height:76px;border-radius:20px}.ic svg{width:36px;height:36px}.feed{height:285px}.toast b{font-size:13.5px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="page">
+<section class="bn" id="ecBanner" aria-labelledby="ecTitle">
+ <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-5h6v5"/><path d="M9 11h.01M12 11h.01M15 11h.01"/><path d="M3 21h18"/></svg></div>
+ <div class="txt"><span class="pill">FOR EXISTING US COMPANIES</span><h3 id="ecTitle">Already have a <span class="g">US company?</span></h3><p class="sub">Bring it to one dashboard for compliance, bookkeeping and taxes.</p>
+  <div class="chips"><span class="chip"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg>Compliance</span><span class="chip"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg>Bookkeeping</span><span class="chip"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg>Taxes</span></div></div>
+ <div class="col"><div class="feed" id="ecFeed" aria-hidden="true"></div><a class="cta" href="#">Onboard your own business <span class="ar">→</span></a></div>
+</section>
+</div>
+<script>
+(()=>{
+ const F=[['🛡️','Annual report filed','Compliance'],['📒','Books reconciled','Bookkeeping'],['🧾','Tax return submitted','Taxes'],['📬','Registered agent mail scanned','Compliance']];
+ const feed=document.getElementById('ecFeed');let i=0,timer=0;const els=[];
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function gap(){return feed.clientWidth<400?96:100}
+ function place(){els.forEach((el,k)=>{el.style.top=(k*gap())+'px';el.style.opacity=k>2?0:(1-k*.25);el.style.transform=`scale(${1-k*.04})`})}
+ function add(instant){const [e,t,s]=F[i%F.length];i++;const d=document.createElement('div');d.className='toast';
+  const ti=document.createElement('div');ti.className='ti';ti.textContent=e;const tx=document.createElement('div');const b=document.createElement('b');b.textContent=t;const sp=document.createElement('span');sp.textContent=s+' · just now';tx.append(b,sp);const ok=document.createElement('span');ok.className='ok';ok.textContent='✓';d.append(ti,tx,ok);
+  if(!instant)d.style.cssText='top:-70px;opacity:0;transform:scale(.95)';feed.prepend(d);els.unshift(d);
+  instant?place():requestAnimationFrame(()=>requestAnimationFrame(place));
+  if(els.length>4){const o=els.pop();setTimeout(()=>o.remove(),700)}}
+ add(true);add(true);add(true);
+ if(reduced)return;
+ new IntersectionObserver(es=>{clearInterval(timer);if(es[0].isIntersecting)timer=setInterval(()=>add(false),2200)},{threshold:.3}).observe(document.getElementById('ecBanner'));
+})();
+</script>
+</body></html>

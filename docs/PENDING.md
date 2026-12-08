@@ -230,3 +230,108 @@ Built from `docs/design/final/pricing-onboarding/Juris_USA_Pricing_Onboarding_Ch
   - "Formed in ~7 business days" highlighted in cyan with a clock icon.
   - The "NEW YORK · USA" caption is now a glowing glass card.
   - Mouse parallax removed: Amit wants the photo still on hover. This differs from the reference HTML.
+
+## 2026-12-08 — Home page business requirements v1 (branch `feat/home-br-v1`, NOT committed)
+
+Source: "USA Company Formation Website – Home Page Business Requirements (v1)" (BR-01 to BR-07).
+
+Done:
+
+- BR-01/02: hero headline "Your USA Business. Built Beyond Borders." and the new tagline ("fulfilment" spelling, as on the rest of the site).
+- BR-03: "Manage your business" button removed from the hero.
+- BR-04 (home part): the warehousing link is removed from the hero.
+- BR-05: hero points are "Formation plans from as low as {{price:start}}" and "Support for Indian businesses expanding to the USA". The "Formed in ~7 business days" hero tag is removed too (Amit).
+- BR-06: "Pick your business" has 3 tabs (Import-Export dropped). Each card shows "Start plan from {{price:start}}". Old per-service prices are removed, and the links are real URLs (`/start`, `/services/...`) instead of `#/...`.
+- Home meta title/description updated; the brand stays "Juris Consultants USA" until C6 is confirmed.
+- FAQ "Can I start an order or log in?" no longer mentions "Manage your business".
+- BR-07: new last section "Already have a US company? Bring it to one dashboard for compliance, bookkeeping and taxes." with the button "Onboard your own business" → `/start` (Amit chose option b). It sits after the Free guide (`#onboard`, `order:7` in the L7 layout).
+- BR-04 (dashboard part): a "Selling products in the US?" card links to `/start?flow=global` on `/account/dashboard`, below the bank help card. Only customers with at least one order see it (Amit). Checked in the browser with the local test customer.
+- "Pick your business" card layout confirmed by Amit.
+
+Open:
+
+- Onboarding has no "I already have a US company" step yet. Add it later, so the Onboard button leads somewhere that fits (Amit, option b).
+- C1, C2, C5, C6 are still with Ritu ma'am (Start price/inclusions per card, "+ state fees", brand/meta).
+
+## 2026-12-09 — Full test pass of the web app (same branch, NOT committed)
+
+Checked: typecheck, lint, unit tests (core 39, web 36, admin 101), Playwright e2e 18/18, `next build` (web). Every public and portal page was checked at 320/375/414/768/1024/1440 px for cut-off content, plus JS errors and broken internal links. 22 click-through checks passed: menu, tabs, contact form, login/logout, dashboard, order detail, start flows.
+
+Fixed:
+
+- Footer: on phones the right column was cut off at the screen edge. The long email made the grid too wide; `html,body{overflow-x:clip}` hid it instead of scrolling. It is now one column under 640px, two columns up to 1000px.
+- Contacts page at 320px: the header/form block was wider than the screen. `.hero-grid` and similar grids now use `minmax(0,1fr)`.
+- Onboard button is full width on phones.
+- Marketing body classes (`dm L20 L7 …`) moved from an inline `<script>` in `FinalShell` to `<body className>` in the root layout. Before, a client-side navigation from the portal to a marketing page (e.g. dashboard → `/start?flow=global`) skipped the script. The page then showed the design tool's dashed outlines, and React logged "Encountered a script tag…". Only `final.css` uses these classes.
+- `e2e/foundation.spec.ts` was stale (old scaffold heading). It now checks the new hero, the 3 business cards and the Onboard section.
+
+Open:
+
+- Admin panel pages behind login are not tested yet: they need the admin test password from Amit. The admin login and forgot-password pages pass, and the protected routes redirect to login.
+- ~~Two prices disagree for the warehousing consultation~~ — done 2026-12-09: $99, see below.
+- Local setup: Docker Desktop must be running (Postgres on port 5440), or `/start`, login and the portal fail with a server error.
+
+## 2026-12-09 — All prices in the database (same branch, NOT committed)
+
+Amit decided:
+
+- The warehousing consultation and the expert call are both $99. $49 is not used for a consultation anywhere on the website.
+- All prices live in the database (`CatalogItem`), editable in admin Settings.
+- The old price rows are deleted, not made inactive.
+- EIN $80, bank account help $100 and office address $200 stay for now.
+
+Done:
+
+- Migration `20261209000000_prices_in_database`:
+  - adds `CatalogItem.listPriceUsd` (the struck-through "was" price)
+  - makes `OrderItem.catalogItemId` optional (`ON DELETE SET NULL`), so old orders keep their name and price snapshot
+  - deletes `starter-llc`, `premium-c-corp`, `warehousing`, `virtual-mailbox`, `bookkeeping` and `boir`
+  - inserts the current prices: Start, Juris One (once and monthly), registered agent, Mailroom Basic/Premium (monthly and yearly), Accounting (monthly and yearly), C-Corp tax, warehousing consultation and expert call
+  - the seed uses the same list
+- `packages/core/src/pricing.catalog.ts` no longer holds prices. `buildPricingCatalog(rows)` turns database rows into the catalog and works out discounts and yearly totals. It throws `MissingPriceError` if a required row is missing.
+- The web app reads prices on every request through `apps/web/src/lib/pricing-server.ts`, so an admin change shows at once. This was tested by changing two prices in the database and reloading.
+- Admin Settings has a "List price (USD)" field. It refuses to deactivate a price the website needs.
+- The existing-company page (`/start?flow=manage`) now offers EIN, Mailroom Basic/Premium, Accounting, C-Corp tax and the office address. Bank account help is offered only after formation with us. Yearly items show "/year".
+- The Global plan (`/start?flow=global`) charges the warehousing consultation ($99).
+- `/api/checkout` accepts only MANAGE and GLOBAL. New companies are ordered through `/start` onboarding.
+- Old prototype prices were removed from `public/final-runtime.js`, and the unused `pricing` markup was removed from `generated.ts`.
+- The sample seed scripts use the new slugs.
+
+Tested: typecheck, lint, unit tests (core 86, web 36, admin 102), e2e 18/18, flow checks 0 failures, `next build`, no cut-off content at 6 widths. Test orders on the local database (customer2) were correct: Mailroom Basic + C-Corp tax = $1,748, and Global = $99.
+
+Check with Amit:
+
+- ~~Mailroom prices~~ — done 2026-12-09, see "Mailroom prices" below.
+
+Notes:
+
+- Vercel/Neon needs `prisma migrate deploy` before this code goes live, or the website shows an error (missing prices).
+- Every marketing page now reads the database on each request. Locally the database must be up. On Vercel this adds one small query per page.
+
+## 2026-12-09 — Home: "Ready to launch" removed, Onboard card redesigned (same branch, NOT committed)
+
+- Amit: the "Ready to launch your US company?" banner (`#final`) is removed from the home page. The hero button and the sticky "Start from $99" bar still lead to `/start`.
+- The "Already have a US company?" card (`#onboard`, still the last section) is redesigned:
+  - gradient border and a soft blue glow
+  - a building icon
+  - a "For existing US companies" label
+  - three points: Compliance, Bookkeeping, Taxes
+  - a primary button "Onboard your own business →"
+  The text is unchanged (BR-07).
+- Checked at desktop, tablet and phone widths. e2e foundation tests pass, flow checks have 0 failures, and no page has cut-off content.
+
+## 2026-12-09 — Mailroom prices (NOT committed)
+
+- Amit set Mailroom Basic to $29 a month and Premium to $49 a month.
+- Yearly keeps 25% off 12 months (Amit chose this): Basic $261, Premium $441.
+- New migration `20261209010000_mailroom_prices` updates the four rows. The seed and the core test fixture use the same prices.
+- The Juris One "Save up to" line is now $2,041 a year ($441 + $299 + $1,990 + $1,699 − $2,388).
+- Checked on `/pricing`: Basic $29 with $261 annually, 25% off; Premium $49 with $441 annually, 25% off. The order API returns the new prices.
+
+## 2026-12-09 — Registered agent price (NOT committed)
+
+- Amit set the registered agent to $289 per state per year (was $299).
+- New migration `20261209020000_registered_agent_price`. The seed, the core test fixture and `e2e/start-flow.spec.ts` ("Pay $289") are updated.
+- The Juris One "Save up to" line is now $2,031 a year ($441 + $289 + $1,990 + $1,699 − $2,388).
+- Checked: `/pricing`, the home page and `/services/registered-agent` show $289, and $299 appears nowhere. Core tests 86/86 and the start-flow e2e 3/3 pass.
+
