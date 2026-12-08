@@ -21,8 +21,107 @@ const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const n = (v: number) => v.toFixed(1);
 
+// --- 3D isometric building (replaces the LLC container); design #1 in
+// docs/design/final/Journey_Traveller_3D_10_Options.html ---
+const C30 = Math.cos(Math.PI / 6);
+const iso = (x: number, y: number, z: number) =>
+  `${((x - y) * C30).toFixed(1)},${((x + y) * 0.5 - z).toFixed(1)}`;
+const poly = (pts: [number, number, number][], fill: string, extra = "") =>
+  `<polygon points="${pts.map((p) => iso(...p)).join(" ")}" fill="${fill}" ${extra}/>`;
+const EDGE =
+  'stroke="rgba(255,255,255,.18)" stroke-width=".8" stroke-linejoin="round"';
+/** One isometric box: left face, right face, top face (drawn in that order). */
+const box = (
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  d: number,
+  h: number,
+  top: string,
+  left: string,
+  right: string,
+) =>
+  poly(
+    [
+      [x, y + d, z],
+      [x + w, y + d, z],
+      [x + w, y + d, z + h],
+      [x, y + d, z + h],
+    ],
+    left,
+    EDGE,
+  ) +
+  poly(
+    [
+      [x + w, y, z],
+      [x + w, y + d, z],
+      [x + w, y + d, z + h],
+      [x + w, y, z + h],
+    ],
+    right,
+    EDGE,
+  ) +
+  poly(
+    [
+      [x, y, z + h],
+      [x + w, y, z + h],
+      [x + w, y + d, z + h],
+      [x, y + d, z + h],
+    ],
+    top,
+    EDGE,
+  );
+
+/** Floors: 1 base + 1 per step. */
+export const FLOORS = STEPS.length + 1;
+const FLOOR_H = 11;
+
+const floor = (f: number) => {
+  const z = f * FLOOR_H;
+  let s = box(
+    -16,
+    -16,
+    z,
+    32,
+    32,
+    10,
+    "url(#jyTTop)",
+    "url(#jyTL)",
+    "url(#jyTR)",
+  );
+  for (let w = 0; w < 3; w++) {
+    // front-left and front-right windows; class jy-bw lets the enhancer light them
+    s += poly(
+      [
+        [-12 + w * 9, 16, z + 3],
+        [-6 + w * 9, 16, z + 3],
+        [-6 + w * 9, 16, z + 7],
+        [-12 + w * 9, 16, z + 7],
+      ],
+      "rgba(165,243,252,.35)",
+      'class="jy-bw"',
+    );
+    s += poly(
+      [
+        [16, -12 + w * 9, z + 3],
+        [16, -6 + w * 9, z + 3],
+        [16, -6 + w * 9, z + 7],
+        [16, -12 + w * 9, z + 7],
+      ],
+      "rgba(165,243,252,.25)",
+      'class="jy-bw jy-bwr"',
+    );
+  }
+  return `<g class="jy-fl" data-f="${f}">${s}</g>`;
+};
+
+const building =
+  `<ellipse cx="0" cy="26" rx="38" ry="11" fill="rgba(0,0,0,.55)" filter="url(#jyBlur)"/>` +
+  Array.from({ length: FLOORS }, (_, f) => floor(f)).join("");
+
 /**
- * Server-rendered journey section: constellation route, LLC container, step cards and US skyline.
+ * Server-rendered journey section: constellation route, 3D building (grows a floor per step), step cards and US skyline.
  * Step text is real text in the page. JourneyEnhancer animates it in the browser.
  */
 export function journeyMarkup(): string {
@@ -56,7 +155,7 @@ export function journeyMarkup(): string {
   }).join("");
 
   const start = VP[0] as { x: number; y: number };
-  const container = `<g id="jyCont" opacity="0" transform="translate(${n(start.x)},${n(start.y)})"><circle r="46" fill="url(#jyGlow)"/><g id="jyBody"><rect x="-30" y="-14" width="60" height="28" rx="3" fill="#1E3A8A" stroke="#7DD3FC" stroke-width="2"/>${[-22, -14, -6, 2, 10, 18].map((x) => `<path d="M${x} -10v20" stroke="rgba(125,211,252,.45)" stroke-width="2"/>`).join("")}<text x="0" y="5" text-anchor="middle" fill="#fff" font-family="Sora,Inter,sans-serif" font-weight="800" font-size="11">LLC</text></g></g>`;
+  const container = `<g id="jyCont" opacity="0" transform="translate(${n(start.x)},${n(start.y)})"><circle r="46" fill="url(#jyGlow)"/><g id="jyBody"><g id="jyBld">${building}</g></g></g>`;
 
   const list = STEPS.map(
     (s) =>
@@ -65,7 +164,7 @@ export function journeyMarkup(): string {
 
   return `<section class="jy" id="jstory" aria-label="Your journey, step by step"><div class="jy-track" id="jyTrack"><div class="jy-stage">
 <svg class="jy-svg" id="jySvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">
-<defs><radialGradient id="jyGlow"><stop offset="0" stop-color="#22D3EE" stop-opacity=".55"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/></radialGradient><radialGradient id="jyFlare"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#67E8F9" stop-opacity=".9"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/></radialGradient><filter id="jyGl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<defs><radialGradient id="jyGlow"><stop offset="0" stop-color="#22D3EE" stop-opacity=".55"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/></radialGradient><radialGradient id="jyFlare"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#67E8F9" stop-opacity=".9"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/></radialGradient><filter id="jyGl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="jyTTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67E8F9"/><stop offset="1" stop-color="#2563EB"/></linearGradient><linearGradient id="jyTL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E3A8A"/><stop offset="1" stop-color="#0B1B3F"/></linearGradient><linearGradient id="jyTR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2563EB"/><stop offset="1" stop-color="#1E3A8A"/></linearGradient><filter id="jyBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs>
 <g id="jyDots" aria-hidden="true"></g><g id="jySky" aria-hidden="true"></g>
 <path d="${ROUTE_D}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2" stroke-dasharray="3 9" aria-hidden="true"/>
 <path id="jyLive" d="${ROUTE_D}" fill="none" stroke="#7DD3FC" stroke-width="1.8" stroke-linecap="round" filter="url(#jyGl)" aria-hidden="true"/>
