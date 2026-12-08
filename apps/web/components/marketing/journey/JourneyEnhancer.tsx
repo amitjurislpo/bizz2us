@@ -48,7 +48,7 @@ function skyMarkup(): string {
 
 /**
  * Runs the home page journey animation on the server-rendered markup (see markup.ts):
- * scroll moves the LLC container along the constellation, stars ignite, cards fade in,
+ * scroll moves the 3D building along the constellation (one floor added per step), stars ignite, cards fade in,
  * the skyline lights up and "Your US company is ready" shows on arrival.
  */
 export function JourneyEnhancer() {
@@ -94,6 +94,9 @@ export function JourneyEnhancer() {
     const trail = qa<SVGCircleElement>(".jy-tr");
     const wins = qa<SVGRectElement>(".jy-win");
     const twinkle = qa<SVGCircleElement>(".jy-tw");
+    const floors = qa<SVGGElement>(".jy-fl");
+    /** Floors shown last frame; floor DOM is touched only when it changes. */
+    let lastShown = -1;
     if (done) done.style.transition = "opacity .6s";
     if (live) {
       live.style.strokeDasharray = String(ROUTE_LEN);
@@ -119,6 +122,7 @@ export function JourneyEnhancer() {
       if (prog) prog.style.width = `${p * 100}%`;
 
       let day = 0;
+      let reached = 0;
       STEPS.forEach((s, i) => {
         const on = p >= (STEP_T[i] as number) - 0.004;
         const c = cards[i];
@@ -131,8 +135,36 @@ export function JourneyEnhancer() {
           c.classList.toggle("on", on);
         }
         items[i]?.classList.toggle("on", on);
-        if (on) day = s.day;
+        if (on) {
+          day = s.day;
+          reached = i + 1;
+        }
       });
+
+      // Building floors: 1 base + 1 per reached step. Lower floors' windows are lit
+      // (warm), the newest top floor stays cool cyan.
+      const shown = p < 0.002 ? 1 : 1 + reached;
+      if (shown !== lastShown) {
+        lastShown = shown;
+        for (const g of floors) {
+          const f = Number(g.dataset.f);
+          g.classList.toggle("on", f < shown);
+          const lit = f < shown - 1;
+          g.querySelectorAll<SVGPolygonElement>(".jy-bw").forEach((w) => {
+            const right = w.classList.contains("jy-bwr");
+            w.setAttribute(
+              "fill",
+              lit
+                ? right
+                  ? "rgba(253,230,138,.75)"
+                  : "#FDE68A"
+                : right
+                  ? "rgba(165,243,252,.25)"
+                  : "rgba(165,243,252,.35)",
+            );
+          });
+        }
+      }
       if (dayEl) dayEl.textContent = String(day).padStart(2, "0");
 
       for (const g of stars) {
@@ -177,15 +209,17 @@ export function JourneyEnhancer() {
             String(0.2 + 0.2 * Math.sin(now / 700 + Number(s.dataset.s))),
           );
 
-      // Container: moves along the line, turns with it, shrinks into the skyline on arrival.
+      // Building: moves along the line, stays upright (stands just above the route point),
+      // fades and shrinks into the skyline on arrival, as the container did.
       const arr = Math.max(0, (p - 0.97) / 0.03);
       if (cont) {
         cont.setAttribute("transform", `translate(${P.x},${P.y})`);
         cont.setAttribute("opacity", String(p < 0.002 ? 0 : 1 - arr));
       }
+      const lift = 24;
       body?.setAttribute(
         "transform",
-        `rotate(${P.ang}) scale(${1 - arr * 0.5})`,
+        `translate(0,${-lift}) scale(${1 - arr * 0.5})`,
       );
       for (const d of trail) {
         const tp = routeAt(p - (Number(d.dataset.k) + 1) * 0.008);

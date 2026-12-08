@@ -1,4 +1,4 @@
-/* Home page journey section (container + constellation + skyline).
+/* Home page journey section (3D building + constellation + skyline).
    Source of truth: docs/design/final/journey/Juris_USA_Journey_Section_FINAL.html */
 .jy-track {
   position: relative;
@@ -167,5 +167,25 @@
   .jy-mlist li,
   .jy-mlist i {
     transition: none !important;
+  }
+}
+/* 3D building traveller: floors drop in as steps are reached */
+#jstory .jy-fl {
+  opacity: 0;
+  transform: translateY(-14px);
+  transition:
+    opacity 0.35s ease,
+    transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+#jstory .jy-fl.on {
+  opacity: 1;
+  transform: none;
+}
+#jstory .jy-bw {
+  transition: fill 0.4s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  #jstory .jy-fl {
+    transition: none;
   }
 }
