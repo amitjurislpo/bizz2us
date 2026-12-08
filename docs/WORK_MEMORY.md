@@ -120,6 +120,16 @@ and "from India" wording are kept as in the design. `final-runtime.js` still con
 gallery/hero-variant code (could be pruned). Page links are plain `<a>` (full page loads).
 Nothing committed.
 
+## 2026-12-08 — Journey: growing 3D building replaces the LLC container
+
+Reference: design #1 "3D Glass Office Tower" in `docs/design/final/Journey_Traveller_3D_10_Options.html`. Branch `feat/journey-building` (made from `feat/stats-flip`). Committed locally, **not pushed**.
+
+- Only the traveller changed. The route, stars, trail, cards, mobile list, day counter, progress bar, skyline, "Your US company is ready" and the pin/scroll logic are as before.
+- `journey/markup.ts`: `#jyCont > #jyBody > #jyBld` holds an isometric building with `FLOORS = STEPS.length + 1` floors (`.jy-fl[data-f]`, windows `.jy-bw` / `.jy-bwr`). New defs `jyTTop`, `jyTL`, `jyTR`, `jyBlur`.
+- `JourneyEnhancer.tsx`: shows 1 base floor + 1 per reached step (floor DOM updated only when the count changes); lower floors get warm windows, the top floor stays cyan. The body no longer rotates with the route: `translate(0,-24) scale(1 - arr*0.5)`. On arrival it fades and shrinks into the skyline exactly like the container did. Scrolling back removes floors.
+- `journey.css`: floors drop in (opacity + translateY with a small bounce); no transition under reduced motion.
+- Screenshots: `docs/design/screenshots/journey-building/` (p10, p50, p80, p100 at 1920, 1440, 390).
+
 ## 2026-12-08 — Home stats: border trace + 3D flip
 
 Source of truth: `docs/design/final/Stats_Section_FINAL_BorderTrace_Flip.html`. Branch `feat/stats-flip` (stacked on `feat/hero-gemini-photo`). Committed and pushed 2026-12-08; its PR targets `feat/hero-gemini-photo`, so merge the hero PR first.
