@@ -116,6 +116,36 @@ function BankHelpCard({
   );
 }
 
+/** Warehousing offer: moved here from the home hero, shown once the customer has an order. */
+function WarehousingCard({ delay }: { delay: number }) {
+  return (
+    <DCard className="d-mt" delay={delay}>
+      <div className="d-row" style={{ alignItems: "flex-start", gap: 14 }}>
+        <div className="d-ic">
+          <DashIcon name="plane" />
+        </div>
+        <div style={{ flex: 1 }}>
+          <h3 style={{ fontSize: 17, margin: 0 }}>
+            Selling products in the US?
+          </h3>
+          <p className="d-sm" style={{ margin: "6px 0 0" }}>
+            Store and ship your products to US customers with our Global plan
+            (warehousing and fulfilment).
+          </p>
+          <Link
+            className="d-btn d-gh"
+            href="/start?flow=global"
+            style={{ marginTop: 14 }}
+          >
+            <DashIcon name="arrow" />
+            See the Global plan
+          </Link>
+        </div>
+      </div>
+    </DCard>
+  );
+}
+
 /** Start plan bought without the registered agent: filing cannot start until it is added. */
 function AgentNeededCard({
   items,
@@ -438,6 +468,7 @@ export default async function DashboardPage({
       </div>
 
       <BankHelpCard delay={0.34} unlocked={bankHelpUnlocked(orders)} />
+      <WarehousingCard delay={0.345} />
 
       <div className="d-g d-cols-3 d-mt">
         <DCard delay={0.35}>

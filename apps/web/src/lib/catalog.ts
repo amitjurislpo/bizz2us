@@ -1,21 +1,27 @@
+import { PRICE_SLUGS } from "@juris/core";
 import { prisma } from "@juris/db";
 
-/** Website ids (used by the order pages) -> catalog slugs in the database. */
-export const PLAN_SLUGS = {
-  starter: "starter-llc",
-  premium: "premium-c-corp",
-} as const;
-export const ADDON_SLUGS = {
+/**
+ * Services an existing company can order on /start?flow=manage: website id -> catalog slug.
+ * Names and prices come from the database rows.
+ */
+export const MANAGE_ADDON_SLUGS = {
   ein: "ein",
   bank: "virtual-bank",
-  mail: "virtual-mailbox",
-  books: "bookkeeping",
+  mailroomBasic: PRICE_SLUGS.mailroomBasicMonthly,
+  mailroomPremium: PRICE_SLUGS.mailroomPremiumMonthly,
+  accounting: PRICE_SLUGS.accountingMonthly,
+  tax: PRICE_SLUGS.taxCcorp,
   office: "office-address",
 } as const;
-export const CONSULT_SLUG = "expert-call";
+export const MANAGE_ADDON_IDS = Object.keys(MANAGE_ADDON_SLUGS) as [
+  AddonId,
+  ...AddonId[],
+];
+/** The Global plan (warehousing) starts with this paid consultation. */
+export const GLOBAL_CONSULT_SLUG = PRICE_SLUGS.warehousingConsultation;
 
-export type PlanId = keyof typeof PLAN_SLUGS;
-export type AddonId = keyof typeof ADDON_SLUGS;
+export type AddonId = keyof typeof MANAGE_ADDON_SLUGS;
 
 export const STATE_LABELS: Record<string, string> = {
   WYOMING: "Wyoming",

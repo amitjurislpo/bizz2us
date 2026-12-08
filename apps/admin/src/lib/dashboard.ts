@@ -258,16 +258,22 @@ export function ordersByState(
 }
 
 const SERVICE_SHORT: Record<string, string> = {
-  "starter-llc": "LLC",
-  "premium-c-corp": "C-Corp",
+  "start-plan": "Start",
+  "juris-one": "Juris One",
+  "juris-one-monthly": "Juris One",
   ein: "EIN",
   "registered-agent": "Agent",
   "expert-call": "Expert",
+  "warehousing-consultation": "Warehouse",
   "virtual-bank": "Bank",
-  "virtual-mailbox": "Mailbox",
-  bookkeeping: "Books",
+  "mailroom-basic-monthly": "Mailroom",
+  "mailroom-basic-yearly": "Mailroom",
+  "mailroom-premium-monthly": "Mailroom",
+  "mailroom-premium-yearly": "Mailroom",
+  "accounting-monthly": "Accounting",
+  "accounting-yearly": "Accounting",
   "office-address": "Office",
-  warehousing: "Warehouse",
+  "tax-ccorp": "Tax",
 };
 
 export function serviceLabel(slug: string, name: string): string {

@@ -13,7 +13,15 @@ export default function RootLayout({
 }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en">
-      <body suppressHydrationWarning>{children}</body>
+      {/* Body classes the marketing design (final.css) styles against. They are set here,
+          not by a script in the marketing layout, so they are also present after a
+          client-side navigation from the customer portal. Only final.css uses them. */}
+      <body
+        className="dm L20 L7 L12 hr1 cu0 ck1 no-chg"
+        suppressHydrationWarning
+      >
+        {children}
+      </body>
     </html>
   );
 }

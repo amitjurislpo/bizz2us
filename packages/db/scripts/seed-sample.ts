@@ -34,10 +34,10 @@ async function main() {
 
   const item = async (slug: string) =>
     prisma.catalogItem.findUniqueOrThrow({ where: { slug } });
-  const llc = await item("starter-llc");
+  const llc = await item("start-plan");
   const ein = await item("ein");
   const expert = await item("expert-call");
-  const mailbox = await item("virtual-mailbox");
+  const mailbox = await item("mailroom-basic-monthly");
 
   const company = await prisma.company.create({
     data: {
@@ -69,12 +69,12 @@ async function main() {
       paid: "2026-11-02",
       company: company.id,
       lines: [
-        { id: llc.id, name: "Starter (LLC) - Sample", price: 249 },
+        { id: llc.id, name: "Start (LLC) - Sample", price: 99 },
         { id: llc.id, name: "Wyoming state filing fee", price: 103.75 },
         {
           id: mailbox.id,
-          name: "Virtual mailbox",
-          price: 25,
+          name: "Mailroom Basic (monthly)",
+          price: 49,
           billing: "MONTHLY",
         },
       ],
@@ -110,7 +110,7 @@ async function main() {
       status: "COMPLETED",
       paid: "2026-10-18",
       lines: [
-        { id: expert.id, name: "Expert consultation (30 min)", price: 49 },
+        { id: expert.id, name: "Expert consultation (30 min)", price: 99 },
       ],
       history: [["COMPLETED", "2026-10-20"]],
     },

@@ -154,7 +154,8 @@ export async function loadDashboard(days: RangeDays, now = new Date()) {
         .filter((o) => o.status !== "DRAFT")
         .map((o) => ({
           items: o.items.map((i) => ({
-            slug: i.catalogItem.slug,
+            // Lines of deleted catalog items have no slug; their name snapshot is used.
+            slug: i.catalogItem?.slug ?? "",
             name: i.nameSnapshot,
           })),
         })),

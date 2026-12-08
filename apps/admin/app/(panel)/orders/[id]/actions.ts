@@ -74,7 +74,7 @@ export async function changeStatusAction(
     kind: order.kind,
     detailsSubmitted: order.detailsSubmittedAt !== null,
     kycStatuses: order.kycDocuments.map((doc) => doc.status),
-    einOrdered: order.items.some((item) => item.catalogItem.slug === "ein"),
+    einOrdered: order.items.some((item) => item.catalogItem?.slug === "ein"),
     registeredAgentMissing: await orderMissingAgent(order),
   });
   if (!selectableStatuses(order.status, context).includes(to)) {

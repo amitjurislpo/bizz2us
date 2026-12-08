@@ -1,7 +1,7 @@
 "use server";
 
 import {
-  PRICING_CATALOG,
+  PRICE_SLUGS,
   companyDisplayName,
   formatUsd,
   isValidEmail,
@@ -24,7 +24,6 @@ import {
   TAG_RA_INCLUDED,
   TAG_RA_REQUIRED,
   attachDraftToUser,
-  ensureCatalogItem,
   formationFromDraft,
   payOrderWithMock,
   readDraft,
@@ -33,6 +32,10 @@ import {
   writeDraft,
 } from "../../../src/lib/onboarding-server";
 import { orderRef } from "../../../src/lib/portal";
+import {
+  catalogItemIdFor,
+  loadPricingCatalog,
+} from "../../../src/lib/pricing-server";
 import { siteUrl } from "../../../src/lib/site-url";
 
 async function customer(): Promise<{
@@ -250,16 +253,19 @@ export async function payAction(input: {
     return { ok: false, error: "Please fix the company name first." };
   }
 
-  const quote = quoteCheckout({
+  const prices = await loadPricingCatalog();
+  const quote = quoteCheckout(prices, {
     plan: draft.data.plan,
     billing: draft.data.billing,
     stateLabel: formation.stateLabel,
     entityLabel: formation.entityLabel,
   });
-  const catalogItemId = await ensureCatalogItem(
-    draft.data.plan,
-    quote.totalCents,
-    quote.lineBilling,
+  const catalogItemId = await catalogItemIdFor(
+    draft.data.plan === "start"
+      ? PRICE_SLUGS.start
+      : draft.data.billing === "once"
+        ? PRICE_SLUGS.oneOnce
+        : PRICE_SLUGS.oneMonthly,
   );
   const totalUsd = new Prisma.Decimal(quote.totalCents).div(100);
   const industry =
@@ -350,7 +356,7 @@ export async function payAction(input: {
       `Paid: ${formatUsd(quote.totalCents)} (USD) · ${METHOD_LABELS[method]}`,
       quote.note ? `\n${quote.note}` : "",
       draft.data.plan === "start"
-        ? `\nNext: add your registered agent (${formatUsd(PRICING_CATALOG.registeredAgent.yearlyPerStateCents)} a year). We cannot file your company until it is added.`
+        ? `\nNext: add your registered agent (${formatUsd(prices.registeredAgent.yearlyPerStateCents)} a year). We cannot file your company until it is added.`
         : "",
       "",
       "Follow every step in your dashboard.",
@@ -388,12 +394,8 @@ export async function addRegisteredAgentAction(input: {
   }
   const stateLabel =
     company.state.charAt(0) + company.state.slice(1).toLowerCase();
-  const quote = quoteRegisteredAgent(stateLabel);
-  const catalogItemId = await ensureCatalogItem(
-    "registeredAgent",
-    quote.totalCents,
-    quote.lineBilling,
-  );
+  const quote = quoteRegisteredAgent(await loadPricingCatalog(), stateLabel);
+  const catalogItemId = await catalogItemIdFor(PRICE_SLUGS.registeredAgent);
   const totalUsd = new Prisma.Decimal(quote.totalCents).div(100);
   const order = await prisma.order.create({
     data: {

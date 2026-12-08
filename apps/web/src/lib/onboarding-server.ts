@@ -22,16 +22,6 @@ export const TAG_RA_REQUIRED = "ra:required";
 export const TAG_RA_INCLUDED = "ra:included";
 export const TAG_RA_ADDON = "ra:addon";
 
-export const CATALOG = {
-  start: { slug: "start-plan", name: "Start", type: "PLAN" },
-  one: { slug: "juris-one", name: "Juris One", type: "PLAN" },
-  registeredAgent: {
-    slug: "registered-agent",
-    name: "Registered agent",
-    type: "ADDON",
-  },
-} as const;
-
 export interface StoredDraft {
   id: string;
   userId: string | null;
@@ -129,30 +119,6 @@ export async function attachDraftToUser(userId: string): Promise<void> {
  * The order line needs a catalog row (foreign key). The price itself always comes from
  * packages/core/src/pricing.catalog.ts; the row's price is kept in step for the admin view.
  */
-export async function ensureCatalogItem(
-  key: keyof typeof CATALOG,
-  priceCents: number,
-  billing: "ONE_TIME" | "MONTHLY" | "YEARLY",
-): Promise<string> {
-  const def = CATALOG[key];
-  const priceUsd = new Prisma.Decimal(priceCents).div(100);
-  const row = await prisma.catalogItem.upsert({
-    where: { slug: def.slug },
-    update: { priceUsd, billing, active: true },
-    create: {
-      slug: def.slug,
-      name: def.name,
-      type: def.type,
-      priceUsd,
-      billing,
-      active: true,
-      description: "Draft price from the new pricing config",
-    },
-    select: { id: true },
-  });
-  return row.id;
-}
-
 /** Resend when configured, the console in local development, otherwise nothing. */
 export function emailAdapter(): EmailAdapter | null {
   const apiKey = process.env.RESEND_API_KEY;

@@ -67,6 +67,13 @@ export const catalogItemSchema = z.object({
     .max(1000)
     .transform((value) => value || null),
   priceUsd: money,
+  /** Optional struck-through "was" price; empty = none. */
+  listPriceUsd: z
+    .string()
+    .optional()
+    .transform((value) => (value ?? "").trim())
+    .pipe(z.union([z.literal(""), money]))
+    .transform((value) => value || null),
   billing: z.enum(BILLING_CYCLES),
   mandatory: flag,
   active: flag,
