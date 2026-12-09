@@ -51,7 +51,17 @@ export interface CatalogItemRow {
 /** Active catalog items and state fees, exactly as admins have set them. */
 export async function loadCatalog() {
   const [items, fees] = await Promise.all([
-    prisma.catalogItem.findMany({ where: { active: true } }),
+    // Only the columns used here, so this also works on a database without the newer columns.
+    prisma.catalogItem.findMany({
+      where: { active: true },
+      select: {
+        id: true,
+        slug: true,
+        name: true,
+        priceUsd: true,
+        billing: true,
+      },
+    }),
     prisma.stateFee.findMany({ where: { active: true } }),
   ]);
   const bySlug = new Map<string, CatalogItemRow>(
