@@ -250,7 +250,10 @@ export function PricingView({
                 </div>
                 <b>Mailroom Premium</b>
                 <s>{usd(P.oneIncludedListCents.mailroomPremium)}</s>
-                <p>A prime US business address, with your mail scanned and delivered online</p>
+                <p>
+                  A prime US business address, with your mail scanned and
+                  delivered online
+                </p>
               </div>
               <div className="po-addon">
                 <div className="po-ai">
