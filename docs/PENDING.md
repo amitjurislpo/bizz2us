@@ -335,3 +335,16 @@ Notes:
 - The Juris One "Save up to" line is now $2,031 a year ($441 + $289 + $1,990 + $1,699 − $2,388).
 - Checked: `/pricing`, the home page and `/services/registered-agent` show $289, and $299 appears nowhere. Core tests 86/86 and the start-flow e2e 3/3 pass.
 
+## 2026-12-09 — Vercel outage after PR #39/#40, price fallback (branch `fix/price-fallback`)
+
+- Production (juris-consultants-usa.vercel.app) showed "This page couldn't load" on every page. The likely cause: Neon has not run the new migrations, so the price query fails (missing `listPriceUsd` column and missing rows). The Vercel build does not run migrations.
+- Fix to keep the site up (Amit: "abhi ke liye avoid karo, website live honi chahiye"):
+  - `apps/web/src/lib/pricing-server.ts`: if the database cannot give a price, the website uses `FALLBACK_ROWS` (the approved prices) and logs `[pricing] … Run prisma migrate deploy`.
+  - `apps/web/src/lib/catalog.ts` reads only the columns it needs.
+- Tested against a copy of the database without the new column and price rows. All pages return 200 with the right prices and no JS errors.
+- Still open: run `prisma migrate deploy` on Neon. If it fails with P3005 (the schema was created with `db push`), baseline the older migrations first. Until then:
+  - prices edited in admin do not reach the website
+  - existing-company and Global orders cannot be placed
+  - admin pages that read the catalog may fail
+  Remove `FALLBACK_ROWS` once every environment is migrated.
+
