@@ -5,8 +5,6 @@ import { useState, type ReactNode } from "react";
 import { track } from "./fx";
 import { Icon } from "./icons";
 
-const RANGES = ["$0–$10k", "$10k–$25k", "$25k–$50k", "$50k–$100k", "$100k+"];
-
 function Feat({ items, x = false }: { items: string[]; x?: boolean }) {
   return (
     <ul
@@ -69,10 +67,14 @@ function Svc({
 }) {
   return (
     <div className="po-svc">
-      <div>
+      <div className="po-sh">
         <div className="po-si">{icon}</div>
-        <h3>{title}</h3>
-        <div className="po-tag">{tag}</div>
+        <div>
+          <h3>{title}</h3>
+          <div className="po-tag">{tag}</div>
+        </div>
+      </div>
+      <div className="po-sm">
         {tabs}
         <Feat items={feat} />
         {x.length ? <Feat items={x} x /> : null}
@@ -136,7 +138,6 @@ export function PricingView({
   const [oneBill, setOneBill] = useState<"monthly" | "once">("monthly");
   const [mailTab, setMailTab] = useState<"basic" | "premium">("basic");
   const [taxTab, setTaxTab] = useState<"ccorp" | "smllc">("ccorp");
-  const [acc, setAcc] = useState(2);
   const one = P.one;
   const isOnce = oneBill === "once";
   const mail = P.mailroom[mailTab];
@@ -161,13 +162,8 @@ export function PricingView({
         ) : null}
         <div className="po-plans">
           <div className="po-plan">
-            <div className="po-pi">
-              <Icon.bolt />
-            </div>
+            <span className="po-badge">⚡ OFFER · Limited time</span>
             <h3>Start</h3>
-            <span className="po-offer">
-              OFFER · Formation at just {usd(P.start.priceCents)}. Limited time.
-            </span>
             <div className="po-price">
               <b>{usd(P.start.priceCents)}</b>
               <s>{usd(P.start.listCents)}</s>
@@ -193,12 +189,8 @@ export function PricingView({
             </span>
           </div>
           <div className="po-plan po-one">
-            <div className="po-pi">
-              <Icon.cube />
-            </div>
-            <h3>
-              Juris One <span className="po-new">New</span>
-            </h3>
+            <span className="po-badge po-badge-v">◆ NEW · Best value</span>
+            <h3>Juris One</h3>
             <div className="po-sub">
               All the tools you need to run your company from day one.
             </div>
@@ -258,7 +250,7 @@ export function PricingView({
                 </div>
                 <b>Mailroom Premium</b>
                 <s>{usd(P.oneIncludedListCents.mailroomPremium)}</s>
-                <p>Secure a premium physical address and virtual mailbox</p>
+                <p>A prime US business address, with your mail scanned and delivered online</p>
               </div>
               <div className="po-addon">
                 <div className="po-ai">
@@ -315,18 +307,6 @@ export function PricingView({
           icon={<Icon.calc />}
           right={
             <>
-              <div className="po-range">
-                <span className="po-lbl">{RANGES[acc]}</span>
-                <input
-                  aria-label="Expected monthly expenses"
-                  max={4}
-                  min={0}
-                  onChange={(e) => setAcc(Number(e.target.value))}
-                  type="range"
-                  value={acc}
-                />
-                <small>Select your expected monthly expenses</small>
-              </div>
               <div className="po-big">{usd(P.accounting.monthlyCents)}</div>
               <div className="po-per">
                 monthly or {usd(P.accounting.yearlyCents)} annually{" "}
