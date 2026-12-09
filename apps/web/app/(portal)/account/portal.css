@@ -845,14 +845,24 @@
   max-width: 340px;
 }
 .pt-field select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px;
   width: 100%;
   min-height: 46px;
-  padding: 10px 12px;
+  padding: 10px 40px 10px 12px;
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.035);
+  background-color: rgba(255, 255, 255, 0.035);
   color: var(--color-text);
   font: inherit;
+}
+.pt-field select option {
+  background: #0d1324;
+  color: var(--color-text);
 }
 .pt-pay {
   display: inline-flex;

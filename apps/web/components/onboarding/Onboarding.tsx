@@ -22,7 +22,7 @@ import {
   saveDraftAction,
   updateNamesAction,
 } from "../../app/(marketing)/start/actions";
-import { Certificate } from "./Certificate";
+import { BuildPanel, Stepper } from "./BuildPanel";
 import { Spinner, confetti, track, useToast } from "./fx";
 import { Icon } from "./icons";
 import { STEP_KEYS } from "./steps";
@@ -237,14 +237,6 @@ export function Onboarding({
           pw === pw2,
         );
 
-  const dots = (
-    <div aria-label={`Step ${step} of 5`} className="po-steps-dots" role="img">
-      {[1, 2, 3, 4, 5].map((n) => (
-        <i className={step >= n ? "po-on" : ""} key={n} />
-      ))}
-    </div>
-  );
-
   const actions = (
     opts: { disabled?: boolean; label?: string; id?: string } = {},
   ) => (
@@ -273,7 +265,9 @@ export function Onboarding({
 
   const founderEmail = google || account.loggedIn ? account.email : email;
   let left: React.ReactNode = null;
-  let right: React.ReactNode = <Certificate draft={d} email={founderEmail} />;
+  let right: React.ReactNode = (
+    <BuildPanel draft={d} email={founderEmail} step={step} />
+  );
 
   if (step === 0) {
     left = (
@@ -344,7 +338,6 @@ export function Onboarding({
   } else if (step === 1) {
     left = (
       <>
-        {dots}
         <h1 ref={heading} tabIndex={-1}>
           What are you building?
         </h1>
@@ -402,7 +395,6 @@ export function Onboarding({
   } else if (step === 2) {
     left = (
       <>
-        {dots}
         <h1 ref={heading} tabIndex={-1}>
           Where should we form your company?
         </h1>
@@ -448,7 +440,6 @@ export function Onboarding({
     const ends = ENTITY_ENDINGS[formation.entityType];
     left = (
       <>
-        {dots}
         <h1 ref={heading} tabIndex={-1}>
           What would you like to call your company?
         </h1>
@@ -523,7 +514,6 @@ export function Onboarding({
   } else if (step === 4 && formation) {
     left = (
       <>
-        {dots}
         <div style={{ textAlign: "center" }}>
           <div
             aria-hidden="true"
@@ -604,73 +594,69 @@ export function Onboarding({
             </button>
           </div>
         </details>
+        <div className="po-next-list po-next-inline po-fade">
+          <div style={{ color: "var(--p-tx)", font: "700 17px var(--p-h)" }}>
+            What comes next
+          </div>
+          <div className="po-nx">
+            <h4>
+              <i aria-hidden="true">📄</i>Company information
+            </h4>
+            <p>
+              Provide more details about your new business so we can prepare
+              your formation documents.
+            </p>
+          </div>
+          <div className="po-nx">
+            <h4>
+              <i aria-hidden="true">📮</i>Registered agent &amp; address
+              essentials
+            </h4>
+            <p>
+              Every US company needs a registered agent and a business address
+              for state and legal mail. We make it easy for you.
+            </p>
+            <ul>
+              <li>
+                Registered agent —{" "}
+                {usd(catalog.registeredAgent.yearlyPerStateCents)}/yr per state,
+                required by law, with automated annual reports and reminders
+              </li>
+              <li>
+                Mailroom — from {usd(catalog.mailroom.basic.monthlyCents)}
+                /mo (optional)
+              </li>
+            </ul>
+            <button
+              className="po-why"
+              onClick={() =>
+                toast(
+                  "US law: every company must keep a registered agent in its formation state to receive legal and state notices.",
+                )
+              }
+              type="button"
+            >
+              Why do I need these?
+            </button>
+          </div>
+          <div className="po-nx">
+            <h4>
+              <i aria-hidden="true">🏛️</i>State formation &amp; EIN
+            </h4>
+            <p>
+              Once you&apos;re set, your filing goes to the state, then to the
+              IRS for your EIN, the tax ID you need to open a bank account and
+              run payroll.
+            </p>
+          </div>
+        </div>
         {actions()}
       </>
-    );
-    right = (
-      <div className="po-next-list po-fade">
-        <div style={{ color: "var(--p-tx)", font: "700 17px var(--p-h)" }}>
-          What comes next
-        </div>
-        <div className="po-nx">
-          <h4>
-            <i aria-hidden="true">📄</i>Company information
-          </h4>
-          <p>
-            Provide more details about your new business so we can prepare your
-            formation documents.
-          </p>
-        </div>
-        <div className="po-nx">
-          <h4>
-            <i aria-hidden="true">📮</i>Registered agent &amp; address
-            essentials
-          </h4>
-          <p>
-            Every US company needs a registered agent and a business address for
-            state and legal mail. We make it easy for you.
-          </p>
-          <ul>
-            <li>
-              Registered agent —{" "}
-              {usd(catalog.registeredAgent.yearlyPerStateCents)}/yr per
-              state, required by law, with automated annual reports and
-              reminders
-            </li>
-            <li>
-              Mailroom — from {usd(catalog.mailroom.basic.monthlyCents)}
-              /mo (optional)
-            </li>
-          </ul>
-          <button
-            className="po-why"
-            onClick={() =>
-              toast(
-                "US law: every company must keep a registered agent in its formation state to receive legal and state notices.",
-              )
-            }
-            type="button"
-          >
-            Why do I need these?
-          </button>
-        </div>
-        <div className="po-nx">
-          <h4>
-            <i aria-hidden="true">🏛️</i>State formation &amp; EIN
-          </h4>
-          <p>
-            Once you&apos;re set, your filing goes to the state, then to the IRS
-            for your EIN, the tax ID you need to open a bank account and run
-            payroll.
-          </p>
-        </div>
-      </div>
     );
   } else if (step === 5) {
     const signedInOther = account.loggedIn && !google;
     left = (
       <>
-        {dots}
         <div style={{ textAlign: "center" }}>
           <h1 ref={heading} tabIndex={-1}>
             Finish your account setup
@@ -896,7 +882,17 @@ export function Onboarding({
   }
 
   return (
-    <div className="po-ob">
+    <div className={`po-ob${step >= 1 ? " po-ob2" : ""}`}>
+      {step >= 1 ? (
+        <Stepper
+          draft={d}
+          email={founderEmail}
+          onJump={(n) => {
+            if (n < step) setStep(allowedStep(n, d));
+          }}
+          step={step}
+        />
+      ) : null}
       <div className="po-ob-l">
         <div className="po-inner po-fade" key={step}>
           {left}
