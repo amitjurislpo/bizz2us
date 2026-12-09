@@ -202,6 +202,19 @@
   height: 26px;
   color: #fff;
 }
+.jpo .po-badge {
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: rgba(34, 211, 238, 0.12);
+  color: #67e8f9;
+  font: 700 12px var(--p-f);
+}
+.jpo .po-badge-v {
+  background: rgba(168, 85, 247, 0.18);
+  color: #e9d5ff;
+}
 .jpo .po-plan h3 {
   font-size: 24px;
   display: flex;
@@ -402,11 +415,17 @@
   margin-bottom: 16px;
 }
 .jpo .po-stand-head h2 {
-  font-size: clamp(28px, 3.4vw, 40px);
+  font-size: clamp(26px, 2.6vw, 34px);
   line-height: 1.15;
-  max-width: 560px;
+  max-width: none;
+}
+@media (min-width: 1100px) {
+  .jpo .po-stand-head h2 {
+    white-space: nowrap;
+  }
 }
 .jpo .po-pill-save {
+  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -424,43 +443,114 @@
   background: linear-gradient(135deg, #e879f9, #8b5cf6);
 }
 .jpo .po-svc {
+  position: relative;
+  overflow: hidden;
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 40px;
-  padding: 44px 0;
-  border-top: 1px solid var(--p-line);
+  grid-template-columns: 260px 1fr 250px;
+  gap: 30px;
+  align-items: start;
+  margin-top: 16px;
+  padding: 28px 30px;
+  border-radius: 22px;
+  background: #0b1224;
+  border: 1px solid var(--p-line);
+  transition:
+    border-color 0.3s,
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.jpo .po-svc::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(180deg, #3b82f6, #22d3ee);
+}
+.jpo .po-svc:hover {
+  border-color: rgba(34, 211, 238, 0.45);
+  transform: translateY(-2px);
+}
+.jpo .po-svc .po-sh {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
 }
 .jpo .po-svc .po-si {
-  width: 50px;
-  height: 50px;
+  width: 48px;
+  height: 48px;
+  flex: none;
   border-radius: 14px;
   display: grid;
   place-items: center;
-  background: rgba(139, 92, 246, 0.2);
-  margin-bottom: 14px;
+  background: rgba(59, 130, 246, 0.15);
 }
 .jpo .po-svc .po-si svg {
   width: 24px;
   height: 24px;
-  color: #c4b5fd;
+  color: #7dd3fc;
 }
 .jpo .po-svc h3 {
-  font-size: 26px;
+  font-size: 22px;
 }
 .jpo .po-svc .po-tag {
-  color: #a78bfa;
-  font-size: 14.5px;
+  color: #7dd3fc;
+  font-size: 13.5px;
   margin-top: 2px;
+}
+.jpo .po-svc .po-sm .po-feat {
+  margin-top: 0;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 22px;
+}
+.jpo .po-svc .po-sm .po-feat li {
+  font-size: 14.5px;
+}
+.jpo .po-svc .po-sm .po-tabs {
+  margin: 0 0 12px;
+}
+.jpo .po-svc .po-sm .po-req {
+  margin-top: 14px;
 }
 .jpo .po-svc .po-rt {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  padding-left: 26px;
+  border-left: 1px dashed rgba(148, 163, 184, 0.25);
+}
+.jpo .po-svc .po-rt .po-btn {
+  width: 100%;
 }
 .jpo .po-svc .po-big {
-  font: 800 52px var(--p-h);
+  font: 800 42px/1 var(--p-h);
   color: var(--p-tx);
   letter-spacing: -0.03em;
+  margin: 8px 0 4px;
+}
+.jpo .po-svc .po-per {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.jpo .po-svc .po-per .po-save {
+  display: inline-block;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 1.3;
+  padding: 2px 7px;
+  margin-left: 2px;
+}
+.jpo .po-svc .po-range .po-lbl {
+  font-size: 12.5px;
+  line-height: 1.3;
+  padding: 4px 9px;
+  margin-bottom: 6px;
+}
+.jpo .po-svc .po-range small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.4;
+  margin-top: 4px;
 }
 .jpo .po-tabs {
   display: inline-flex;
@@ -531,7 +621,7 @@
 }
 .jpo .po-ob {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
   min-height: calc(100vh - 75px);
 }
 .jpo .po-ob-l {
@@ -888,7 +978,7 @@
 .jpo .po-next-list {
   display: grid;
   gap: 14px;
-  width: min(460px, 100%);
+  width: min(380px, 100%);
 }
 .jpo .po-nx {
   padding: 20px;
@@ -1441,6 +1531,18 @@
   .jpo .po-co {
     grid-template-columns: 1fr;
   }
+  .jpo .po-svc {
+    gap: 16px;
+    padding: 22px;
+  }
+  .jpo .po-svc .po-rt {
+    padding: 14px 0 0;
+    border-left: 0;
+    border-top: 1px dashed rgba(148, 163, 184, 0.25);
+  }
+  .jpo .po-svc .po-sm .po-feat {
+    grid-template-columns: 1fr;
+  }
   .jpo .po-ob-r {
     min-height: 380px;
     order: -1;
@@ -1658,24 +1760,6 @@ main.jpo#app {
     0 24px 60px rgba(0, 0, 0, 0.45),
     0 0 50px rgba(139, 92, 246, 0.25);
 }
-/* Light sweep across a card on hover */
-.jpo .po-plan::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    115deg,
-    transparent 35%,
-    rgba(255, 255, 255, 0.07) 50%,
-    transparent 65%
-  );
-  transform: translateX(-120%);
-  transition: transform 0.9s ease;
-  pointer-events: none;
-}
-.jpo .po-plan:hover::after {
-  transform: translateX(120%);
-}
 /* Juris One: a glowing edge that travels round the card */
 .jpo .po-plan.po-one::before {
   content: "";
@@ -1845,8 +1929,7 @@ main.jpo#app {
   .jpo .po-pop {
     animation: none;
   }
-  .jpo .po-plan,
-  .jpo .po-plan::after {
+  .jpo .po-plan {
     transition: none;
   }
   .jpo .po-plan:hover {
@@ -1958,4 +2041,475 @@ main.jpo#app {
     max-width: 1200.6px;
     padding: 0 21.6px;
   }
+}
+
+/* Plan badges: top-right corner of each card */
+.jpo .po-plan .po-badge {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 2;
+  margin: 0;
+  padding: 7px 14px;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid rgba(103, 232, 249, 0.45);
+  background: linear-gradient(
+    135deg,
+    rgba(34, 211, 238, 0.28),
+    rgba(37, 99, 235, 0.3)
+  );
+  color: #ecfeff;
+  font: 700 12px/1.2 var(--p-f);
+  letter-spacing: 0.02em;
+  box-shadow: 0 6px 20px rgba(34, 211, 238, 0.25);
+}
+.jpo .po-plan .po-badge-v {
+  border-color: rgba(216, 180, 254, 0.55);
+  background: linear-gradient(
+    135deg,
+    rgba(232, 121, 249, 0.38),
+    rgba(139, 92, 246, 0.45)
+  );
+  color: #fff;
+  box-shadow: 0 6px 22px rgba(168, 85, 247, 0.4);
+}
+.jpo .po-plan .po-badge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  animation: po-badge-shine 4.5s ease-in-out infinite;
+}
+@keyframes po-badge-shine {
+  60%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+@media (max-width: 980px) {
+  .jpo .po-plan .po-badge::after {
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jpo .po-plan .po-badge::after {
+    animation: none;
+  }
+}
+
+/* ===== Onboarding steps 1-5: top stepper + glowing tower with glass company card ===== */
+.jpo .po-ob2 {
+  grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
+  grid-template-rows: auto 1fr;
+}
+.jpo .po-ob2 > .po-hs {
+  grid-column: 1;
+  grid-row: 1;
+  border-right: 1px solid var(--p-line);
+}
+.jpo .po-ob2 > .po-ob-l {
+  padding-top: 34px;
+}
+.jpo .po-ob2 > .po-ob-l .po-inner {
+  margin: 0;
+}
+.jpo .po-ob2 > .po-ob-l {
+  grid-column: 1;
+  grid-row: 2;
+}
+.jpo .po-ob2 > .po-ob-r {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  place-items: start center;
+  padding: 28px 24px;
+}
+.jpo .po-hs {
+  position: relative;
+  padding: 26px 40px 18px;
+  border-bottom: 1px solid var(--p-line);
+}
+.jpo .po-hs ol {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+.jpo .po-hst {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+}
+.jpo .po-hst i {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 700 13px var(--p-f);
+  font-style: normal;
+  border: 2px solid #334155;
+  color: #64748b;
+  background: #0b1224;
+  transition:
+    transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1),
+    box-shadow 0.3s,
+    border-color 0.3s;
+}
+.jpo .po-hst.po-on i {
+  border-color: var(--p-cyan);
+  color: #fff;
+  box-shadow: 0 0 0 6px rgba(34, 211, 238, 0.15);
+  transform: scale(1.08);
+}
+.jpo .po-hst.po-ok i {
+  background: #34d399;
+  border-color: #34d399;
+  color: #0b1224;
+}
+.jpo .po-hst.po-ok:hover i {
+  transform: scale(1.1);
+}
+.jpo .po-hst b {
+  font: 600 13.5px var(--p-f);
+  color: var(--p-mu);
+  margin-top: 8px;
+}
+.jpo .po-hst.po-on b,
+.jpo .po-hst.po-ok b {
+  color: #fff;
+}
+.jpo .po-hst small {
+  font-size: 12px;
+  color: #7dd3fc;
+  min-height: 16px;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.jpo .po-hst.po-lock {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.jpo .po-hst.po-lock i {
+  font-size: 12px;
+  border-style: dashed;
+}
+.jpo .po-hst.po-lock small {
+  color: #475569;
+}
+.jpo .po-hl {
+  position: absolute;
+  left: calc(40px + 10%);
+  right: calc(40px + 10%);
+  top: 43px;
+  height: 2px;
+  background: #1e293b;
+}
+.jpo .po-hl span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #34d399, #22d3ee);
+  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.jpo .po-next-inline {
+  width: 100%;
+  margin-top: 14px;
+}
+
+/* right panel */
+.jpo .po-bp {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  padding: 0 0 8px;
+}
+.jpo .po-bp-glow {
+  position: absolute;
+  inset: 0;
+  opacity: 0.7;
+  background-image:
+    radial-gradient(1.4px 1.4px at 12% 14%, #fff, transparent),
+    radial-gradient(1px 1px at 40% 8%, #fff, transparent),
+    radial-gradient(1.4px 1.4px at 78% 18%, #cbd5e1, transparent),
+    radial-gradient(1px 1px at 90% 40%, #fff, transparent);
+}
+.jpo .po-bp-tw {
+  position: relative;
+  height: 230px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6px;
+}
+.jpo .po-fb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.jpo .po-fflrs {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.jpo .po-ffl {
+  width: 150px;
+  height: 30px;
+  margin-top: 4px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, #1e40af, #2563eb 50%, #1e3a8a);
+  border: 1px solid rgba(191, 219, 254, 0.45);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  padding: 7px 9px;
+  opacity: 0;
+  transform: translateY(-100px);
+  transition:
+    transform 0.7s cubic-bezier(0.3, 1.4, 0.5, 1),
+    opacity 0.4s,
+    box-shadow 0.4s;
+}
+.jpo .po-ffl i {
+  border-radius: 4px;
+  background: rgba(191, 219, 254, 0.25);
+  transition:
+    background 0.5s,
+    box-shadow 0.5s;
+}
+.jpo .po-ffl.po-flon {
+  opacity: 1;
+  transform: none;
+}
+.jpo .po-ffl.po-fllit i {
+  background: #fde68a;
+  box-shadow: 0 0 10px rgba(253, 230, 138, 0.9);
+}
+.jpo .po-ffl.po-fltop {
+  box-shadow: 0 0 26px rgba(34, 211, 238, 0.6);
+  border-color: #67e8f9;
+}
+.jpo .po-fbase {
+  width: 210px;
+  height: 8px;
+  border-radius: 6px;
+  background: #60a5fa;
+  box-shadow: 0 0 22px #60a5fa;
+  margin-top: 8px;
+}
+.jpo .po-fbcn {
+  width: 3px;
+  height: 20px;
+  background: #93c5fd;
+  position: relative;
+  opacity: 0;
+}
+.jpo .po-fbcn::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: -5px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #f87171;
+  box-shadow: 0 0 14px #f87171;
+  animation: po-bk 1.2s infinite;
+}
+@keyframes po-bk {
+  50% {
+    opacity: 0.25;
+  }
+}
+.jpo .po-bp-gc {
+  position: relative;
+  margin-top: 16px;
+  border-radius: 18px;
+  padding: 14px 16px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.12),
+    rgba(255, 255, 255, 0.03)
+  );
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+.jpo .po-bp-hd {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.jpo .po-bp-lg {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font: 800 12px var(--p-h);
+  color: #fff;
+  background: linear-gradient(135deg, #2563eb, #22d3ee);
+}
+.jpo .po-bp-hd small,
+.jpo .po-bp-gr small {
+  display: block;
+  font: 700 10px var(--p-m);
+  letter-spacing: 0.16em;
+  color: #7dd3fc;
+}
+.jpo .po-bp-hd b {
+  display: block;
+  font: 800 17px var(--p-h);
+  color: #fff;
+  word-break: break-word;
+}
+.jpo .po-bp-pill {
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font: 700 11px var(--p-m);
+  background: rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+}
+.jpo .po-bp-gr {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px 12px;
+  margin-top: 12px;
+}
+.jpo .po-bp-gr b {
+  font: 600 13px var(--p-f);
+  color: #fff;
+  word-break: break-word;
+}
+.jpo .po-bp .po-ph {
+  opacity: 0.45;
+  font-style: italic;
+  font-weight: 500;
+}
+.jpo .po-bp-ft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+.jpo .po-bp-bar {
+  flex: 1;
+  height: 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.jpo .po-bp-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #3b82f6, #22d3ee);
+  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.jpo .po-bp-ft span {
+  font-size: 12px;
+  color: #cbd5e1;
+}
+@media (max-width: 980px) {
+  .jpo .po-ob2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jpo .po-ob2 > .po-ob-l {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .jpo .po-ob2 > .po-hs {
+    border-right: 0;
+  }
+  .jpo .po-ob2 > .po-ob-r {
+    grid-column: 1;
+    grid-row: 3;
+    order: 0;
+    min-height: 0;
+    border-left: 0;
+    border-top: 1px solid var(--p-line);
+    place-items: start center;
+  }
+  .jpo .po-bp {
+    max-width: 540px;
+  }
+}
+@media (max-width: 700px) {
+  .jpo .po-hs {
+    padding: 18px 10px 12px;
+  }
+  .jpo .po-hst b {
+    font-size: 11px;
+  }
+  .jpo .po-hst small {
+    display: none;
+  }
+  .jpo .po-hl {
+    left: 15%;
+    right: 15%;
+    top: 35px;
+  }
+  .jpo .po-ffl {
+    width: 140px;
+    height: 28px;
+  }
+  .jpo .po-fbase {
+    width: 190px;
+  }
+  .jpo .po-bp-gr {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jpo .po-fbcn::before {
+    animation: none;
+  }
+  .jpo .po-ffl,
+  .jpo .po-hst i,
+  .jpo .po-hl span {
+    transition: none;
+  }
+}
+
+/* Company stamp, lower right of the card (static, like a real ink stamp) */
+.jpo .po-bp-stamp {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  width: 62px;
+  height: 62px;
+  transform: rotate(-14deg);
+  opacity: 0.8;
+  pointer-events: none;
+  fill: none;
+  stroke: #7dd3fc;
+  stroke-width: 2;
+}
+.jpo .po-bp-stamp text {
+  fill: #7dd3fc;
+  stroke: none;
+  font: 700 8.2px var(--p-m);
+  letter-spacing: 0.6px;
+}
+.jpo .po-bp-stamp .po-stamp-jc {
+  font: 800 20px var(--p-h);
+  letter-spacing: 0;
+}
+.jpo .po-bp-gc {
+  padding-bottom: 20px;
+}
+.jpo .po-bp-ft {
+  margin-right: 70px;
 }

@@ -6,8 +6,8 @@ import { HERO_PHOTO_CHIPS } from "./business-types";
 import { VIEWBOX_DESKTOP, VIEWBOX_MOBILE } from "./photo-data";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-/** Seconds each business-type chip takes to cross the deck. */
-const PER = 4.2;
+/** Seconds each business-type chip takes to cross the deck (slow and steady). */
+const PER = 11;
 const CAR_COUNT = 18;
 
 /** Seeded random: the same traffic on every visit. */
@@ -132,12 +132,19 @@ export function HeroPhoto() {
         c.node.setAttribute("cx", q.x.toFixed(1));
         c.node.setAttribute("cy", q.y.toFixed(1));
       }
-      const n = Math.floor(elapsed / PER) % chips.length;
-      const u = (elapsed % PER) / PER;
-      const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      // A new chip leaves the start every PER / 2, i.e. when the one before it is halfway across,
+      // so two chips are on the deck at once (the next one starts while the last is mid-way).
+      const gap = PER / 2;
+      const newest = Math.floor(elapsed / gap);
+      const oldest = Math.max(0, Math.floor((elapsed - PER) / gap) + 1);
+      const shown = new Map<number, number>();
+      for (let j = oldest; j <= newest; j++) {
+        shown.set(j % chips.length, (elapsed - j * gap) / PER);
+      }
       chips.forEach((g, k) => {
-        if (k === n) placeChip(g, e, Math.min(1, u / 0.12, (1 - u) / 0.12));
-        else g.setAttribute("opacity", "0");
+        const u = shown.get(k);
+        if (u === undefined) g.setAttribute("opacity", "0");
+        else placeChip(g, u, Math.min(1, u / 0.1, (1 - u) / 0.1));
       });
       frame = requestAnimationFrame(draw);
     };
