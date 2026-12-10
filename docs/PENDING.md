@@ -348,3 +348,21 @@ Notes:
   - admin pages that read the catalog may fail
   Remove `FALLBACK_ROWS` once every environment is migrated.
 
+
+## 2026-12-11 — About Us / state options / sign-up BR v1 (branch `feat/about-br-states-signup`, uncommitted)
+
+**Done**
+- About Us: new hero + intro, Who We Are, What Makes Us Different, Our Approach, new SEO title/description (BR-01 to BR-05).
+- Held back until confirmed (flags in `apps/web/app/(marketing)/about/confirmed.ts`, all `false`): C1 New York paragraph, C2 in-house paragraph, C4 closing button.
+- Login: "Don't have an account? Sign up"; new `/signup` page (same OTP + Google flow, `next` kept); old `/signup` → `/login` rewrite removed (BR-09).
+- Wyoming C-Corp added as the 4th option (`WY-CCORP`) (BR-06).
+- About Us layout: Title Case headings, full-width intro, home flip stat cards (3), animated icon cards for What We Do / How We Work (`about.css`).
+
+**Not done yet**
+- BR-07 "Choose another state" dropdown: waiting for the file "US Company Formation by State (1).xlsx" (Amit said to leave it for now).
+- BR-08 state filing fee line at checkout: checkout does not charge a state fee today. Needs decisions (see Open questions).
+
+**Open questions**
+- Is the state fee different for LLC vs C-Corp (C3)? Today `StateFee` is one row per state.
+- Same Start plan price for every state? Does the fee also apply to Juris One?
+- C1, C2 (Ritu ma'am), C4 (Marketing) still open. Texas as a presence office: not touched.

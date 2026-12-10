@@ -1,0 +1,88 @@
+/* About Us cards ("What We Do", "How We Work"): icon, lift on hover and a light that
+   travels around the border (same idea as the home stat cards). Lighter on touch screens,
+   still for prefers-reduced-motion. */
+@property --ab-a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.ab-grid {
+  gap: 22px;
+}
+.ab-card {
+  position: relative;
+  padding: 28px 26px 26px;
+  border-radius: 20px;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#0b1224, #0b1224) padding-box,
+    conic-gradient(
+        from var(--ab-a),
+        rgba(59, 130, 246, 0.18) 0 66%,
+        #22d3ee 80%,
+        #3b82f6 88%,
+        rgba(59, 130, 246, 0.18) 100%
+      )
+      border-box;
+  overflow: hidden;
+  transition:
+    opacity 0.6s ease,
+    transform 0.35s ease,
+    box-shadow 0.35s ease;
+}
+.ab-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    260px 120px at 0% 0%,
+    rgba(59, 130, 246, 0.16),
+    transparent 70%
+  );
+}
+.ab-card h4 {
+  font-size: 19px;
+  margin: 18px 0 8px;
+  color: #fff;
+}
+.ab-card p {
+  color: #cbd5e1;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.ab-ic {
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: linear-gradient(135deg, #1d4ed8, #0891b2);
+  box-shadow: 0 10px 26px rgba(8, 145, 178, 0.28);
+  transition: transform 0.35s ease;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ab-card {
+    animation: ab-trace 6s linear infinite;
+  }
+  .ab-grid .ab-card:nth-child(2) {
+    animation-delay: -2s;
+  }
+  .ab-grid .ab-card:nth-child(3) {
+    animation-delay: -4s;
+  }
+  .ab-card.in:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 22px 50px rgba(34, 211, 238, 0.18);
+  }
+  .ab-card:hover .ab-ic {
+    transform: scale(1.1) rotate(-4deg);
+  }
+}
+@keyframes ab-trace {
+  to {
+    --ab-a: 360deg;
+  }
+}
