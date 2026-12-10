@@ -235,3 +235,19 @@
     height: 224px;
   }
 }
+
+/* About Us: three cards in one row. */
+.js-stats.js-three {
+  grid-template-columns: repeat(3, 1fr);
+}
+@media (max-width: 900px) {
+  .js-stats.js-three {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+@media (min-width: 901px) {
+  .js-stats.js-three .js-st {
+    height: 200px;
+  }
+}

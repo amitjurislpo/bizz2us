@@ -81,7 +81,8 @@ export function StatsFlipEnhancer() {
       for (const t of timers) clearTimeout(t);
       sec.classList.remove("armed", "go");
       // Leave the content correct if the component unmounts mid-animation.
-      for (const el of nums) el.textContent = fmt(el, Number(el.dataset.to ?? 0));
+      for (const el of nums)
+        el.textContent = fmt(el, Number(el.dataset.to ?? 0));
     };
   }, []);
 

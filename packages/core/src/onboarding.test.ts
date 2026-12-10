@@ -71,6 +71,9 @@ describe("old /start links", () => {
     expect(
       draftFromLegacyParams({ plan: "premium", state: "Delaware" }),
     ).toEqual({ plan: "start", formation: "DE-CCORP" });
+    expect(
+      draftFromLegacyParams({ plan: "premium", state: "Wyoming" }),
+    ).toEqual({ plan: "start", formation: "WY-CCORP" });
     expect(draftFromLegacyParams({ plan: "one", billing: "once" })).toEqual({
       plan: "one",
       billing: "once",

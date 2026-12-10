@@ -27,7 +27,13 @@ async function requestCode(email: string): Promise<string | null> {
   }
 }
 
-export function LoginForm({ next }: { next: string }) {
+export function LoginForm({
+  next,
+  mode = "login",
+}: {
+  next: string;
+  mode?: "login" | "signup";
+}) {
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -107,7 +113,11 @@ export function LoginForm({ next }: { next: string }) {
         disabled={busy || (step === "code" && code.length !== 6)}
         type="submit"
       >
-        {step === "email" ? "Email me a code" : "Log in"}
+        {step === "email"
+          ? "Email me a code"
+          : mode === "signup"
+            ? "Create account"
+            : "Log in"}
       </button>
       {step === "code" ? (
         <>

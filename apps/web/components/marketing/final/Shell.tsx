@@ -14,7 +14,7 @@ import { EC_MARKER, existingCompanyMarkup } from "../existing-company/markup";
 import { JourneyEnhancer } from "../journey/JourneyEnhancer";
 import { JOURNEY_MARKER, journeyMarkup } from "../journey/markup";
 import { StatsFlipEnhancer } from "../stats/StatsFlipEnhancer";
-import { STATS_MARKER, statsMarkup } from "../stats/markup";
+import { STATS_ABOUT_MARKER, STATS_MARKER, statsMarkup } from "../stats/markup";
 import { fillPriceTokens, formatUsd } from "@juris/core";
 import { loadPricingCatalog } from "../../../src/lib/pricing-server";
 import { FINAL_MEGA } from "./generated";
@@ -235,14 +235,17 @@ export async function FinalPage({
   const hasJourney = html.includes(JOURNEY_MARKER);
   const hasHero = html.includes(HERO_BRIDGE_MARKER);
   const hasHeroPhoto = html.includes(HERO_PHOTO_MARKER);
-  const hasStats = html.includes(STATS_MARKER);
+  const hasStatsAbout = html.includes(STATS_ABOUT_MARKER);
+  const hasStats = html.includes(STATS_MARKER) || hasStatsAbout;
   const hasExisting = html.includes(EC_MARKER);
   const prices = await loadPricingCatalog();
   let body = fillPriceTokens(hasFaq ? expandFaqMarker(html) : html, prices);
   if (hasJourney) body = body.replace(JOURNEY_MARKER, journeyMarkup());
   if (hasHero) body = body.replace(HERO_BRIDGE_MARKER, heroBridgeMarkup());
   if (hasHeroPhoto) body = body.replace(HERO_PHOTO_MARKER, heroPhotoMarkup());
-  if (hasStats) body = body.replace(STATS_MARKER, statsMarkup());
+  if (hasStatsAbout)
+    body = body.replace(STATS_ABOUT_MARKER, statsMarkup("about"));
+  else if (hasStats) body = body.replace(STATS_MARKER, statsMarkup());
   if (hasExisting) body = body.replace(EC_MARKER, existingCompanyMarkup());
   return (
     <>

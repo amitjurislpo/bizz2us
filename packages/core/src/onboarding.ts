@@ -22,7 +22,7 @@ export const INDUSTRIES = [
   "Other",
 ] as const;
 
-export type FormationOptionId = "DE-LLC" | "WY-LLC" | "DE-CCORP";
+export type FormationOptionId = "DE-LLC" | "WY-LLC" | "DE-CCORP" | "WY-CCORP";
 
 export interface FormationOption {
   readonly id: FormationOptionId;
@@ -62,6 +62,14 @@ export const FORMATION_OPTIONS: readonly FormationOption[] = [
     entityLabel: "C-Corp",
     description: "For C-Corps due to their legal protections for shareholders",
     tag: "For investors",
+  },
+  {
+    id: "WY-CCORP",
+    stateCode: "WYOMING",
+    stateLabel: "Wyoming",
+    entityType: "CCORP",
+    entityLabel: "C-Corp",
+    description: "For C-Corps due to their legal protections for shareholders",
   },
 ];
 
@@ -160,7 +168,7 @@ export function companyDisplayName(draft: {
 
 /**
  * Old links (/start?flow=start&plan=starter&state=Delaware) → values for the new flow.
- * Only Delaware and Wyoming exist in the new onboarding; other states are ignored.
+ * Only Delaware and Wyoming are mapped here; other states are ignored.
  */
 export function draftFromLegacyParams(
   params: Readonly<Record<string, string | undefined>>,
@@ -177,6 +185,6 @@ export function draftFromLegacyParams(
     params.type?.toLowerCase() === "ccorp" ||
     params.type?.toLowerCase() === "c-corp";
   if (state === "delaware") out.formation = ccorp ? "DE-CCORP" : "DE-LLC";
-  else if (state === "wyoming") out.formation = "WY-LLC";
+  else if (state === "wyoming") out.formation = ccorp ? "WY-CCORP" : "WY-LLC";
   return out;
 }
