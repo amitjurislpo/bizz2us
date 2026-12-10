@@ -45,7 +45,7 @@ import { customerTimeZone } from "../../../../src/lib/portal-server";
 import { companiesMissingAgent } from "../../../../src/lib/onboarding-server";
 import { prisma } from "@juris/db";
 
-export const metadata = { title: "Dashboard | Juris Consultants USA" };
+export const metadata = { title: "Dashboard | Bizz2US" };
 
 function shortDate(date: Date, timeZone: string): string {
   return new Intl.DateTimeFormat("en-GB", {

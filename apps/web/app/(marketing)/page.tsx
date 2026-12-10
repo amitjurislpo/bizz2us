@@ -8,7 +8,7 @@ import { HERO_PHOTO_SRC } from "../../components/marketing/hero/photo-markup";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: "Your USA Business. Built Beyond Borders. | Juris Consultants USA",
+    title: "Your USA Business. Built Beyond Borders. | Bizz2US",
     description: fillPriceTokens(
       "Form your US LLC or C-Corp from {{price:start}}. Incorporation, EIN, bookkeeping, taxes, warehousing and fulfilment for founders expanding to the USA.",
       await loadPricingCatalog(),

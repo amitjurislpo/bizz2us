@@ -6,7 +6,7 @@
  *   3. seeds plans, add-ons, states and the first super admins, but only when the User table is
  *      empty (or when BOOTSTRAP_SEED=always)
  *
- * Needs: DATABASE_URL (the database to create, e.g. postgresql://user:pass@host:5432/juris_consultants_usa)
+ * Needs: DATABASE_URL (the database to create, e.g. postgresql://user:pass@host:5432/bizz2us)
  * and, for the first run, SEED_SUPER_ADMINS (see prisma/seed.ts). The database user needs the
  * CREATEDB privilege. If it does not have it, create the empty database once by hand and run this
  * again: step 1 is skipped when the database already exists.

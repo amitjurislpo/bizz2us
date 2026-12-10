@@ -88,7 +88,7 @@ export function Certificate({
             strokeWidth="1.8"
           />
         </svg>
-        <small>Juris Consultants USA</small>
+        <small>Bizz2US</small>
       </div>
     </div>
   );

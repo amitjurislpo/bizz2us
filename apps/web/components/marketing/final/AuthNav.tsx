@@ -22,9 +22,15 @@ async function logout() {
 }
 
 /* Shows "Log in" for visitors and "My account" for signed-in customers.
-   Fetches the session in the browser so marketing pages stay static. */
-export function AuthNav({ mobile = false }: { mobile?: boolean }) {
-  const [user, setUser] = useState<SessionUser | null>(null);
+   The server passes the signed-in user in (no flash of "Log in"); the browser check below only covers a sign-in/out that happened after the page was built. */
+export function AuthNav({
+  initialUser = null,
+  mobile = false,
+}: {
+  initialUser?: SessionUser | null;
+  mobile?: boolean;
+}) {
+  const [user, setUser] = useState<SessionUser | null>(initialUser);
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
@@ -49,7 +55,7 @@ export function AuthNav({ mobile = false }: { mobile?: boolean }) {
     fetch("/api/auth/session", { credentials: "same-origin" })
       .then((r) => (r.ok ? r.json() : null))
       .then((s: { user?: SessionUser } | null) => {
-        if (alive && s?.user) setUser(s.user);
+        if (alive) setUser(s?.user ?? null);
       })
       .catch(() => undefined);
     return () => {

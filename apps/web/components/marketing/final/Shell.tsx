@@ -1,9 +1,9 @@
-import Image from "next/image";
 import Script from "next/script";
 import type { ReactNode } from "react";
 import { BLOG_URL } from "../../../src/lib/links";
 import { FaqFlipEnhancer } from "@juris/ui/faq";
 import { expandFaqMarker, FAQ_MARKER } from "../../../content/faq";
+import { auth } from "../../../auth";
 import { AuthNav } from "./AuthNav";
 import { HeroBridge } from "../hero/HeroBridge";
 import { HERO_BRIDGE_MARKER, heroBridgeMarkup } from "../hero/markup";
@@ -24,6 +24,12 @@ import { FINAL_MEGA } from "./generated";
 
 export async function FinalShell({ children }: { children: ReactNode }) {
   const prices = await loadPricingCatalog();
+  // Read on the server so the header shows "My account" straight away (no late swap from "Log in").
+  const session = await auth().catch(() => null);
+  const user =
+    session?.user?.id && session.user.role === "CUSTOMER"
+      ? { name: session.user.name ?? null, email: session.user.email ?? null }
+      : null;
   return (
     <>
       <link href="https://fonts.googleapis.com" rel="preconnect" />
@@ -34,17 +40,9 @@ export async function FinalShell({ children }: { children: ReactNode }) {
       <link href="/final.css" precedence="default" rel="stylesheet" />
       <header className="site">
         <div className="container nav">
-          <a aria-label="Juris Consultants USA home" className="logo" href="/">
-            <Image
-              alt=""
-              className="logo-img"
-              height={44}
-              priority
-              src="/logo-mark.png"
-              width={42}
-            />
+          <a aria-label="Bizz2US home" className="logo" href="/">
             <span>
-              Juris Consultants <span className="usa">USA</span>
+              Bizz2<span className="usa">US</span>
             </span>
           </a>
           <nav aria-label="Main" className="menu">
@@ -92,7 +90,7 @@ export async function FinalShell({ children }: { children: ReactNode }) {
             >
               +91 99996 30777
             </span>
-            <AuthNav />
+            <AuthNav initialUser={user} />
             <button aria-label="Open menu" className="burger" type="button">
               <svg
                 aria-hidden="true"
@@ -116,7 +114,7 @@ export async function FinalShell({ children }: { children: ReactNode }) {
           <a href={BLOG_URL}>Blogs</a>
           <a href="/about">About Us</a>
           <a href="/contacts">Contact</a>
-          <AuthNav mobile />
+          <AuthNav initialUser={user} mobile />
         </div>
       </header>
 
@@ -127,22 +125,14 @@ export async function FinalShell({ children }: { children: ReactNode }) {
           <div className="foot-grid">
             <div>
               <div className="logo" style={{ color: "#fff" }}>
-                <Image
-                  alt=""
-                  className="logo-img"
-                  height={44}
-                  priority
-                  src="/logo-mark.png"
-                  width={42}
-                />
                 <span>
-                  Juris Consultants{" "}
-                  <span style={{ color: "var(--on-dark-accent)" }}>USA</span>
+                  Bizz2
+                  <span style={{ color: "var(--on-dark-accent)" }}>US</span>
                 </span>
               </div>
               <p style={{ marginTop: 14, fontSize: 14, maxWidth: 320 }}>
                 US company formation, compliance and support for founders
-                worldwide, by the team behind Juris Consultants India.
+                worldwide, by the Bizz2US team.
               </p>
               <div
                 style={{
@@ -197,7 +187,7 @@ export async function FinalShell({ children }: { children: ReactNode }) {
             </div>
           </div>
           <div className="foot-bottom">
-            <span>© 2026 Juris Consultants USA. All rights reserved.</span>
+            <span>© 2026 Bizz2US. All rights reserved.</span>
             <span>
               Not a law firm. No legal or tax advice. <a href="/terms">Terms</a>{" "}
               · <a href="/privacy">Privacy</a> · <a href="/refund">Refunds</a>

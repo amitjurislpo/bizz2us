@@ -12,7 +12,7 @@ import { formatDate } from "../../../../src/lib/datetime";
 import { customerTimeZone } from "../../../../src/lib/portal-server";
 import { PayButton } from "../pay-button";
 
-export const metadata = { title: "My Orders | Juris Consultants USA" };
+export const metadata = { title: "My Orders | Bizz2US" };
 
 export default async function OrdersPage() {
   const session = await auth().catch(() => null);

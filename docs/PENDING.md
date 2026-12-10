@@ -366,3 +366,11 @@ Notes:
 - Is the state fee different for LLC vs C-Corp (C3)? Today `StateFee` is one row per state.
 - Same Start plan price for every state? Does the fee also apply to Juris One?
 - C1, C2 (Ritu ma'am), C4 (Marketing) still open. Texas as a presence office: not touched.
+
+## 2026-12-11 — Rebrand to Bizz2US (branch `feat/rebrand-biz2us`, uncommitted)
+
+**Done:** all visible "Juris Consultants USA / India", "JC" and "Juris One" text in apps, packages and e2e is now "Bizz2US" / "Bizz2US One" (header wordmark "Bizz2" + accent "US"). Migration `20261211000000_rename_to_bizz2us` renames existing CatalogItem names in the database.
+
+**Kept on purpose:** email `contact@jurisconsultantsusa.com` (Amit will give the new one), internal ids (`@juris/*` packages, slugs `juris-one`, cookie names, `juris:funnel` event), design file names in code comments, `docs/`.
+
+**Still to do:** new logo (Amit will provide; `apps/web/public/logo-mark.png` and the "B2" placeholders in BuildPanel / dashboard shell are temporary); new domain bizz2us.com (URLs, metadata base, email sender); new contact emails; copy to confirm: A1 intro now says "the experience of our core team", stats label "of experience in corporate & secretarial work", footer "by the Bizz2US team".

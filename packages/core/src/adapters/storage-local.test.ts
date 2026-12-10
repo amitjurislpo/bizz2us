@@ -9,7 +9,7 @@ const secret = "test-signing-secret";
 const env = () => ({ STORAGE_LOCAL_DIR: dir, STORAGE_SIGNING_SECRET: secret });
 
 beforeAll(async () => {
-  dir = await mkdtemp(path.join(tmpdir(), "juris-store-"));
+  dir = await mkdtemp(path.join(tmpdir(), "bizz2us-store-"));
 });
 afterAll(async () => {
   await rm(dir, { recursive: true, force: true });

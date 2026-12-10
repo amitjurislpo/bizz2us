@@ -3,7 +3,7 @@ import { FaqFlipCards } from "@juris/ui/faq";
 import { faqPageItems } from "../../../content/faq";
 
 export const metadata: Metadata = {
-  title: "Frequently asked questions | Juris Consultants USA",
+  title: "Frequently asked questions | Bizz2US",
   description:
     "Answers to common questions about forming a US company as a founder outside the US.",
 };

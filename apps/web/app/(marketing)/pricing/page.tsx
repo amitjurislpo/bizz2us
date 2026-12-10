@@ -5,9 +5,9 @@ import { loadPricingCatalog } from "../../../src/lib/pricing-server";
 import "../../../components/onboarding/onboarding.css";
 
 export const metadata: Metadata = {
-  title: "Pricing | Juris Consultants USA",
+  title: "Pricing | Bizz2US",
   description:
-    "Start your US company for a one-time fee, or run it with Juris One: formation, registered agent, mailroom, accounting and tax filing in one plan.",
+    "Start your US company for a one-time fee, or run it with Bizz2US One: formation, registered agent, mailroom, accounting and tax filing in one plan.",
 };
 
 export default async function Page() {

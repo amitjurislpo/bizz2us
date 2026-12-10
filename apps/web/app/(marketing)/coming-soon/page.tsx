@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Coming soon | Juris Consultants USA",
+  title: "Coming soon | Bizz2US",
   description:
     "The ordering and account experience is not available in this website preview.",
   robots: { index: false, follow: true },
@@ -14,7 +14,7 @@ export default function ComingSoonPage() {
       <div aria-hidden="true" className="coming-orbit">
         <span>J</span>
       </div>
-      <p className="eyebrow">JURIS CONSULTANTS USA · PREVIEW</p>
+      <p className="eyebrow">BIZZ2US · PREVIEW</p>
       <h1>This part of the journey is coming soon.</h1>
       <p>
         Login and order flows are not available in this visual preview. The

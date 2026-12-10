@@ -64,7 +64,7 @@ async function main() {
   const catalog = await prisma.catalogItem.findMany();
   const bySlug = new Map(catalog.map((c) => [c.slug, c]));
   const plan = bySlug.get("start-plan");
-  const corp = bySlug.get("juris-one");
+  const corp = bySlug.get("bizz2us-one");
   const ein = bySlug.get("ein");
   const bank = bySlug.get("virtual-bank");
   const expert = bySlug.get("expert-call");

@@ -14,8 +14,8 @@ import {
 /** The rows migration 20261209000000_prices_in_database writes (US cents). */
 const ROWS = [
   { slug: "start-plan", priceCents: 9_900, listCents: 39_900 },
-  { slug: "juris-one", priceCents: 199_900, listCents: null },
-  { slug: "juris-one-monthly", priceCents: 19_900, listCents: 36_200 },
+  { slug: "bizz2us-one", priceCents: 199_900, listCents: null },
+  { slug: "bizz2us-one-monthly", priceCents: 19_900, listCents: 36_200 },
   { slug: "registered-agent", priceCents: 28_900, listCents: null },
   { slug: "warehousing-consultation", priceCents: 9_900, listCents: null },
   { slug: "expert-call", priceCents: 9_900, listCents: null },
@@ -51,7 +51,7 @@ describe("pricing catalog (database prices)", () => {
     expect(q.lineBilling).toBe("ONE_TIME");
   });
 
-  it("Juris One monthly: $362 list, -$163, $199 today, then 12 x $199", () => {
+  it("Bizz2US One monthly: $362 list, -$163, $199 today, then 12 x $199", () => {
     const q = quoteCheckout(C, {
       plan: "one",
       billing: "monthly",
@@ -70,7 +70,7 @@ describe("pricing catalog (database prices)", () => {
     expect(q.registeredAgentIncluded).toBe(true);
   });
 
-  it("Juris One pay once: $2,388, saving -$389, $1,999", () => {
+  it("Bizz2US One pay once: $2,388, saving -$389, $1,999", () => {
     const q = quoteCheckout(C, {
       plan: "one",
       billing: "once",
@@ -78,7 +78,7 @@ describe("pricing catalog (database prices)", () => {
       entityLabel: "C-Corp",
     });
     expect(q.items[0]).toEqual({
-      label: "Juris One · 12 months · C-Corp · Delaware",
+      label: "Bizz2US One · 12 months · C-Corp · Delaware",
       amountCents: 238_800,
     });
     expect(q.discounts[0]).toEqual({

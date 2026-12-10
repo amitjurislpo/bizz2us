@@ -575,7 +575,7 @@ export function Onboarding({
             </dd>
             <dt>Plan</dt>
             <dd>
-              {d.plan === "one" ? "Juris One" : "Start"}
+              {d.plan === "one" ? "Bizz2US One" : "Start"}
               {d.plan === "one"
                 ? d.billing === "once"
                   ? " · Pay once"
@@ -662,8 +662,7 @@ export function Onboarding({
             Finish your account setup
           </h1>
           <p className="po-lead">
-            Confirm your email address and set a password for your new Juris
-            Consultants USA account.
+            Confirm your email address and set a password for your new Bizz2US account.
           </p>
         </div>
         {google || signedInOther ? (

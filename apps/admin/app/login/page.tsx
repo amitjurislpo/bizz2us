@@ -10,7 +10,7 @@ export default async function LoginPage() {
     <main className="center-screen">
       <Card solid className="auth-card">
         <h1>Admin sign in</h1>
-        <p className="muted">Juris Consultants USA staff only.</p>
+        <p className="muted">Bizz2US staff only.</p>
         <LoginForm />
       </Card>
     </main>
