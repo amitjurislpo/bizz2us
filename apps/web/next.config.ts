@@ -35,8 +35,7 @@ const nextConfig: NextConfig = {
             },
           ]
         : [],
-      // The old sign-up address now shows the login / create-account page.
-      afterFiles: [{ source: "/signup", destination: "/login" }],
+      afterFiles: [],
       fallback: [],
     };
   },

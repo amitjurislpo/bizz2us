@@ -21,6 +21,7 @@ export const SITE_CRUMBS: PathBreadcrumbsProps = {
     "/start/success": "Payment successful",
     "/track-order": "Track your order",
     "/login": "Log in",
+    "/signup": "Sign up",
     "/terms": "Terms & Conditions",
     "/privacy": "Privacy Policy",
     "/refund": "Refund policy",
