@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { LegalDoc } from "../../../components/marketing/LegalDoc";
 
 export const metadata: Metadata = {
-  title: "Refund policy & Money-Back Guarantee | Juris Consultants USA",
+  title: "Refund policy & Money-Back Guarantee | Bizz2US",
   description:
-    "How refunds work at Juris Consultants USA, including our Money-Back Guarantee.",
+    "How refunds work at Bizz2US, including our Money-Back Guarantee.",
 };
 
 export default function RefundPage() {
@@ -18,8 +18,7 @@ export default function RefundPage() {
           body: (
             <>
               <p>
-                If your company is not formed because of a mistake made by Juris
-                Consultants USA, we refund the service fee you paid us for that
+                If your company is not formed because of a mistake made by Bizz2US, we refund the service fee you paid us for that
                 order in full.
               </p>
               <p>

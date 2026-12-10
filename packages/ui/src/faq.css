@@ -88,7 +88,6 @@
   transition: 0.25s;
 }
 .jfaq-btn:hover {
-  transform: translateY(-2px);
   box-shadow: 0 14px 34px rgba(34, 211, 238, 0.35);
 }
 .jfaq-btn.jfaq-gh {
@@ -148,7 +147,6 @@
   transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .jfaq-fc:not(.jfaq-open):hover {
-  transform: translateY(-4px);
 }
 .jfaq-fc {
   position: relative;

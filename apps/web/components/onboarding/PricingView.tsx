@@ -151,7 +151,7 @@ export function PricingView({
           <span className="po-grad">start and run</span> your company.
         </h1>
         <p>
-          Start your company stress-free with Start and Juris One, everything
+          Start your company stress-free with Start and Bizz2US One, everything
           you need to start, grow and stay compliant, for a fraction of the
           cost.
         </p>
@@ -190,7 +190,7 @@ export function PricingView({
           </div>
           <div className="po-plan po-one">
             <span className="po-badge po-badge-v">◆ NEW · Best value</span>
-            <h3>Juris One</h3>
+            <h3>Bizz2US One</h3>
             <div className="po-sub">
               All the tools you need to run your company from day one.
             </div>
@@ -212,7 +212,7 @@ export function PricingView({
                 : `Monthly · Billed yearly at ${usd(one.yearlyCents)}`}
             </div>
             <div
-              aria-label="Juris One billing"
+              aria-label="Bizz2US One billing"
               className="po-bill"
               role="group"
             >
@@ -239,7 +239,7 @@ export function PricingView({
             <div>
               <StartLink
                 href={`/start?plan=one&billing=${oneBill}`}
-                label="Start with Juris One"
+                label="Start with Bizz2US One"
                 plan={`one:${oneBill}`}
               />
             </div>
@@ -294,7 +294,7 @@ export function PricingView({
           </div>
           <div className="po-pill-save">
             <i />
-            Save up to {usd(P.oneSavesUpToCents)} a year with Juris One
+            Save up to {usd(P.oneSavesUpToCents)} a year with Bizz2US One
           </div>
         </div>
 
@@ -444,7 +444,7 @@ export function PricingView({
       </section>
 
       <div className="po-cta-band">
-        <h2>Get started with Juris Consultants USA</h2>
+        <h2>Get started with Bizz2US</h2>
         <p>
           Start, grow and manage your business. We are with you at each step of
           the way.

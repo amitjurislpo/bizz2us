@@ -91,7 +91,7 @@ export async function POST(request: Request) {
 
   const message = {
     to: email,
-    subject: "Your Juris Consultants USA sign-in code",
+    subject: "Your Bizz2US sign-in code",
     text: `Your sign-in code is ${code}. It expires in 10 minutes.`,
   };
   const apiKey = process.env.RESEND_API_KEY;

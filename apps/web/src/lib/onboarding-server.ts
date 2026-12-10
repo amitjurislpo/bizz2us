@@ -11,7 +11,7 @@ import {
 import { Prisma, prisma } from "@juris/db";
 import { cookies } from "next/headers";
 
-export const DRAFT_COOKIE = "juris_onboarding";
+export const DRAFT_COOKIE = "bizz2us_onboarding";
 const DRAFT_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
 
 /** Order tags used by this flow. */
@@ -249,7 +249,7 @@ export async function payOrderWithMock(
 
 /**
  * Registered agent state of a company formed through the Start plan:
- * "not-required" (Juris One or older orders), "paid", or "missing".
+ * "not-required" (Bizz2US One or older orders), "paid", or "missing".
  */
 export async function registeredAgentStatus(
   companyId: string,

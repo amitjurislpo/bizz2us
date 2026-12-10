@@ -7,7 +7,7 @@ import { customerTimeZone } from "../../../../src/lib/portal-server";
 import { kycStatusInfo, orderRef } from "../../../../src/lib/portal";
 import { KycUpload } from "../kyc-upload";
 
-export const metadata = { title: "Documents | Juris Consultants USA" };
+export const metadata = { title: "Documents | Bizz2US" };
 
 const NON_DRAFT = [
   "PAID",

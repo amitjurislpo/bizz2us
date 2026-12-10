@@ -15,7 +15,7 @@ import { customerTimeZone } from "../../../../../src/lib/portal-server";
 import { PayButton } from "../../pay-button";
 import { CrumbLabel } from "@juris/ui";
 
-export const metadata = { title: "Order | Juris Consultants USA" };
+export const metadata = { title: "Order | Bizz2US" };
 
 export default async function OrderPage({
   params,

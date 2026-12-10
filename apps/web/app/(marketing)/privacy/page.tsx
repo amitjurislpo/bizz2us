@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { LegalDoc } from "../../../components/marketing/LegalDoc";
 
 export const metadata: Metadata = {
-  title: "Privacy policy | Juris Consultants USA",
+  title: "Privacy policy | Bizz2US",
   description:
-    "What information Juris Consultants USA collects, how we use it and how we protect it.",
+    "What information Bizz2US collects, how we use it and how we protect it.",
 };
 
 export default function PrivacyPage() {

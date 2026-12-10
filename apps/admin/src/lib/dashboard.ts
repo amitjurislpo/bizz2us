@@ -259,8 +259,8 @@ export function ordersByState(
 
 const SERVICE_SHORT: Record<string, string> = {
   "start-plan": "Start",
-  "juris-one": "Juris One",
-  "juris-one-monthly": "Juris One",
+  "bizz2us-one": "Bizz2US One",
+  "bizz2us-one-monthly": "Bizz2US One",
   ein: "EIN",
   "registered-agent": "Agent",
   "expert-call": "Expert",

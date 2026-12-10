@@ -1,5 +1,5 @@
 /**
- * Illustrative sample articles shown on /blogs while the real blog is not connected.
+ * Articles shown on /blogs while the full blog is not connected.
  * On the live site /blogs is served from the existing blog (see BLOG_ORIGIN in
  * src/lib/links.ts), and these samples are not shown. General information only,
  * not legal or tax advice.
@@ -45,6 +45,13 @@ export const SAMPLE_POSTS: SamplePost[] = [
         ],
       },
       {
+        heading: "Costs and ongoing filings",
+        paragraphs: [
+          "Both structures have yearly obligations. Most states ask for an annual report or fee, and the amount depends on the state you choose. A C-Corp usually has more formal upkeep as well, such as bylaws, a board, shareholder records and meeting minutes.",
+          "Delaware and Wyoming are popular choices for founders outside the US, and the state you pick affects filing fees and yearly costs. It is worth comparing these before you form.",
+        ],
+      },
+      {
         heading: "Before you decide",
         paragraphs: [
           "Tax treatment depends on your country of residence as well as US rules, so speak to a qualified tax professional before you commit. Our team can walk you through the options and the filings each one needs.",
@@ -77,10 +84,22 @@ export const SAMPLE_POSTS: SamplePost[] = [
         ],
       },
       {
+        heading: "What you need to apply",
+        paragraphs: [
+          "Have these ready: the company's exact legal name, the state and date of formation, the type of entity, your business address and details of the responsible party, which is the person who owns or controls the company.",
+        ],
+      },
+      {
         heading: "Applying without an SSN",
         paragraphs: [
           "Founders who do not have a US Social Security Number can still get an EIN, but the process is usually done by submitting a form rather than through the instant online application. Timing can vary and may take several weeks, so apply early if a bank or platform is waiting on it.",
           "Details in the application, such as the company name and the responsible party, must match your formation documents. Mistakes are a common cause of delay.",
+        ],
+      },
+      {
+        heading: "Once you have it",
+        paragraphs: [
+          "Keep the confirmation letter the IRS sends you. Banks and payment platforms often ask for it when you open an account, so store a copy with your formation documents.",
         ],
       },
     ],
@@ -110,9 +129,21 @@ export const SAMPLE_POSTS: SamplePost[] = [
         ],
       },
       {
+        heading: "What they do not do",
+        paragraphs: [
+          "A registered agent is not a business address for marketing or a substitute for filing your annual reports. They receive and forward official documents, while the filings that keep your company in good standing still need to be completed on time.",
+        ],
+      },
+      {
         heading: "Why founders outside the US use a service",
         paragraphs: [
           "The agent must be available at the address during business hours, which is hard to do from another country. A registered agent service keeps your documents safe, forwards them to you, and keeps your company's details on file with the state.",
+        ],
+      },
+      {
+        heading: "Choosing an agent",
+        paragraphs: [
+          "Look for an agent with an address in the state where your company is formed, a clear way to receive scans or forwarded copies quickly, and a simple process to change agents later if you need to.",
         ],
       },
     ],

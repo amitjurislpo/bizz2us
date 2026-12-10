@@ -12,7 +12,7 @@ import {
 import { loadPricingCatalog } from "../../../../src/lib/pricing-server";
 
 export const metadata: Metadata = {
-  title: "Checkout | Juris Consultants USA",
+  title: "Checkout | Bizz2US",
   robots: { index: false },
 };
 export const dynamic = "force-dynamic";

@@ -13,7 +13,7 @@ import { orderRef } from "../../../../src/lib/portal";
 import { loadPricingCatalog } from "../../../../src/lib/pricing-server";
 
 export const metadata: Metadata = {
-  title: "Payment successful | Juris Consultants USA",
+  title: "Payment successful | Bizz2US",
   robots: { index: false },
 };
 export const dynamic = "force-dynamic";
@@ -92,7 +92,7 @@ export default async function Page({
   const methodLabel = (raw?.method ?? "Card") as keyof typeof METHODS;
   const isOne = order.tags.includes(TAG_PLAN_ONE);
   const planLabel = isOne
-    ? `Juris One · ${order.tags.includes("billing:once") ? "Pay once" : "Monthly"}`
+    ? `Bizz2US One · ${order.tags.includes("billing:once") ? "Pay once" : "Monthly"}`
     : "Start";
   const ra = isOne
     ? "included"

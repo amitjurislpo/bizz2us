@@ -11,7 +11,7 @@ declare global {
 
 /**
  * Funnel tracking: pushes to window.dataLayer (picked up by GTM/GA when it is added later) and
- * fires a "juris:funnel" DOM event. Nothing is sent anywhere else.
+ * fires a "bizz2us:funnel" DOM event. Nothing is sent anywhere else.
  */
 export function track(
   name: FunnelEventName,
@@ -19,8 +19,8 @@ export function track(
 ): void {
   if (typeof window === "undefined") return;
   const event = createFunnelEvent(name, props);
-  window.dataLayer?.push({ event: `juris_${name}`, ...props });
-  window.dispatchEvent(new CustomEvent("juris:funnel", { detail: event }));
+  window.dataLayer?.push({ event: `bizz2us_${name}`, ...props });
+  window.dispatchEvent(new CustomEvent("bizz2us:funnel", { detail: event }));
   if (process.env.NODE_ENV === "development") {
     console.debug("[funnel]", event.name, event.props);
   }

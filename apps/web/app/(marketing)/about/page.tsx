@@ -5,9 +5,9 @@ import "./about.css";
 import { ABOUT_CONFIRMED } from "./confirmed";
 
 export const metadata: Metadata = {
-  title: "About Juris Consultants USA | US Company Formation Team",
+  title: "About Bizz2US | US Company Formation Team",
   description:
-    "Meet the in-house team behind Juris Consultants USA. 7+ years in corporate and secretarial work, now helping founders form and run US companies.",
+    "Meet the in-house team behind Bizz2US. 7+ years in corporate and secretarial work, now helping founders form and run US companies.",
 };
 
 /** Keeps a <!--if:cN-->…<!--/if--> block only when that item is confirmed. */
