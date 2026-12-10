@@ -4,7 +4,7 @@ import "@juris/ui/styles.css";
 import "./admin.css";
 
 export const metadata: Metadata = {
-  title: "Juris Consultants USA Admin",
+  title: "Bizz2US Admin",
   robots: { index: false, follow: false },
 };
 

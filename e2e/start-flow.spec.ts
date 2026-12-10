@@ -119,15 +119,15 @@ test("skipping the registered agent shows 'Action needed' in the dashboard", asy
   ).toBeVisible();
 });
 
-test("Juris One pay-once total is $1,999", async ({ page }) => {
+test("Bizz2US One pay-once total is $1,999", async ({ page }) => {
   await page.goto("/pricing");
   await page.getByRole("button", { name: /Pay once/ }).click();
-  await page.getByRole("link", { name: "Start with Juris One" }).click();
+  await page.getByRole("link", { name: "Start with Bizz2US One" }).click();
   await page.waitForURL("**/start**");
   await onboard(page, uniqueEmail("one"));
 
   const summary = page.getByTestId("order-summary");
-  await expect(summary).toContainText("Juris One · 12 months · LLC · Delaware");
+  await expect(summary).toContainText("Bizz2US One · 12 months · LLC · Delaware");
   await expect(summary).toContainText("$2,388");
   await expect(summary).toContainText("Pay-once saving");
   await expect(summary).toContainText("−$389");

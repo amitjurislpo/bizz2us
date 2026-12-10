@@ -114,7 +114,7 @@ export function Success({
           </span>
           <h2>Registered agent: included in your plan ✓</h2>
           <p>
-            Juris One includes a registered agent in {order.stateLabel} for 12
+            Bizz2US One includes a registered agent in {order.stateLabel} for 12
             months, so we can file your company right away.
           </p>
         </div>

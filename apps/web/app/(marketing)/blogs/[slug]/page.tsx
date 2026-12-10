@@ -17,7 +17,7 @@ export async function generateMetadata({
   const post = getSamplePost((await params).slug);
   if (!post) return {};
   return {
-    title: `${post.title} | Juris Consultants USA`,
+    title: `${post.title} | Bizz2US`,
     description: post.summary,
     robots: { index: false, follow: true },
   };
@@ -32,17 +32,18 @@ export default async function BlogPostPage({
   if (!post) notFound();
 
   return (
-    <main id="app" data-page="misc" className="subpage blog-page">
+    <main id="app" data-page="blogs" className="subpage blog-page">
       <div className="page-container">
+        <p style={{ marginBottom: 18 }}>
+          <Link className="btn btn-outline btn-sm" href="/blogs">
+            ← Back
+          </Link>
+        </p>
         <div className="sec-head">
           <span className="eyebrow">{post.category}</span>
           <h1 style={{ fontSize: "clamp(30px,4vw,46px)" }}>{post.title}</h1>
           <p>{post.summary}</p>
         </div>
-        <aside className="sample-note" role="note">
-          <strong>Illustrative sample article.</strong> When the website goes
-          live, this page will show our existing blog instead.
-        </aside>
         <article className="legal-doc">
           <p className="small-note">{post.readMinutes} min read</p>
           {post.sections.map((s) => (
@@ -57,10 +58,24 @@ export default async function BlogPostPage({
             General information only, not legal or tax advice.
           </p>
           <p>
-            Related: <Link href={post.service.href}>{post.service.label}</Link>{" "}
-            · <Link href="/blogs">Back to all articles</Link>
+            Related service:{" "}
+            <Link href={post.service.href}>{post.service.label}</Link> ·{" "}
+            <Link href="/blogs">Back to all articles</Link>
           </p>
         </article>
+        <h2 className="related-title">Related articles</h2>
+        <div className="grid g3 sample-grid">
+          {SAMPLE_POSTS.filter((p) => p.slug !== post.slug).map((p) => (
+            <article className="card sample-card" key={p.slug}>
+              <span className="eyebrow">{p.category}</span>
+              <h3>
+                <Link href={`/blogs/${p.slug}`}>{p.title}</Link>
+              </h3>
+              <p>{p.summary}</p>
+              <span className="small-note">{p.readMinutes} min read</span>
+            </article>
+          ))}
+        </div>
       </div>
     </main>
   );

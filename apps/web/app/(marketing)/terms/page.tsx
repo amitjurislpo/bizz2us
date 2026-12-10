@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { LegalDoc } from "../../../components/marketing/LegalDoc";
 
 export const metadata: Metadata = {
-  title: "Terms & Conditions | Juris Consultants USA",
+  title: "Terms & Conditions | Bizz2US",
   description:
-    "The terms that apply when you use the Juris Consultants USA website and services.",
+    "The terms that apply when you use the Bizz2US website and services.",
 };
 
 export default function TermsPage() {
@@ -17,7 +17,7 @@ export default function TermsPage() {
           heading: "Who we are and what we do",
           body: (
             <p>
-              Juris Consultants USA (“we”, “us”) helps founders around the world
+              Bizz2US (“we”, “us”) helps founders around the world
               form and run companies in the United States. Our services include
               company formation, EIN and tax registration support, registered
               agent, virtual address and mailbox, bank account assistance,

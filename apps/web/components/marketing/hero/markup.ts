@@ -97,7 +97,7 @@ export function heroBridgeMarkup(): string {
   s += label(509, 456, "USA");
 
   // Message above the bridge
-  s += `<text x="275" y="200" text-anchor="middle" class="hb-brand">JURIS CONSULTANTS USA</text><text x="275" y="224" text-anchor="middle" class="hb-message">Your bridge to a US business, from anywhere</text>`;
+  s += `<text x="275" y="200" text-anchor="middle" class="hb-brand">BIZZ2US</text><text x="275" y="224" text-anchor="middle" class="hb-message">Your bridge to a US business, from anywhere</text>`;
 
   // Suspension bridge: deck, towers, main cable, hangers
   s += `<path d="M150 380 H400" stroke="#7DD3FC" stroke-width="5"/><path d="M200 380V250M350 380V250" stroke="#E0F2FE" stroke-width="5"/><path d="M150 330 Q200 250 200 250 Q275 340 350 250 Q350 250 400 330" fill="none" stroke="#E0F2FE" stroke-width="2"/>`;
@@ -109,5 +109,5 @@ export function heroBridgeMarkup(): string {
 
   s += HERO_BUSINESS_TYPES.map(chip).join("");
 
-  return `<svg class="hb-svg" id="hbSvg" viewBox="10 130 612 340" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${s}</svg><p class="hb-sr">Juris Consultants USA: your bridge to a US business, from anywhere. Founders from any country forming US companies across e-commerce, import-export, staffing, IT and SaaS, and logistics</p>`;
+  return `<svg class="hb-svg" id="hbSvg" viewBox="10 130 612 340" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${s}</svg><p class="hb-sr">Bizz2US: your bridge to a US business, from anywhere. Founders from any country forming US companies across e-commerce, import-export, staffing, IT and SaaS, and logistics</p>`;
 }

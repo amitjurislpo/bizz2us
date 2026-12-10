@@ -12,7 +12,7 @@ import { loadPricingCatalog } from "../../../src/lib/pricing-server";
 import { bankHelpUnlockedFor } from "../../../src/lib/portal-server";
 
 export const metadata: Metadata = {
-  title: "Start your US company | Juris Consultants USA",
+  title: "Start your US company | Bizz2US",
   description:
     "Tell us about your business, pick a state and name, create your account and pay securely. About 2 minutes.",
 };

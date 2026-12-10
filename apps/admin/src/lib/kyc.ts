@@ -91,7 +91,7 @@ export function rejectionEmail(input: {
       "",
       "Please sign in to your dashboard, open KYC & Documents and upload a corrected file.",
       "",
-      "Juris Consultants USA",
+      "Bizz2US",
     ].join("\n"),
   };
 }

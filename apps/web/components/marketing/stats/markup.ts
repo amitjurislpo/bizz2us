@@ -1,5 +1,5 @@
 /**
- * Home "Juris in numbers" stat cards: border-trace front, icon back, 3D flip in.
+ * Home "Bizz2US in numbers" stat cards: border-trace front, icon back, 3D flip in.
  * Source of truth: docs/design/final/Stats_Section_FINAL_BorderTrace_Flip.html.
  * The server HTML carries the final numbers (SEO, no-JS, reduced motion);
  * StatsFlipEnhancer.tsx resets them to 0 and counts up when the cards scroll in.
@@ -43,7 +43,7 @@ export const STATS = [
     to: 7,
     dec: 0,
     suffix: "+ years",
-    label: "of Juris Consultants India in corporate & secretarial work",
+    label: "of experience in corporate & secretarial work",
     icon: ICONS.calendar,
     backTitle: "Years of experience",
     backText: "Corporate & secretarial expertise",
@@ -90,5 +90,5 @@ export function statsMarkup(variant: "home" | "about" = "home"): string {
       );
     })
     .join("");
-  return `<div class="js-stats${variant === "about" ? " js-three" : ""}" id="jsStats" aria-label="Juris Consultants USA in numbers">${cards}</div>`;
+  return `<div class="js-stats${variant === "about" ? " js-three" : ""}" id="jsStats" aria-label="Bizz2US in numbers">${cards}</div>`;
 }

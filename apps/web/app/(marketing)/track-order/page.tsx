@@ -5,7 +5,7 @@ import { FinalPage } from "../../../components/marketing/final/Shell";
 import { FINAL_PAGES } from "../../../components/marketing/final/generated";
 
 export const metadata: Metadata = {
-  title: "Track your order | Juris Consultants USA",
+  title: "Track your order | Bizz2US",
   description: "See live progress for your US company formation.",
   robots: { index: false },
 };

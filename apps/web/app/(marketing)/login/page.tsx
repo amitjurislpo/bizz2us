@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AuthScreen } from "./AuthScreen";
 
 export const metadata: Metadata = {
-  title: "Log in | Juris Consultants USA",
+  title: "Log in | Bizz2US",
   description: "Log in to see your orders, company details and documents.",
   robots: { index: false },
 };

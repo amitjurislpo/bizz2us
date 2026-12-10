@@ -66,7 +66,7 @@ export function deliverableEmail(input: {
       `Your ${input.type} for order ${orderRef(input.orderId)} is ready.`,
       "Sign in to your dashboard and open My documents to download it.",
       "",
-      "Juris Consultants USA",
+      "Bizz2US",
     ].join("\n"),
   };
 }

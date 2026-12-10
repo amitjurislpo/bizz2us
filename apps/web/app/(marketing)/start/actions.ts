@@ -89,7 +89,7 @@ async function sendVerifyEmail(email: string, name: string): Promise<void> {
   await sendLoggedEmail({
     to: email,
     template: "verify-email",
-    subject: "Confirm your email for Juris Consultants USA",
+    subject: "Confirm your email for Bizz2US",
     text: [
       `Hello ${name},`,
       "",

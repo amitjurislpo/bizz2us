@@ -32,7 +32,7 @@ export const generalFaqs: FaqItem[] = [
     question: "Do you help with EIN and bank account setup?",
     short: "Yes, we help with both",
     answer:
-      "Yes. EIN setup and help opening a US business bank account are included in both Start and Juris One.",
+      "Yes. EIN setup and help opening a US business bank account are included in both Start and Bizz2US One.",
     draft: true,
   },
   {

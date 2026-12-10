@@ -198,7 +198,7 @@ const HEROES=[
  <section class="hero h8" ${id} data-chg="2" style="padding:90px 0 60px"><div class="container">
   <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:48px;align-items:end">
    <h1>Go global.<br><em>Stay home.</em></h1>
-   <div style="display:flex;flex-direction:column;gap:18px"><p class="lead" style="font-size:18px">US company formation, EIN, banking and compliance for founders worldwide — by the team behind Juris Consultants India.</p>
+   <div style="display:flex;flex-direction:column;gap:18px"><p class="lead" style="font-size:18px">US company formation, EIN, banking and compliance for founders worldwide — by the Bizz2US team.</p>
    <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-primary btn-lg" href="#/start">Launch Your Company</a><a class="btn btn-outline btn-lg" href="#/pricing">Pricing</a></div></div>
   </div>
   <div class="h8-stats"><div><b>$249</b><span class="muted">LLC + state fee</span></div><div><b>~7 days</b><span class="muted">to form your company</span></div><div><b>9</b><span class="muted">US states</span></div><div><b class="ph">[X]+</b><span class="muted">companies formed</span></div></div>
@@ -220,7 +220,7 @@ const HEROES=[
     <p class="lead">Indian experts guide you on structure, state, EIN and banking — in Hindi or English, during your day.</p>
     <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-primary btn-lg" href="#/start">Launch Your Company</a><a class="btn btn-outline btn-lg" href="https://wa.me/919999630777" target="_blank" rel="noopener">Chat on WhatsApp</a></div>
   </div>
-  <div class="phone"><div class="top"><span class="av">JC</span><div><b style="font-size:15px">Juris Consultants USA</b><div style="font-size:12px;color:#8696A0">Expert · online</div></div></div>
+  <div class="phone"><div class="top"><span class="av">B2</span><div><b style="font-size:15px">Bizz2US</b><div style="font-size:12px;color:#8696A0">Expert · online</div></div></div>
    <div class="msgs">
     <div class="bub me" style="animation-delay:.2s">Hi! Can I form a US LLC while living in Pune?<small>10:02</small></div>
     <div class="bub them" style="animation-delay:1s">Yes 🙂 Most founders choose a Wyoming LLC. It takes ~7 business days.<small>10:03</small></div>
@@ -265,7 +265,7 @@ const LAYOUTS=[...LAYOUTS_OLD.map((l,i)=>({n:l[0],d:l[1],cls:'L'+(i+1)})),
 
 /* ================= v3: RECOMMENDATIONS ================= */
 const RECS={
- theme:[[19,'Our brand blue and Juris logo, but dark and futuristic. Keeps continuity with Juris Consultants India while feeling premium and modern.'],
+ theme:[[19,'Our brand blue and Bizz2US logo, but dark and futuristic. Keeps continuity with the Bizz2US brand while feeling premium and modern.'],
         [10,'The most futuristic look: deep black with electric-blue glow — feels like a modern fintech (Stripe / Mercury style).'],
         [12,'Black & gold = luxury consultancy. Best if management wants “premium advisory” more than “tech startup”.']],
  hero:[[11,'Rotating globe with a live India → USA flight arc tells our whole story in one look. Futuristic, premium and memorable.'],
@@ -377,7 +377,7 @@ const PLANE_SVG=`<svg class="plane" viewBox="0 0 440 300" aria-hidden="true" sty
  <path d="M96 139 L380 139" stroke="#fff" stroke-opacity=".9" stroke-width="3" stroke-linecap="round"/>
  <path d="M404 143 Q419 146 422 150 Q419 154 404 157 Q408 150 404 143 Z" fill="#1E293B"/>
  <rect x="120" y="153" width="230" height="4" rx="2" style="fill:var(--blue)"/>
- <text x="170" y="167" font-size="10" font-weight="800" fill="#7C8AA3" font-family="Inter,sans-serif" letter-spacing="2.5">JURIS · USA</text></svg>`;
+ <text x="170" y="167" font-size="10" font-weight="800" fill="#7C8AA3" font-family="Inter,sans-serif" letter-spacing="2.5">BIZZ2US</text></svg>`;
 function flyHTML(){const far=[[4,10,260],[30,4,220],[58,16,300],[84,6,240],[16,34,200],[70,40,230]],mid=[[-6,56,520,1.1],[40,66,560,1.3],[78,52,500,1]],fr=[[12,70,820,2.1],[64,-12,700,2.5]];return `<section class="fly m${ANIM.f}" id="fly" data-chg="23">${flyExtrasHTML()}
  <div class="stars"></div><div class="moon"></div>
  ${far.map((c,i)=>`<div class="cloud far" data-t="${i%4}" data-s=".45" style="left:${c[0]}%;top:${c[1]}%;width:${c[2]}px;height:${c[2]*.48}px"></div>`).join('')}
@@ -411,7 +411,7 @@ addEventListener('resize',fxUpdate);
 (function(){if(matchMedia('(pointer:coarse)').matches)return;const ring=document.createElement('div'),dot=document.createElement('div');ring.className='cur-ring';dot.className='cur-dot';document.body.append(ring,dot);
  let x=-100,y=-100,rx=-100,ry=-100;addEventListener('pointermove',e=>{x=e.clientX;y=e.clientY;dot.style.transform=`translate(${x}px,${y}px)`;
   if(document.body.classList.contains('L17')){const c=e.target.closest&&e.target.closest('.card,.stat');if(c){const r=c.getBoundingClientRect();c.style.setProperty('--mx',(x-r.left)+'px');c.style.setProperty('--my',(y-r.top)+'px');}}});
- addEventListener('pointerover',e=>{ring.classList.toggle('big',!!(e.target.closest&&e.target.closest('a,button,select,label,input,.card')));});
+ let bigT=0;addEventListener('pointerover',e=>{const hit=e.target.closest&&e.target.closest('a,button:not(:disabled),select,label,input,.card');clearTimeout(bigT);/* stays big for a moment after leaving, so a mouse jittering on an edge never makes the ring blink */if(hit)ring.classList.add('big');else bigT=setTimeout(()=>ring.classList.remove('big'),220);});
  (function loop(){rx+=(x-rx)*.18;ry+=(y-ry)*.18;ring.style.transform=`translate(${rx}px,${ry}px)`;requestAnimationFrame(loop);})();})();
 
 /* ================= v3: HERO ENGINES ================= */
@@ -426,7 +426,7 @@ function startNet(cv){if(cv.dataset.on)return;cv.dataset.on=1;const ctx=cv.getCo
   for(let i=0;i<ps.length;i++){const a=ps[i];for(let j=i+1;j<ps.length;j++){const b=ps[j],d=(a.x-b.x)**2+(a.y-b.y)**2;if(d<16900){ctx.globalAlpha=(1-d/16900)*.4;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}
    const d=(a.x-m.x)**2+(a.y-m.y)**2;if(d<40000){ctx.globalAlpha=(1-d/40000)*.9;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(m.x,m.y);ctx.stroke();}}
   ctx.globalAlpha=.9;for(const p of ps){ctx.beginPath();ctx.arc(p.x,p.y,1.8,0,7);ctx.fill();}ctx.globalAlpha=1;})();}
-function startTyper(pre){if(pre.dataset.on)return;pre.dataset.on=1;const L=[['cm','$ juris launch --name "Sharma Tech" --type LLC --state WY'],['dim','› Checking name availability…'],['ok','  ✓ Name looks available'],['dim','› Preparing articles of organization…'],['ok','  ✓ Ready for filing'],['dim','› Filing with the State of Wyoming…'],['ok','  ✓ Filed · ~7 business days'],['dim','› EIN application with the IRS… [timeline to confirm]'],['cm','  Total: $249 + $103.75 state fee = $352.75'],['ok','✓ Your US company is on its way 🚀']];
+function startTyper(pre){if(pre.dataset.on)return;pre.dataset.on=1;const L=[['cm','$ bizz2us launch --name "Sharma Tech" --type LLC --state WY'],['dim','› Checking name availability…'],['ok','  ✓ Name looks available'],['dim','› Preparing articles of organization…'],['ok','  ✓ Ready for filing'],['dim','› Filing with the State of Wyoming…'],['ok','  ✓ Filed · ~7 business days'],['dim','› EIN application with the IRS… [timeline to confirm]'],['cm','  Total: $249 + $103.75 state fee = $352.75'],['ok','✓ Your US company is on its way 🚀']];
  let li=0,ci=0,html='';const caret='<span class="caret"></span>';
  (function step(){if(!pre.isConnected)return;if(li>=L.length){setTimeout(()=>{li=0;ci=0;html='';step();},3500);return;}const [c,t]=L[li];ci++;pre.innerHTML=html+`<span class="${c}">${esc(t.slice(0,ci))}</span>`+caret;
   if(ci>=t.length){html+=`<span class="${c}">${esc(t)}</span>\n`;li++;ci=0;setTimeout(step,c==='dim'?450:200);}else setTimeout(step,c==='cm'?26:12);})();}
@@ -625,7 +625,7 @@ const qb=(a,c,b,t)=>[(1-t)*(1-t)*a[0]+2*(1-t)*t*c[0]+t*t*b[0],(1-t)*(1-t)*a[1]+2
 
 /* ---------- Plane option 4: paper plane, option 5: map flight ---------- */
 const PAPER_PATH='M-60 390 C 200 400, 300 120, 470 170 S 640 430, 780 300 C 860 225, 930 180, 880 130 C 830 85, 760 150, 810 205 C 880 280, 1010 120, 1280 80';
-const BOARD=[['JC-001','DEL','NEW YORK','Sharma Tech LLC'],['JC-002','BOM','WYOMING','Patel Exports LLC'],['JC-003','BLR','DELAWARE','Rao Labs Inc.'],['JC-004','HYD','TEXAS','Mehta Retail LLC']];
+const BOARD=[['B2-001','DEL','NEW YORK','Sharma Tech LLC'],['B2-002','BOM','WYOMING','Patel Exports LLC'],['B2-003','BLR','DELAWARE','Rao Labs Inc.'],['B2-004','HYD','TEXAS','Mehta Retail LLC']];
 function flyExtrasHTML(){const F=ANIM.f;let h='';
  if(F===3)h=`<svg class="pp-svg" viewBox="0 0 1200 500" preserveAspectRatio="none" aria-hidden="true"><path d="${PAPER_PATH}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="2" stroke-dasharray="4 10" vector-effect="non-scaling-stroke"/><path id="ppTrail" d="${PAPER_PATH}" fill="none" style="stroke:var(--on-dark-accent)" stroke-width="2.6" stroke-linecap="round"/></svg>
  <div class="pplane" id="ppPlane"><svg viewBox="0 0 64 40" aria-hidden="true"><path d="M2 21 L62 3 L24 25 Z" fill="#FFFFFF"/><path d="M24 25 L62 3 L32 38 Z" fill="#CBD5E1"/><path d="M24 25 L32 38 L27 27 Z" fill="#94A3B8"/></svg></div>`;
@@ -634,9 +634,9 @@ function flyExtrasHTML(){const F=ANIM.f;let h='';
  if(F===5)h=`<div class="rain"></div><div class="flash"></div>`;
  if(F===6)h=`<div class="sun"></div><div class="synth"></div>`;
  if(F===7)h=`<div class="runway"><span>RUNWAY · NEW DELHI</span></div>`;
- if(F===8)h=`<div class="bpass"><div class="bp-main"><div class="bp-top"><b>JURIS AIR</b><span>BOARDING PASS</span></div>
+ if(F===8)h=`<div class="bpass"><div class="bp-main"><div class="bp-top"><b>BIZZ2US AIR</b><span>BOARDING PASS</span></div>
   <div class="bp-route"><div><small>FROM</small><b>DEL</b><span>New Delhi, India</span></div><div class="bp-line"><i id="bpPlane">${PLANE_ICON}</i></div><div style="text-align:right"><small>TO</small><b>USA</b><span>Your US company</span></div></div>
-  <div class="bp-info"><div><small>PASSENGER</small><b>Your Company LLC</b></div><div><small>FLIGHT</small><b>JC-001</b></div><div><small>GATE</small><b>WY / DE</b></div><div><small>STATUS</small><b id="bpStatus">BOARDING</b></div></div></div>
+  <div class="bp-info"><div><small>PASSENGER</small><b>Your Company LLC</b></div><div><small>FLIGHT</small><b>B2-001</b></div><div><small>GATE</small><b>WY / DE</b></div><div><small>STATUS</small><b id="bpStatus">BOARDING</b></div></div></div>
   <div class="bp-stub"><small>ARRIVAL</small><b>~7</b><span>business days</span><div class="bp-stamp" id="bpStamp">FORMED ✓</div></div></div>`;
  if(F===9)h=`<div class="fboard"><div class="fb-head"><span>✈ DEPARTURES · WORLD → USA</span><span id="fbClock">00:00 IST</span></div>
   <div class="fb-row fb-th"><span>FLIGHT</span><span>FROM</span><span>TO</span><span>COMPANY</span><span>STATUS</span></div>
@@ -667,7 +667,7 @@ function startFlyMap(cv){if(cv.dataset.on)return;cv.dataset.on=1;const ctx=cv.ge
   [[A,c2,'INDIA'],[B,c1,'USA']].forEach(([s,cc,l])=>{const ph=(now*.8)%1;ctx.fillStyle=rgba(cc,1);ctx.beginPath();ctx.arc(s[0],s[1],5,0,7);ctx.fill();ctx.strokeStyle=rgba(cc,.8*(1-ph));ctx.beginPath();ctx.arc(s[0],s[1],6+ph*22,0,7);ctx.stroke();
    ctx.font='800 15px Inter,system-ui,sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(l,s[0],s[1]+30);});
   const q=qb(A,C,B,t),q2=qb(A,C,B,Math.min(1,t+.01));drawPlaneGlyph(ctx,q[0],q[1],t>=1?0:Math.atan2(q2[1]-q[1],q2[0]-q[0]),1.9,'#fff');
-  ctx.font='700 12px ui-monospace,Menlo,monospace';ctx.textAlign='left';ctx.fillStyle=rgba(c1,.9);ctx.fillText(`FLIGHT JC-001 · ${Math.round(t*100)}% · ${t>=1?'LANDED ✓':'EN ROUTE'}`,mx,H-24);
+  ctx.font='700 12px ui-monospace,Menlo,monospace';ctx.textAlign='left';ctx.fillStyle=rgba(c1,.9);ctx.fillText(`FLIGHT B2-001 · ${Math.round(t*100)}% · ${t>=1?'LANDED ✓':'EN ROUTE'}`,mx,H-24);
  })();}
 
 function fx3(root){$$('#lboard',root).forEach(startLiveBoard);const fl=$('#fly',root);if(fl){$$('.fly-map',fl).forEach(startFlyMap);flyExtrasUpdate();}
@@ -689,7 +689,7 @@ const LB_CO=['Nova Labs','Kite Exports','Bluepeak Retail','Saffron Foods','Orbit
 const LB_ST=['CHECK-IN','BOARDING','IN FLIGHT','LANDED ✓'];
 const lbPick=a=>a[Math.floor(Math.random()*a.length)];
 let lbSeq=100+Math.floor(Math.random()*400);
-const lbNew=(st)=>{const f=lbPick(LB_FROM),co=lbPick(LB_CO);return {fl:'JC-'+(lbSeq++),from:f[0]+' · '+f[1],to:lbPick(LB_TO),co:co+(Math.random()<.7?' LLC':' Inc.'),st:st};};
+const lbNew=(st)=>{const f=lbPick(LB_FROM),co=lbPick(LB_CO);return {fl:'B2-'+(lbSeq++),from:f[0]+' · '+f[1],to:lbPick(LB_TO),co:co+(Math.random()<.7?' LLC':' Inc.'),st:st};};
 function liveBoardHTML(){return `<section class="lboard-sec" id="lboard" data-ghost="LIVE"><div class="container">
  <div class="sec-head" style="margin-bottom:26px"><span class="eyebrow">Live from around the world</span><h2>Founders everywhere are landing in the USA</h2></div>
  <div class="fboard lboard"><div class="fb-head"><span>✈ DEPARTURES · WORLD → USA</span><span id="lbClock">--:-- ET</span></div>
@@ -991,6 +991,7 @@ fetch('/api/catalog',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>n
   if(j&&location.pathname===p.split('?')[0]){const el=document.getElementById(j);if(el)el.scrollIntoView({behavior:'smooth'});return;}location.href=p+(j?'#'+j:'');});
  window.addEventListener('hashchange',()=>{if(location.hash.indexOf('#/')===0){const p=toPath(location.hash);if(p){history.replaceState(null,'',location.pathname+location.search);location.href=p;}}});
  $$('.menu > a').forEach(a=>a.classList.toggle('active',a.dataset.nav===page));
+ $$('.menu > .dd > button').forEach(b=>b.classList.toggle('active',page==='services'||page==='service'));
  bindPage(page,arg);observe();fxUpdate();fx2(document);
 });
 

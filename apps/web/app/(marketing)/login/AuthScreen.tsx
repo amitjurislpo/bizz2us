@@ -26,7 +26,7 @@ export function AuthScreen({
         style={{ minHeight: "70vh", paddingTop: 0 }}
       >
         <div className="auth-wrap" style={{ paddingTop: 28 }}>
-          <h1>{signup ? "Create your account" : "Your Juris account"}</h1>
+          <h1>{signup ? "Create your account" : "Your Bizz2US account"}</h1>
           <p className="muted" style={{ marginBottom: 20 }}>
             {signup
               ? "Sign up with your email or Google. It takes less than a minute."

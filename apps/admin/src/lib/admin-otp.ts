@@ -89,7 +89,7 @@ export async function issueAdminOtp(
   });
   await emailAdapter().send({
     to: email.trim().toLowerCase(),
-    subject: `Your Juris admin ${PURPOSE_TEXT[purpose]}`,
+    subject: `Your Bizz2US admin ${PURPOSE_TEXT[purpose]}`,
     text: `Your ${PURPOSE_TEXT[purpose]} is ${code}. It expires in 10 minutes. If you did not ask for it, ignore this email and tell your super admin.`,
   });
   return true;

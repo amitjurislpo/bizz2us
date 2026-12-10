@@ -489,7 +489,6 @@
   min-width: 0;
 }
 .jd .d-card:hover {
-  transform: translateY(-4px);
   border-color: rgba(59, 130, 246, 0.45);
   box-shadow: 0 22px 50px rgba(59, 130, 246, 0.18);
 }
@@ -583,7 +582,6 @@
   white-space: nowrap;
 }
 .jd .d-btn:hover {
-  transform: translateY(-2px);
   box-shadow: 0 14px 34px rgba(34, 211, 238, 0.35);
 }
 .jd .d-btn.d-gh {

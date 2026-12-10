@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import "@juris/ui/styles.css";
 
 export const metadata: Metadata = {
-  title: "Juris Consultants USA",
+  title: "Bizz2US",
   description:
     "US company formation and business support for founders worldwide.",
 };

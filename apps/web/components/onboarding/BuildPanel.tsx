@@ -147,7 +147,7 @@ export function BuildPanel({
       </div>
       <div className="po-bp-gc">
         <div className="po-bp-hd">
-          <span className="po-bp-lg">JC</span>
+          <span className="po-bp-lg">B2</span>
           <div>
             <small>US COMPANY · IN FORMATION</small>
             <b className={name ? "" : "po-ph"}>{name || "Your company name"}</b>
@@ -179,11 +179,11 @@ export function BuildPanel({
           <circle cx="50" cy="50" r="29" />
           <text>
             <textPath href="#po-stamp-arc" startOffset="0">
-              JURIS CONSULTANTS USA ★ JURIS CONSULTANTS USA ★
+              BIZZ2US ★ BIZZ2US ★
             </textPath>
           </text>
           <text className="po-stamp-jc" textAnchor="middle" x="50" y="58">
-            JC
+            B2
           </text>
         </svg>
         <span className="po-sr">{email ? `Email ${email}` : ""}</span>

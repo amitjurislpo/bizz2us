@@ -27,7 +27,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   // host (localhost in development). Each app also uses its own AUTH_SECRET.
   cookies: {
     sessionToken: {
-      name: "juris-admin.session-token",
+      name: "bizz2us-admin.session-token",
       options: {
         httpOnly: true,
         sameSite: "lax",
@@ -36,7 +36,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
     },
     callbackUrl: {
-      name: "juris-admin.callback-url",
+      name: "bizz2us-admin.callback-url",
       options: {
         sameSite: "lax",
         path: "/",
@@ -44,7 +44,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
     },
     csrfToken: {
-      name: "juris-admin.csrf-token",
+      name: "bizz2us-admin.csrf-token",
       options: {
         httpOnly: true,
         sameSite: "lax",

@@ -14,7 +14,7 @@ import { PORTAL_CRUMBS } from "../../../content/breadcrumbs";
 import { TopUser } from "./portal-chrome";
 
 export const metadata: Metadata = {
-  title: "My account | Juris Consultants USA",
+  title: "My account | Bizz2US",
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";
@@ -104,7 +104,7 @@ export default async function PortalLayout({
   return (
     <CrumbLabelProvider>
       <DashShell
-        brandSub="Customer portal"
+        brandSub="User portal"
         crumb={<PathBreadcrumbs {...PORTAL_CRUMBS} />}
         groups={groups}
         sideFooter={

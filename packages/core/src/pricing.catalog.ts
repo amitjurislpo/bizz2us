@@ -12,14 +12,14 @@
  */
 export const PRICING_DRAFT = false;
 
-/** Juris One is a 12-month plan (a term, not a price). */
-export const JURIS_ONE_MONTHS = 12;
+/** Bizz2US One is a 12-month plan (a term, not a price). */
+export const BIZZ2US_ONE_MONTHS = 12;
 
 /** CatalogItem slugs the pricing catalog is built from. */
 export const PRICE_SLUGS = {
   start: "start-plan",
-  oneOnce: "juris-one",
-  oneMonthly: "juris-one-monthly",
+  oneOnce: "bizz2us-one",
+  oneMonthly: "bizz2us-one-monthly",
   registeredAgent: "registered-agent",
   warehousingConsultation: "warehousing-consultation",
   expertCall: "expert-call",
@@ -82,14 +82,14 @@ export interface PricingCatalog {
     /** Null while the price is not decided (no active row). */
     readonly smllcCents: number | null;
   };
-  /** Struck-through values of the four add-ons included in Juris One (their yearly prices). */
+  /** Struck-through values of the four add-ons included in Bizz2US One (their yearly prices). */
   readonly oneIncludedListCents: {
     readonly mailroomPremium: number;
     readonly registeredAgent: number;
     readonly accounting: number;
     readonly tax: number;
   };
-  /** "Save up to ... a year with Juris One": included add-ons minus 12 monthly payments. */
+  /** "Save up to ... a year with Bizz2US One": included add-ons minus 12 monthly payments. */
   readonly oneSavesUpToCents: number;
 }
 
@@ -136,7 +136,7 @@ export function buildPricingCatalog(rows: readonly PriceRow[]): PricingCatalog {
 
   const monthly = oneMonthly.priceCents;
   const oneList = oneMonthly.listCents ?? monthly;
-  const yearly = monthly * JURIS_ONE_MONTHS;
+  const yearly = monthly * BIZZ2US_ONE_MONTHS;
   const included = {
     mailroomPremium: mpY.priceCents,
     registeredAgent: ra.priceCents,
@@ -158,7 +158,7 @@ export function buildPricingCatalog(rows: readonly PriceRow[]): PricingCatalog {
       monthlyCents: monthly,
       yearlyCents: yearly,
       onceCents: oneOnce.priceCents,
-      months: JURIS_ONE_MONTHS,
+      months: BIZZ2US_ONE_MONTHS,
       discountPercent: percentOff(monthly, oneList),
     },
     registeredAgent: { yearlyPerStateCents: ra.priceCents },
@@ -208,7 +208,7 @@ export interface CheckoutQuote {
   readonly lineBilling: "ONE_TIME" | "MONTHLY" | "YEARLY";
   /** Small print under the summary, or "" for none. */
   readonly note: string;
-  /** Registered agent is part of the plan (Juris One). */
+  /** Registered agent is part of the plan (Bizz2US One). */
   readonly registeredAgentIncluded: boolean;
 }
 
@@ -307,7 +307,7 @@ export function quoteCheckout(
       billing: "once",
       items: [
         {
-          label: `Juris One · ${o.months} months · ${where}`,
+          label: `Bizz2US One · ${o.months} months · ${where}`,
           amountCents: o.yearlyCents,
         },
       ],
@@ -318,7 +318,7 @@ export function quoteCheckout(
         },
       ],
       totalCents: o.onceCents,
-      lineName: `Juris One · pay once (${o.months} months) · ${where}`,
+      lineName: `Bizz2US One · pay once (${o.months} months) · ${where}`,
       lineBilling: "YEARLY",
       note: "Includes formation, registered agent, mailroom premium, accounting and tax filing for 12 months.",
       registeredAgentIncluded: true,
@@ -328,7 +328,7 @@ export function quoteCheckout(
     plan: "one",
     billing: "monthly",
     items: [
-      { label: `Juris One · monthly · ${where}`, amountCents: o.listCents },
+      { label: `Bizz2US One · monthly · ${where}`, amountCents: o.listCents },
     ],
     discounts: [
       {
@@ -337,7 +337,7 @@ export function quoteCheckout(
       },
     ],
     totalCents: o.monthlyCents,
-    lineName: `Juris One · monthly · ${where}`,
+    lineName: `Bizz2US One · monthly · ${where}`,
     lineBilling: "MONTHLY",
     note: `Then ${formatUsd(o.monthlyCents)} every month for ${o.months} months (${formatUsd(o.yearlyCents)} a year). Your card is saved securely for monthly payments.`,
     registeredAgentIncluded: true,

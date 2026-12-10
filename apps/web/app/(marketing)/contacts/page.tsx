@@ -3,7 +3,7 @@ import { FinalPage } from "../../../components/marketing/final/Shell";
 import { FINAL_PAGES } from "../../../components/marketing/final/generated";
 
 export const metadata: Metadata = {
-  title: "Contact | Juris Consultants USA",
+  title: "Contact | Bizz2US",
   description: "Contact our US formation team by phone, WhatsApp or email.",
 };
 

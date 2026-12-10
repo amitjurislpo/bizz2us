@@ -86,7 +86,6 @@
   box-shadow: 0 10px 26px rgba(37, 99, 235, 0.3);
 }
 .jpo .po-btn-primary:hover {
-  transform: translateY(-1px);
   box-shadow: 0 14px 34px rgba(34, 211, 238, 0.35);
 }
 .jpo .po-btn-ghost {
@@ -469,7 +468,6 @@
 }
 .jpo .po-svc:hover {
   border-color: rgba(34, 211, 238, 0.45);
-  transform: translateY(-2px);
 }
 .jpo .po-svc .po-sh {
   display: flex;
@@ -1749,7 +1747,6 @@ main.jpo#app {
   animation-delay: 0.34s;
 }
 .jpo .po-plan:hover {
-  transform: translateY(-6px);
   border-color: rgba(125, 211, 252, 0.35);
   box-shadow:
     0 24px 60px rgba(0, 0, 0, 0.45),
@@ -1760,7 +1757,7 @@ main.jpo#app {
     0 24px 60px rgba(0, 0, 0, 0.45),
     0 0 50px rgba(139, 92, 246, 0.25);
 }
-/* Juris One: a glowing edge that travels round the card */
+/* Bizz2US One: a glowing edge that travels round the card */
 .jpo .po-plan.po-one::before {
   content: "";
   position: absolute;
@@ -1940,7 +1937,7 @@ main.jpo#app {
 .jpo .po-plan {
   animation-fill-mode: backwards;
 }
-/* Add-on icons sit beside their text, not above it, so the Juris One card is shorter. */
+/* Add-on icons sit beside their text, not above it, so the Bizz2US One card is shorter. */
 .jpo .po-plan .po-addon .po-ai {
   float: left;
   width: 36px;
@@ -2002,13 +1999,11 @@ main.jpo#app {
 .jpo .po-btn-light:hover {
   background: linear-gradient(135deg, #2563eb, #0891b2);
   color: #fff;
-  transform: translateY(-2px);
   box-shadow: 0 12px 30px rgba(37, 99, 235, 0.45);
 }
 .jpo .po-btn-ghost:hover {
   border-color: rgba(125, 211, 252, 0.6);
   background: rgba(59, 130, 246, 0.12);
-  transform: translateY(-2px);
 }
 .jpo .po-btn-light:focus-visible {
   outline: 2px solid #7dd3fc;

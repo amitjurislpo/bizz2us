@@ -28,10 +28,10 @@ export function DashShell({
       <div className="d-app">
         <aside className="d-side">
           <div className="d-brand">
-            <div className="d-lg">JC</div>
+            <div className="d-lg">B2</div>
             <div>
               <span>
-                Juris Consultants <b>USA</b>
+                Bizz2<b>US</b>
               </span>
               <small>{brandSub}</small>
             </div>
