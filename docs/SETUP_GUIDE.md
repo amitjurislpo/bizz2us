@@ -69,7 +69,7 @@ Keep a small staging copy of the admin (same steps, smaller) before you point th
 ## Creating the database and tables on a new server (AWS RDS, Neon, any PostgreSQL)
 
 1. Set `DATABASE_URL` to the database you want, for example
-   `postgresql://USER:PASSWORD@HOST:5432/juris_consultants_usa` (the database does not have to exist).
+   `postgresql://USER:PASSWORD@HOST:5432/bizz_to_us` (the database does not have to exist).
 2. First deploy only, also set `SEED_SUPER_ADMINS` (JSON list of `{email, name, password}`) so the first super admins are created.
 3. Run once per deploy (container start command or CI step):
    `pnpm --filter @juris/db db:bootstrap`
