@@ -1,7 +1,18 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 import { BLOG_ORIGIN } from "./src/lib/links";
 
+// Container builds (AWS Lightsail) set BUILD_STANDALONE=1 to get a self-contained server.
+// Vercel builds leave it unset and are unchanged.
+const standalone = process.env.BUILD_STANDALONE === "1";
+
 const nextConfig: NextConfig = {
+  ...(standalone
+    ? {
+        output: "standalone" as const,
+        outputFileTracingRoot: path.join(__dirname, "../.."),
+      }
+    : {}),
   transpilePackages: ["@juris/core", "@juris/db", "@juris/ui"],
   devIndicators: false, // hides the round "N" badge that covers the sidebar in dev
   async redirects() {
