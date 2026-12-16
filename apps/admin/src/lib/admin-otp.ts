@@ -61,25 +61,30 @@ export async function issueAdminOtp(
   email: string,
 ): Promise<boolean> {
   const id = identifier(purpose, email);
-  const now = new Date();
-  const recent = await prisma.verificationToken.findFirst({
-    where: {
-      identifier: id,
-      createdAt: { gt: new Date(now.getTime() - RESEND_COOLDOWN_MS) },
-    },
-    select: { identifier: true },
-  });
-  if (recent) return false;
-
   const code = generateOtp();
-  await prisma.verificationToken.deleteMany({ where: { identifier: id } });
-  await prisma.verificationToken.create({
-    data: {
-      identifier: id,
-      token: hashAdminOtp(purpose, email, code, authSecret()),
-      expires: new Date(now.getTime() + CODE_LIFETIME_MS),
-    },
+  const token = hashAdminOtp(purpose, email, code, authSecret());
+  // The lock makes parallel requests take turns, so the resend cooldown cannot be skipped.
+  const issued = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${id}))`;
+    const recent = await tx.verificationToken.findFirst({
+      where: {
+        identifier: id,
+        createdAt: { gt: new Date(Date.now() - RESEND_COOLDOWN_MS) },
+      },
+      select: { identifier: true },
+    });
+    if (recent) return false;
+    await tx.verificationToken.deleteMany({ where: { identifier: id } });
+    await tx.verificationToken.create({
+      data: {
+        identifier: id,
+        token,
+        expires: new Date(Date.now() + CODE_LIFETIME_MS),
+      },
+    });
+    return true;
   });
+  if (!issued) return false;
   try {
     await emailAdapter().send({
       to: email.trim().toLowerCase(),
@@ -110,7 +115,17 @@ export async function consumeAdminOtp(
   const row = await prisma.verificationToken.findFirst({
     where: { identifier: id, expires: { gt: new Date() } },
   });
-  if (!row || row.attempts >= MAX_OTP_ATTEMPTS) return false;
+  if (!row) return false;
+  // Take one of the tries before comparing, so parallel guesses cannot pass the limit.
+  const reserved = await prisma.verificationToken.updateMany({
+    where: {
+      identifier: id,
+      token: row.token,
+      attempts: { lt: MAX_OTP_ATTEMPTS },
+    },
+    data: { attempts: { increment: 1 } },
+  });
+  if (reserved.count !== 1) return false;
 
   const expected = Buffer.from(row.token, "hex");
   const given = Buffer.from(
@@ -119,13 +134,7 @@ export async function consumeAdminOtp(
   );
   const matches =
     expected.length === given.length && timingSafeEqual(expected, given);
-  if (!matches) {
-    await prisma.verificationToken.updateMany({
-      where: { identifier: id, token: row.token },
-      data: { attempts: { increment: 1 } },
-    });
-    return false;
-  }
+  if (!matches) return false;
   const removed = await prisma.verificationToken.deleteMany({
     where: { identifier: id, token: row.token },
   });

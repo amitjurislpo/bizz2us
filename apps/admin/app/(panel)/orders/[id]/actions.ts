@@ -1,21 +1,27 @@
 "use server";
 
-import { currentKycStatuses } from "@juris/core";
+import { currentKycStatuses, missingKycTypes } from "@juris/core";
 import { prisma } from "@juris/db";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { writeAudit } from "../../../../src/lib/audit";
+import { formatEin } from "../../../../src/lib/ein";
 import { requirePermission } from "../../../../src/lib/guard";
 import { sendOrderEmail } from "../../../../src/lib/orders-email";
 import {
   buildStatusContext,
   buildStatusEmail,
+  includesEin,
   isOrderStatus,
   needsReason,
   orderRef,
   selectableStatuses,
 } from "../../../../src/lib/orders-status";
-import { orderMissingAgent } from "../../../../src/lib/registered-agent";
+import { requiredKycDocuments } from "../../../../src/lib/orders-kyc";
+import {
+  orderMissingAgent,
+  TAG_RA_ADDON,
+} from "../../../../src/lib/registered-agent";
 
 export interface OrderFormState {
   error: string | null;
@@ -77,8 +83,18 @@ export async function changeStatusAction(
     kind: order.kind,
     detailsSubmitted: order.detailsSubmittedAt !== null,
     kycStatuses: currentKycStatuses(order.kycDocuments),
-    einOrdered: order.items.some((item) => item.catalogItem?.slug === "ein"),
+    einOrdered: includesEin({
+      kind: order.kind,
+      tags: order.tags,
+      itemSlugs: order.items.map((item) => item.catalogItem?.slug),
+    }),
+    requiredKycMissing:
+      missingKycTypes(
+        order.kycDocuments,
+        (await requiredKycDocuments()).map((item) => item.docType),
+      ).length > 0,
     registeredAgentMissing: await orderMissingAgent(order),
+    agentAddon: order.tags.includes(TAG_RA_ADDON),
   });
   if (!selectableStatuses(order.status, context).includes(to)) {
     return {
@@ -218,5 +234,51 @@ export async function addNoteAction(
     meta: { noteId: note.id },
   });
   refresh(orderId);
+  return { error: null, done: true };
+}
+
+const einForm = z.object({
+  orderId: z.string().min(1).max(40),
+  /** Empty string = remove a wrongly entered number. */
+  ein: z.string().trim().max(20),
+});
+
+/** Records the EIN the IRS issued for the order's company. */
+export async function saveEinAction(
+  _previous: OrderFormState,
+  formData: FormData,
+): Promise<OrderFormState> {
+  const user = await requirePermission("CHANGE_ORDER_STATUS");
+  const parsed = einForm.safeParse({
+    orderId: formData.get("orderId"),
+    ein: formData.get("ein") ?? "",
+  });
+  const ein = parsed.success ? formatEin(parsed.data.ein) : null;
+  if (!parsed.success || (parsed.data.ein && !ein)) {
+    return { error: "Enter the 9-digit EIN, like 12-3456789.", done: false };
+  }
+  const { orderId } = parsed.data;
+
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    select: { status: true, company: { select: { id: true, ein: true } } },
+  });
+  if (!order?.company || order.status === "DRAFT") {
+    return { error: "This order has no company to update.", done: false };
+  }
+
+  await prisma.company.update({
+    where: { id: order.company.id },
+    data: { ein },
+  });
+  await writeAudit({
+    actorId: user.id,
+    action: "company.ein_saved",
+    entity: "Order",
+    entityId: orderId,
+    meta: { from: order.company.ein, to: ein },
+  });
+  refresh(orderId);
+  revalidatePath("/customers", "layout");
   return { error: null, done: true };
 }

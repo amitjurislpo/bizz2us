@@ -4,7 +4,7 @@
     "build": {
       "dependsOn": ["^build"],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"],
-      "env": ["BUILD_STANDALONE", "SITE_URL"]
+      "env": ["BUILD_STANDALONE", "SITE_URL", "ALLOW_INDEXING"]
     },
     "dev": {
       "cache": false,
@@ -14,7 +14,7 @@
       "dependsOn": ["^lint"]
     },
     "typecheck": {
-      "dependsOn": ["^typecheck"]
+      "dependsOn": ["^build", "^typecheck"]
     },
     "test": {
       "dependsOn": ["^build"]

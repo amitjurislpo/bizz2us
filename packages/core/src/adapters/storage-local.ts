@@ -26,9 +26,7 @@ function safeKey(key: string): string {
 }
 
 function sign(key: string, expires: number, secret: string): string {
-  return createHmac("sha256", secret)
-    .update(`${key}:${expires}`)
-    .digest("hex");
+  return createHmac("sha256", secret).update(`${key}:${expires}`).digest("hex");
 }
 
 export interface LocalDiskStorageConfig {
@@ -138,7 +136,9 @@ export async function serveLocalFile(
   try {
     const [data, type] = await Promise.all([
       readFile(target),
-      readFile(`${target}.type`, "utf8").catch(() => "application/octet-stream"),
+      readFile(`${target}.type`, "utf8").catch(
+        () => "application/octet-stream",
+      ),
     ]);
     const contentType = SERVABLE.has(type) ? type : "application/octet-stream";
     return new Response(new Uint8Array(data), {

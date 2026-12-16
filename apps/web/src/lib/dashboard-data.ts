@@ -6,6 +6,7 @@ import type {
   DPayment,
   DStatusEvent,
 } from "./dashboard";
+import { TAG_RA_ADDON } from "./onboarding-server";
 
 const num = (value: { toString(): string }) => Number(value.toString());
 
@@ -21,6 +22,7 @@ export async function loadDashboardData(userId: string) {
           id: true,
           kind: true,
           status: true,
+          tags: true,
           totalUsd: true,
           createdAt: true,
           paidAt: true,
@@ -71,6 +73,7 @@ export async function loadDashboardData(userId: string) {
   const orders: DOrder[] = orderRows.map((o) => ({
     id: o.id,
     kind: o.kind,
+    agentAddon: o.tags.includes(TAG_RA_ADDON),
     status: o.status,
     totalUsd: num(o.totalUsd),
     createdAt: o.createdAt,

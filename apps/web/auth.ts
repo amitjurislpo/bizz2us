@@ -13,6 +13,10 @@ import {
   removeUnprovenPassword,
 } from "./src/lib/account-claim";
 import { hashEmailOtp } from "./src/lib/otp";
+import { clearFailures, reserveFailure } from "./src/lib/rate-limit";
+
+/** Wrong tries allowed against one emailed code. */
+const CODE_TRIES = 5;
 
 const otpCredentials = z.object({
   email: z
@@ -86,6 +90,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       async authorize(credentials) {
         const parsed = passwordCredentials.safeParse(credentials);
         if (!parsed.success) return null;
+        // Every address is counted, known or not, so a block does not reveal which ones exist.
+        // Counted before the password is checked, so parallel guesses cannot pass the block.
+        const key = `password:${parsed.data.email}`;
+        if (!(await reserveFailure(key))) return null;
         const user = await prisma.user.findUnique({
           where: { email: parsed.data.email },
         });
@@ -102,6 +110,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           user.passwordHash,
         );
         if (!ok) return null;
+        await clearFailures(key);
         return {
           id: user.id,
           email: user.email,
@@ -139,30 +148,30 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           });
           if (!verification) return null;
 
+          // Take one of the tries before comparing, so parallel guesses cannot pass the limit.
+          const reserved = await prisma.verificationToken.updateMany({
+            where: {
+              identifier: email,
+              token: verification.token,
+              attempts: { lt: CODE_TRIES },
+            },
+            data: { attempts: { increment: 1 } },
+          });
+          if (reserved.count !== 1) return null;
+
           const expected = Buffer.from(hashEmailOtp(email, code, secret));
           const stored = Buffer.from(verification.token);
           if (
             expected.length !== stored.length ||
             !timingSafeEqual(expected, stored)
           ) {
-            if (verification.attempts >= 4) {
-              await prisma.verificationToken.deleteMany({
-                where: {
-                  identifier: email,
-                  token: verification.token,
-                  attempts: { gte: 4 },
-                },
-              });
-            } else {
-              await prisma.verificationToken.updateMany({
-                where: {
-                  identifier: email,
-                  token: verification.token,
-                  attempts: verification.attempts,
-                },
-                data: { attempts: { increment: 1 } },
-              });
-            }
+            await prisma.verificationToken.deleteMany({
+              where: {
+                identifier: email,
+                token: verification.token,
+                attempts: { gte: CODE_TRIES },
+              },
+            });
             return null;
           }
 
@@ -188,6 +197,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           },
         });
         if (user.status !== "ACTIVE" || user.role !== "CUSTOMER") return null;
+        // Proving the mailbox also ends a password block.
+        await clearFailures(`password:${email}`);
 
         return {
           id: user.id,

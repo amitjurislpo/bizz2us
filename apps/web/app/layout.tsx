@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "@juris/ui/styles.css";
+import { siteUrl } from "../src/lib/site-url";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "Bizz2US",
   description:
     "US company formation and business support for founders worldwide.",
+  // "./" resolves to the path of whichever page is being rendered.
+  alternates: { canonical: "./" },
+  openGraph: { siteName: "Bizz2US", type: "website", url: "./" },
 };
 
 export default function RootLayout({

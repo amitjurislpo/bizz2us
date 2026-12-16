@@ -149,6 +149,8 @@ model User {
   assignedOrders Order[]       @relation("OrderAssignee")
   statusChanges OrderStatusChange[]
   auditLogs    AuditLog[]
+
+  @@index([role, createdAt])
 }
 
 model Account {
@@ -206,6 +208,8 @@ model Lead {
 
   @@index([flow, createdAt])
   @@index([userId])
+  @@index([createdAt])
+  @@index([source])
 }
 
 model Company {
@@ -277,6 +281,8 @@ model Order {
   statusChanges OrderStatusChange[]
 
   @@index([userId, createdAt])
+  @@index([createdAt])
+  @@index([paidAt])
   @@index([assignedToId])
   @@index([companyId])
   @@index([status])
@@ -314,6 +320,8 @@ model Payment {
 
   @@unique([provider, providerRef])
   @@index([orderId])
+  @@index([status, createdAt])
+  @@index([createdAt])
 }
 
 model CatalogItem {
@@ -385,6 +393,7 @@ model KycDocument {
   reviewedBy User?   @relation("KycReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
 
   @@index([orderId, status])
+  @@index([status, createdAt])
   @@index([memberId])
 }
 
@@ -440,6 +449,8 @@ model Consultation {
   updatedAt        DateTime           @updatedAt
 
   order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([startsAt, createdAt])
 }
 
 /// A staff note. It belongs to an order, a customer (userId) or a lead (leadId).
@@ -494,6 +505,7 @@ model AuditLog {
 
   @@index([entity, entityId, at])
   @@index([actorId, at])
+  @@index([at])
 }
 
 model EmailLog {

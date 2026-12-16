@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
   // The dev server otherwise prints every server action with its arguments, which puts sign-in
   // codes (including the default one) and passwords in the terminal.
   logging: { serverFunctions: false },
+  // Next's default is 1 MB, below the upload limits. Vercel also caps a request at about 4.5 MB.
+  experimental: { serverActions: { bodySizeLimit: "10mb" } },
   devIndicators: false, // hides the round "N" badge that covers the sidebar in dev
   async redirects() {
     return [

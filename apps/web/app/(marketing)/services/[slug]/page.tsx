@@ -20,7 +20,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const html = FINAL_SERVICES[slug];
   if (!html) return { title: "Service not found | Bizz2US" };
-  return { title: `${titleFor(html)} | Bizz2US` };
+  return {
+    title: `${titleFor(html)} | Bizz2US`,
+    // The first paragraph under the heading is the service's own one-line summary.
+    description: /<\/h1><p[^>]*>([^<]+)<\/p>/.exec(html)?.[1],
+  };
 }
 
 export default async function ServicePage({ params }: Props) {

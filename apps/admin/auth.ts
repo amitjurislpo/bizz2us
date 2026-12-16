@@ -7,7 +7,7 @@ import {
   clearFailures,
   isEmailLockedOut,
   recordAttempt,
-  registerFailure,
+  reserveAttempt,
   verifySecrets,
 } from "./src/lib/credentials";
 import { z } from "zod";
@@ -81,12 +81,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         // Strict block: while it runs, nothing is accepted and nothing is counted.
         if (await isEmailLockedOut(email)) return null;
 
+        if (!(await reserveAttempt(email))) return null;
+
         const allowed = await verifySecrets(user, password, otpCode, "login");
         await recordAttempt(email, allowed ? user.id : null, allowed);
-        if (!allowed) {
-          await registerFailure(email);
-          return null;
-        }
+        if (!allowed) return null;
         await clearFailures(email);
 
         return {

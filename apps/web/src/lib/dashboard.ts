@@ -16,6 +16,8 @@ export interface DOrder {
   paidAt: Date | null;
   companyName: string | null;
   items: DOrderItem[];
+  /** Only adds a registered agent: paid, then completed. */
+  agentAddon?: boolean;
 }
 
 export interface DPayment {
@@ -87,25 +89,37 @@ export function bankHelpUnlocked(
   );
 }
 
-export function pathFor(kind: DOrder["kind"]): readonly string[] {
+export const AGENT_ADDON_PATH = ["PAID", "COMPLETED"] as const;
+
+export function pathFor(
+  kind: DOrder["kind"],
+  agentAddon = false,
+): readonly string[] {
+  if (agentAddon) return AGENT_ADDON_PATH;
   return kind === "CONSULTATION" || kind === "GLOBAL"
     ? CONSULTATION_PATH
     : FORMATION_PATH;
 }
 
 /** Index of the step an order is on (0 = Paid). -1 for unpaid drafts. */
-export function stepIndex(order: Pick<DOrder, "kind" | "status">): number {
-  return pathFor(order.kind).indexOf(order.status);
+export function stepIndex(
+  order: Pick<DOrder, "kind" | "status" | "agentAddon">,
+): number {
+  const path = pathFor(order.kind, order.agentAddon);
+  // An add-on moved to "details needed" by an earlier rule still counts as paid.
+  if (order.agentAddon && order.status === "DETAILS_PENDING") return 0;
+  return path.indexOf(order.status);
 }
 
 /** Share of the path finished, 0 to 100. Drafts are 0. */
 export function progressPercent(
-  order: Pick<DOrder, "kind" | "status">,
+  order: Pick<DOrder, "kind" | "status" | "agentAddon">,
 ): number {
-  const path = pathFor(order.kind);
-  const idx = path.indexOf(order.status);
+  const idx = stepIndex(order);
   if (idx < 0) return 0;
-  return Math.round((idx / (path.length - 1)) * 100);
+  return Math.round(
+    (idx / (pathFor(order.kind, order.agentAddon).length - 1)) * 100,
+  );
 }
 
 const isRecurring = (item: DOrderItem) => item.billing !== "ONE_TIME";
@@ -120,7 +134,11 @@ export function pickMainOrder(orders: DOrder[]): DOrder | null {
     open[0] ??
     orders
       .filter((o) => o.status === "COMPLETED")
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0] ??
+      .sort(
+        (a, b) =>
+          Number(a.agentAddon ?? false) - Number(b.agentAddon ?? false) ||
+          b.createdAt.getTime() - a.createdAt.getTime(),
+      )[0] ??
     null
   );
 }
@@ -168,7 +186,7 @@ export function openTasks(input: {
         cta: "Pay now",
         at: o.createdAt,
       });
-    } else if (o.status === "DETAILS_PENDING") {
+    } else if (o.status === "DETAILS_PENDING" && !o.agentAddon) {
       tasks.push({
         kind: "details",
         title: "We need a few details from you",
@@ -327,7 +345,7 @@ export function stepDates(
   order: DOrder,
   events: DStatusEvent[],
 ): (Date | null)[] {
-  return pathFor(order.kind).map((step) => {
+  return pathFor(order.kind, order.agentAddon).map((step) => {
     if (step === "PAID" && order.paidAt) return order.paidAt;
     const hit = events
       .filter((e) => e.orderId === order.id && e.to === step)

@@ -51,7 +51,7 @@ export function ExistingCompanyEnhancer() {
       const b = document.createElement("b");
       b.textContent = u.title;
       const sp = document.createElement("span");
-      sp.textContent = `${u.service} · just now`;
+      sp.textContent = `${u.service} · example`;
       tx.append(b, sp);
       const ok = document.createElement("span");
       ok.className = "ec-ok";

@@ -7,6 +7,7 @@ import { z } from "zod";
 import { auth } from "../../../auth";
 import { isPortalTimeZone } from "../../../src/lib/datetime";
 import { companyIsEditable } from "../../../src/lib/portal-server";
+import { findKycOrder } from "./kyc-order";
 
 export interface PortalResult {
   error: string | null;
@@ -65,16 +66,6 @@ function detectKind(bytes: Uint8Array): {
   return null;
 }
 
-const NON_DRAFT = [
-  "PAID",
-  "DETAILS_PENDING",
-  "READY_FOR_REVIEW",
-  "FILING_SUBMITTED",
-  "APPROVED_BY_STATE",
-  "EIN_RECEIVED",
-  "COMPLETED",
-] as const;
-
 export async function uploadKycAction(
   _previous: PortalResult,
   formData: FormData,
@@ -98,19 +89,7 @@ export async function uploadKycAction(
   });
   if (!requirement) return { error: "That document is not on the list." };
 
-  // Attach it to the customer's newest paid order.
-  const order = await prisma.order.findFirst({
-    where: { userId, status: { in: [...NON_DRAFT] } },
-    orderBy: { createdAt: "desc" },
-    select: {
-      id: true,
-      company: {
-        select: {
-          members: { orderBy: { name: "asc" }, take: 1, select: { id: true } },
-        },
-      },
-    },
-  });
+  const order = await findKycOrder(userId, requirement.docType);
   if (!order)
     return { error: "Place an order first, then upload your documents." };
 
@@ -254,7 +233,7 @@ export async function saveMemberAction(
 
   const company = await prisma.company.findFirst({
     where: { id: companyId, userId },
-    select: { id: true, members: { select: { id: true, ownership: true } } },
+    select: { id: true, members: { select: { id: true } } },
   });
   if (!company) return { error: "Company not found." };
   if (!(await companyIsEditable(company.id))) return LOCKED;
@@ -262,19 +241,30 @@ export async function saveMemberAction(
     return { error: "Member not found." };
   }
 
-  const others = company.members
-    .filter((member) => member.id !== memberId)
-    .reduce((sum, member) => sum + Number(member.ownership.toString()), 0);
-  if (others + data.ownership > 100.0001) {
+  // The company row is locked so parallel saves take turns and each sees the others' share.
+  const total = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "Company" WHERE id = ${company.id} FOR UPDATE`;
+    const current = await tx.member.findMany({
+      where: { companyId: company.id },
+      select: { id: true, ownership: true },
+    });
+    const sum =
+      data.ownership +
+      current
+        .filter((member) => member.id !== memberId)
+        .reduce((all, member) => all + Number(member.ownership.toString()), 0);
+    if (sum > 100.0001) return sum;
+    if (memberId) {
+      await tx.member.update({ where: { id: memberId }, data });
+    } else {
+      await tx.member.create({ data: { ...data, companyId: company.id } });
+    }
+    return null;
+  });
+  if (total !== null) {
     return {
-      error: `Total ownership would be ${others + data.ownership}%. It cannot be more than 100%.`,
+      error: `Total ownership would be ${total}%. It cannot be more than 100%.`,
     };
-  }
-
-  if (memberId) {
-    await prisma.member.update({ where: { id: memberId }, data });
-  } else {
-    await prisma.member.create({ data: { ...data, companyId: company.id } });
   }
   await syncDetailsSubmitted(company.id);
   await audit(

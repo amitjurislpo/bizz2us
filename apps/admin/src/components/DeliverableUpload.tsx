@@ -1,11 +1,14 @@
 "use client";
 
 import { Button, Input } from "@juris/ui";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import {
   uploadDeliverableAction,
   type DeliverableState,
 } from "../lib/deliverables-actions";
+
+// Same limit as MAX_DELIVERABLE_BYTES on the server.
+const MAX_MB = 15;
 
 const initial: DeliverableState = { error: null, done: false };
 
@@ -16,8 +19,18 @@ export function DeliverableUpload({ orderId }: Readonly<{ orderId: string }>) {
     initial,
   );
 
+  const [tooBig, setTooBig] = useState(false);
+
   return (
-    <form action={action} className="stack">
+    <form
+      action={action}
+      className="stack"
+      onChange={(event) => {
+        const input = event.target as unknown as HTMLInputElement;
+        if (input.type !== "file") return;
+        setTooBig((input.files?.[0]?.size ?? 0) > MAX_MB * 1024 * 1024);
+      }}
+    >
       <input type="hidden" name="orderId" value={orderId} />
       <Input
         label="Document name"
@@ -34,6 +47,11 @@ export function DeliverableUpload({ orderId }: Readonly<{ orderId: string }>) {
         helperText="PDF, PNG or JPG, up to 15 MB. The customer is emailed."
         required
       />
+      {tooBig ? (
+        <p role="alert" className="form-error">
+          This file is larger than {MAX_MB} MB. Choose a smaller one.
+        </p>
+      ) : null}
       {state.error ? (
         <p role="alert" className="form-error">
           {state.error}
@@ -44,7 +62,7 @@ export function DeliverableUpload({ orderId }: Readonly<{ orderId: string }>) {
           Uploaded. The customer has been emailed.
         </p>
       ) : null}
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" disabled={pending || tooBig}>
         {pending ? "Uploading..." : "Upload document"}
       </Button>
     </form>

@@ -59,10 +59,10 @@ export default async function LeadsPage({
       take,
       include: { user: { select: { id: true, email: true, role: true } } },
     }),
-    prisma.lead.findMany({
+    // Grouped in the database (`distinct` would load every lead to de-duplicate in memory).
+    prisma.lead.groupBy({
+      by: ["source"],
       where: { source: { not: null } },
-      distinct: ["source"],
-      select: { source: true },
       orderBy: { source: "asc" },
       take: 50,
     }),

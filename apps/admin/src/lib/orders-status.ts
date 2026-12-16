@@ -64,8 +64,12 @@ export interface StatusContextInput {
   kycStatuses: readonly KycDocumentStatus[];
   /** An EIN line item was bought. */
   einOrdered: boolean;
+  /** A required KYC document has no approved upload. */
+  requiredKycMissing?: boolean;
   /** Start plan without a paid registered agent (blocks the state filing). */
   registeredAgentMissing?: boolean;
+  /** The order only adds a registered agent (no details or KYC of its own). */
+  agentAddon?: boolean;
 }
 
 export function buildStatusContext(input: StatusContextInput): StatusContext {
@@ -74,8 +78,26 @@ export function buildStatusContext(input: StatusContextInput): StatusContext {
     detailsComplete: input.detailsSubmitted,
     kycDocuments: input.kycStatuses.map((status) => ({ status })),
     einOrdered: input.einOrdered,
+    requiredKycMissing: input.requiredKycMissing ?? false,
     registeredAgentMissing: input.registeredAgentMissing ?? false,
+    agentAddon: input.agentAddon ?? false,
   };
+}
+
+/**
+ * Whether this order gets an EIN: bought as its own item, or a formation made through
+ * "Start my business" (plan tags), which promises state formation and EIN.
+ */
+export function includesEin(order: {
+  kind: OrderKind;
+  tags: readonly string[];
+  itemSlugs: readonly (string | null | undefined)[];
+}): boolean {
+  if (order.itemSlugs.includes("ein")) return true;
+  return (
+    order.kind === "FORMATION" &&
+    order.tags.some((tag) => tag === "plan:start" || tag === "plan:one")
+  );
 }
 
 /**

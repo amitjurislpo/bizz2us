@@ -32,9 +32,10 @@ import {
   writeDraft,
 } from "../../../src/lib/onboarding-server";
 import { orderRef } from "../../../src/lib/portal";
+import { clearFailures } from "../../../src/lib/rate-limit";
 import {
   catalogItemIdFor,
-  loadPricingCatalog,
+  loadFreshPricingCatalog,
 } from "../../../src/lib/pricing-server";
 import { siteUrl } from "../../../src/lib/site-url";
 
@@ -165,6 +166,8 @@ export async function createAccountAction(input: {
 
   await attachDraftToUser(userId);
   await writeDraft({ first, last }, userId);
+  // Wrong tries made against this address before the account existed must not block it.
+  await clearFailures(`password:${email}`);
   try {
     await signIn("password", { email, password, redirect: false });
   } catch (error) {
@@ -255,7 +258,7 @@ export async function payAction(input: {
     return { ok: false, error: "Please fix the company name first." };
   }
 
-  const prices = await loadPricingCatalog();
+  const prices = await loadFreshPricingCatalog();
   const quote = quoteCheckout(prices, {
     plan: draft.data.plan,
     billing: draft.data.billing,
@@ -414,7 +417,10 @@ export async function addRegisteredAgentAction(input: {
   }
   const stateLabel =
     company.state.charAt(0) + company.state.slice(1).toLowerCase();
-  const quote = quoteRegisteredAgent(await loadPricingCatalog(), stateLabel);
+  const quote = quoteRegisteredAgent(
+    await loadFreshPricingCatalog(),
+    stateLabel,
+  );
   const catalogItemId = await catalogItemIdFor(PRICE_SLUGS.registeredAgent);
   const totalUsd = new Prisma.Decimal(quote.totalCents).div(100);
   // One add-on order per company: the lock makes parallel requests take turns, so later ones
