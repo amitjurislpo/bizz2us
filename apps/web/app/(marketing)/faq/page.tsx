@@ -13,6 +13,7 @@ export default function FaqPage() {
     <main id="app" data-page="misc" className="subpage">
       <FaqFlipCards
         items={faqPageItems}
+        pageTitle
         subtitle="Tap a card to see the answer. Not legal or tax advice."
         variant="full"
       />

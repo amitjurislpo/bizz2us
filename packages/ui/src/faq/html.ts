@@ -24,6 +24,8 @@ export type FaqVariant = "full" | "compact";
 export type FaqProps = {
   items: readonly FaqItem[];
   variant?: FaqVariant;
+  /** The FAQ is the page itself: its title is the h1. */
+  pageTitle?: boolean;
   /** Cards shown before "Show all". Default: all (full) or 4 (compact). */
   limit?: number;
   title?: string;
@@ -110,6 +112,7 @@ export function faqFlipCardsHtml(props: FaqProps): string {
   const subtitle = escapeHtml(
     props.subtitle ?? "Tap a card to see the answer.",
   );
+  const heading = props.pageTitle ? "h1" : "h2";
   const classes = [
     "jfaq",
     `jfaq--${variant}`,
@@ -125,7 +128,7 @@ export function faqFlipCardsHtml(props: FaqProps): string {
     `<section class="${classes}" id="${escapeHtml(props.id ?? "faq")}">` +
     `<div class="jfaq-wrap">` +
     `<div class="jfaq-hdr jfaq-rv"><div><div class="jfaq-eyebrow">FAQ</div>` +
-    `<h2 class="jfaq-ttl">${title}${accent ? ` <em>${accent}</em>` : ""}</h2>` +
+    `<${heading} class="jfaq-ttl">${title}${accent ? ` <em>${accent}</em>` : ""}</${heading}>` +
     `<p class="jfaq-sub">${subtitle}</p></div></div>` +
     `<div class="jfaq-grid">${props.items
       .map((item, i) => card(item, i, i >= visible))

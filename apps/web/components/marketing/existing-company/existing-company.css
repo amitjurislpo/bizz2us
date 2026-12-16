@@ -280,3 +280,10 @@
     transition: none !important;
   }
 }
+
+.ec-bn .ec-note {
+  margin: 0;
+  font-size: 12px;
+  opacity: 0.75;
+  text-align: center;
+}
