@@ -110,10 +110,9 @@ They need at least `DATABASE_URL` (Neon), `AUTH_SECRET` (a different one per app
 - **Optional:** `SITE_URL` (the public origin, once there is a custom domain; by default the
   Lightsail URL is used) and `NEXT_PUBLIC_WHATSAPP_NUMBER`. These two are baked into the build.
 - **Refused by the script:** `STORAGE_LOCAL_DIR`, because the container disk is wiped on every
-  deploy. `FIXED_TEST_OTP` is also refused, because it would let anyone sign in to the public
-  URL. You can allow it for a closed test with `ALLOW_FIXED_TEST_OTP=1`.
-- **Why the script blocks those two:** the app only switches off the fixed OTP and local storage
-  when `VERCEL_ENV=production`, and that variable is never set outside Vercel.
+  deploy.
+- **Warned by the script:** the default sign-in code (DECISIONS #33) is on unless
+  `DEFAULT_OTP=off`. While it is on, anyone who knows it can sign in to the public URL.
 
 ## Deploy
 

@@ -1,6 +1,6 @@
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import bcrypt from "bcryptjs";
-import { isUserRole } from "@juris/core";
+import { isDefaultOtp, isUserRole } from "@juris/core";
 import { prisma } from "@juris/db";
 import { timingSafeEqual } from "node:crypto";
 import { Buffer } from "node:buffer";
@@ -123,47 +123,53 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         const { email, code } = parsed.data;
         const now = new Date();
-        const verification = await prisma.verificationToken.findFirst({
-          where: { identifier: email, expires: { gt: now } },
-          orderBy: { createdAt: "desc" },
-        });
-        if (!verification) return null;
+        if (isDefaultOtp(code)) {
+          await prisma.verificationToken.deleteMany({
+            where: { identifier: email },
+          });
+        } else {
+          const verification = await prisma.verificationToken.findFirst({
+            where: { identifier: email, expires: { gt: now } },
+            orderBy: { createdAt: "desc" },
+          });
+          if (!verification) return null;
 
-        const expected = Buffer.from(hashEmailOtp(email, code, secret));
-        const stored = Buffer.from(verification.token);
-        if (
-          expected.length !== stored.length ||
-          !timingSafeEqual(expected, stored)
-        ) {
-          if (verification.attempts >= 4) {
-            await prisma.verificationToken.deleteMany({
-              where: {
-                identifier: email,
-                token: verification.token,
-                attempts: { gte: 4 },
-              },
-            });
-          } else {
-            await prisma.verificationToken.updateMany({
-              where: {
-                identifier: email,
-                token: verification.token,
-                attempts: verification.attempts,
-              },
-              data: { attempts: { increment: 1 } },
-            });
+          const expected = Buffer.from(hashEmailOtp(email, code, secret));
+          const stored = Buffer.from(verification.token);
+          if (
+            expected.length !== stored.length ||
+            !timingSafeEqual(expected, stored)
+          ) {
+            if (verification.attempts >= 4) {
+              await prisma.verificationToken.deleteMany({
+                where: {
+                  identifier: email,
+                  token: verification.token,
+                  attempts: { gte: 4 },
+                },
+              });
+            } else {
+              await prisma.verificationToken.updateMany({
+                where: {
+                  identifier: email,
+                  token: verification.token,
+                  attempts: verification.attempts,
+                },
+                data: { attempts: { increment: 1 } },
+              });
+            }
+            return null;
           }
-          return null;
-        }
 
-        const consumed = await prisma.verificationToken.deleteMany({
-          where: {
-            identifier: email,
-            token: verification.token,
-            expires: { gt: now },
-          },
-        });
-        if (consumed.count !== 1) return null;
+          const consumed = await prisma.verificationToken.deleteMany({
+            where: {
+              identifier: email,
+              token: verification.token,
+              expires: { gt: now },
+            },
+          });
+          if (consumed.count !== 1) return null;
+        }
 
         const user = await prisma.user.upsert({
           where: { email },
