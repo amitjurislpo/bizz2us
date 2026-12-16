@@ -227,6 +227,8 @@ export type PayMethod = keyof typeof METHOD_LABELS;
 export type PayResult =
   { ok: true; orderId: string } | { ok: false; error: string };
 
+class DraftAlreadyUsed extends Error {}
+
 /**
  * Creates the order from the saved answers and pays it. Every amount is calculated here from the
  * price config; the browser only says which payment method was picked (never card data).
@@ -277,42 +279,60 @@ export async function payAction(input: {
       ? [TAG_PLAN_ONE, `billing:${draft.data.billing}`, TAG_RA_INCLUDED]
       : [TAG_PLAN_START, TAG_RA_REQUIRED];
 
-  const created = await prisma.$transaction(async (tx) => {
-    const company = await tx.company.create({
-      data: {
-        userId: user.id,
-        name: draft.data.name.trim() || "Name to be decided",
-        nameEnding: draft.data.ending || null,
-        industry,
-        state: formation.stateCode,
-        entityType: formation.entityType,
-        address: {},
-      },
-      select: { id: true },
-    });
-    const order = await tx.order.create({
-      data: {
-        userId: user.id,
-        companyId: company.id,
-        kind: "FORMATION",
-        status: "DRAFT",
-        totalUsd,
-        tags,
-        items: {
-          create: [
-            {
-              catalogItemId,
-              nameSnapshot: quote.lineName,
-              priceUsdSnapshot: totalUsd,
-              billing: quote.lineBilling,
-            },
-          ],
+  const created = await prisma
+    .$transaction(async (tx) => {
+      const company = await tx.company.create({
+        data: {
+          userId: user.id,
+          name: draft.data.name.trim() || "Name to be decided",
+          nameEnding: draft.data.ending || null,
+          industry,
+          state: formation.stateCode,
+          entityType: formation.entityType,
+          address: {},
         },
-      },
-      select: { id: true },
+        select: { id: true },
+      });
+      const order = await tx.order.create({
+        data: {
+          userId: user.id,
+          companyId: company.id,
+          kind: "FORMATION",
+          status: "DRAFT",
+          totalUsd,
+          tags,
+          items: {
+            create: [
+              {
+                catalogItemId,
+                nameSnapshot: quote.lineName,
+                priceUsdSnapshot: totalUsd,
+                billing: quote.lineBilling,
+              },
+            ],
+          },
+        },
+        select: { id: true },
+      });
+      // Claim the draft in the same transaction: of several parallel "Pay" requests only one
+      // keeps its order, the others roll back before any payment is made.
+      const claim = await tx.onboardingDraft.updateMany({
+        where: { id: draft.id, orderId: null },
+        data: { orderId: order.id, userId: user.id },
+      });
+      if (claim.count !== 1) throw new DraftAlreadyUsed();
+      return { orderId: order.id, companyId: company.id };
+    })
+    .catch((error: unknown) => {
+      if (error instanceof DraftAlreadyUsed) return null;
+      throw error;
     });
-    return { orderId: order.id, companyId: company.id };
-  });
+  if (!created) {
+    return {
+      ok: false,
+      error: "This order is already being processed. Check My Orders.",
+    };
+  }
 
   const paid = await payOrderWithMock(
     created.orderId,
@@ -320,8 +340,12 @@ export async function payAction(input: {
     METHOD_LABELS[method],
   );
   if (!paid.ok) {
-    // Nothing was charged: remove the unpaid order so a retry starts clean.
+    // Nothing was charged: remove the unpaid order and free the draft so a retry starts clean.
     await prisma.$transaction([
+      prisma.onboardingDraft.updateMany({
+        where: { id: draft.id, orderId: created.orderId },
+        data: { orderId: null },
+      }),
       prisma.order.deleteMany({
         where: { id: created.orderId, status: "DRAFT" },
       }),
@@ -332,10 +356,6 @@ export async function payAction(input: {
     return { ok: false, error: paid.error };
   }
 
-  await prisma.onboardingDraft.update({
-    where: { id: draft.id },
-    data: { orderId: created.orderId, userId: user.id },
-  });
   (await cookies()).delete(DRAFT_COOKIE);
 
   const ref = orderRef(created.orderId);
@@ -397,34 +417,50 @@ export async function addRegisteredAgentAction(input: {
   const quote = quoteRegisteredAgent(await loadPricingCatalog(), stateLabel);
   const catalogItemId = await catalogItemIdFor(PRICE_SLUGS.registeredAgent);
   const totalUsd = new Prisma.Decimal(quote.totalCents).div(100);
-  const order = await prisma.order.create({
-    data: {
-      userId: user.id,
-      companyId: company.id,
-      kind: "SERVICES",
-      status: "DRAFT",
-      totalUsd,
-      tags: [TAG_RA_ADDON],
-      items: {
-        create: [
-          {
-            catalogItemId,
-            nameSnapshot: quote.lineName,
-            priceUsdSnapshot: totalUsd,
-            billing: quote.lineBilling,
-          },
-        ],
+  // One add-on order per company: the lock makes parallel requests take turns, so later ones
+  // find the first order and reuse it (it can only move from DRAFT to PAID once).
+  const order = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${company.id}))`;
+    const existing = await tx.order.findFirst({
+      where: { companyId: company.id, tags: { has: TAG_RA_ADDON } },
+      select: { id: true, status: true },
+    });
+    if (existing) return existing;
+    return tx.order.create({
+      data: {
+        userId: user.id,
+        companyId: company.id,
+        kind: "SERVICES",
+        status: "DRAFT",
+        totalUsd,
+        tags: [TAG_RA_ADDON],
+        items: {
+          create: [
+            {
+              catalogItemId,
+              nameSnapshot: quote.lineName,
+              priceUsdSnapshot: totalUsd,
+              billing: quote.lineBilling,
+            },
+          ],
+        },
       },
-    },
-    select: { id: true },
+      select: { id: true, status: true },
+    });
   });
+  if (order.status !== "DRAFT") return { ok: true, orderId: order.id };
   const method: PayMethod = Object.hasOwn(METHOD_LABELS, input.method)
     ? input.method
     : "card";
   const paid = await payOrderWithMock(order.id, user.id, METHOD_LABELS[method]);
   if (!paid.ok) {
-    await prisma.order.deleteMany({ where: { id: order.id, status: "DRAFT" } });
-    return { ok: false, error: paid.error };
+    // A parallel request may have paid this same order a moment earlier.
+    const removed = await prisma.order.deleteMany({
+      where: { id: order.id, status: "DRAFT" },
+    });
+    return removed.count === 0
+      ? { ok: true, orderId: order.id }
+      : { ok: false, error: paid.error };
   }
   await sendLoggedEmail({
     to: user.email,

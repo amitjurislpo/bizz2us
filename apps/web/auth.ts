@@ -8,6 +8,10 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import { z } from "zod";
+import {
+  passwordFingerprint,
+  removeUnprovenPassword,
+} from "./src/lib/account-claim";
 import { hashEmailOtp } from "./src/lib/otp";
 
 const otpCredentials = z.object({
@@ -103,6 +107,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           email: user.email,
           name: user.name,
           role: user.role,
+          pw: passwordFingerprint(user.passwordHash),
         };
       },
     }),
@@ -171,6 +176,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           if (consumed.count !== 1) return null;
         }
 
+        await removeUnprovenPassword(email);
         const user = await prisma.user.upsert({
           where: { email },
           update: { emailVerified: now },
@@ -231,13 +237,30 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         where: { email: user.email.toLowerCase() },
         select: { role: true, status: true },
       });
-      return (
+      const allowed =
         !existing ||
-        (existing.role === "CUSTOMER" && existing.status === "ACTIVE")
-      );
+        (existing.role === "CUSTOMER" && existing.status === "ACTIVE");
+      if (allowed) await removeUnprovenPassword(user.email.toLowerCase());
+      return allowed;
     },
-    jwt({ token, user }) {
-      if (user) token.role = user.role;
+    async jwt({ token, user }) {
+      if (user) {
+        token.role = user.role;
+        token.pw = (user as { pw?: string }).pw;
+        return token;
+      }
+      if (typeof token.pw === "string" && token.sub) {
+        const current = await prisma.user.findUnique({
+          where: { id: token.sub },
+          select: { passwordHash: true },
+        });
+        if (
+          !current?.passwordHash ||
+          passwordFingerprint(current.passwordHash) !== token.pw
+        ) {
+          return null;
+        }
+      }
       return token;
     },
     session({ session, token }) {

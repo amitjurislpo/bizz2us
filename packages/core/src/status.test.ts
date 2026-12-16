@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   canTransition,
+  currentKycStatuses,
   getAllowedTransitions,
   transitionStatus,
 } from "./status.js";
@@ -116,5 +117,31 @@ describe("registered agent gate", () => {
         registeredAgentMissing: false,
       }),
     ).toBe(true);
+  });
+});
+
+describe("currentKycStatuses", () => {
+  const doc = (docType: string, status: string, day: number) => ({
+    docType,
+    status,
+    createdAt: new Date(2026, 0, day),
+  });
+
+  it("drops a rejected upload once the same document is uploaded again", () => {
+    expect(
+      currentKycStatuses([
+        doc("PASSPORT", "REJECTED", 1),
+        doc("passport", "APPROVED", 2),
+      ]),
+    ).toEqual(["APPROVED"]);
+  });
+
+  it("keeps a rejection that has no newer upload", () => {
+    expect(
+      currentKycStatuses([
+        doc("PASSPORT", "APPROVED", 1),
+        doc("ADDRESS_PROOF", "REJECTED", 2),
+      ]),
+    ).toEqual(["APPROVED", "REJECTED"]);
   });
 });

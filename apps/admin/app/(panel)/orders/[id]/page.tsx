@@ -1,4 +1,4 @@
-import { hasPermission } from "@juris/core";
+import { currentKycStatuses, hasPermission } from "@juris/core";
 import { prisma } from "@juris/db";
 import { Badge, Card, Table, TableContainer } from "@juris/ui";
 import Link from "next/link";
@@ -96,7 +96,7 @@ export default async function OrderDetailPage({
   const context = buildStatusContext({
     kind: order.kind,
     detailsSubmitted: order.detailsSubmittedAt !== null,
-    kycStatuses: order.kycDocuments.map((doc) => doc.status),
+    kycStatuses: currentKycStatuses(order.kycDocuments),
     einOrdered: order.items.some((item) => item.catalogItem?.slug === "ein"),
     registeredAgentMissing: agentMissing,
   });
