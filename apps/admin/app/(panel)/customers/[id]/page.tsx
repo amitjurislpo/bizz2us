@@ -1,14 +1,22 @@
 import { hasPermission } from "@juris/core";
 import { prisma } from "@juris/db";
-import { Badge, Button, Card, Input, Table, TableContainer } from "@juris/ui";
+import { Badge, Button, Card, Input } from "@juris/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { LocalTable } from "../../../../src/components/LocalTable";
 import { addressLine } from "../../../../src/lib/customers";
 import { requirePermission } from "../../../../src/lib/guard";
 import { parseContactInfo } from "../../../../src/lib/leads";
 import { addCustomerNoteAction } from "../actions";
 import { formatDateTime } from "../../../../src/lib/datetime";
 import { getAdminTimeZone } from "../../../../src/lib/timezone";
+import { formatMoney } from "../../../../src/lib/orders-format";
+import {
+  KIND_LABELS,
+  STATUS_LABELS,
+  orderRef,
+  statusTone,
+} from "../../../../src/lib/orders-status";
 import { CrumbLabel } from "@juris/ui";
 
 export default async function CustomerPage({
@@ -70,7 +78,7 @@ export default async function CustomerPage({
               <Badge
                 variant={customer.status === "ACTIVE" ? "success" : "warning"}
               >
-                {customer.status}
+                {customer.status === "ACTIVE" ? "Active" : "Disabled"}
               </Badge>
             </dd>
           </dl>
@@ -86,30 +94,23 @@ export default async function CustomerPage({
           {customer.companies.length === 0 ? (
             <p className="muted">No companies yet.</p>
           ) : (
-            <TableContainer>
-              <Table>
-                <thead>
-                  <tr>
-                    <th>Name</th>
-                    <th>State</th>
-                    <th>Type</th>
-                    <th>EIN</th>
-                    <th>Address</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {customer.companies.map((company) => (
-                    <tr key={company.id}>
-                      <td>{company.name}</td>
-                      <td>{company.state}</td>
-                      <td>{company.entityType}</td>
-                      <td>{company.ein ?? ""}</td>
-                      <td>{addressLine(company.address)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </Table>
-            </TableContainer>
+            <LocalTable
+              columns={["Name", "State", "Type", "EIN", "Address"].map(
+                (label) => ({ label }),
+              )}
+              rows={customer.companies.map((company) => {
+                const values = [
+                  company.name,
+                  company.state,
+                  company.entityType,
+                  company.ein ?? "",
+                  addressLine(company.address),
+                ];
+                return { id: company.id, cells: values, values };
+              })}
+              searchLabel="Search companies"
+              empty="No companies yet."
+            />
           )}
         </Card>
 
@@ -118,34 +119,34 @@ export default async function CustomerPage({
           {customer.orders.length === 0 ? (
             <p className="muted">No orders yet.</p>
           ) : (
-            <TableContainer>
-              <Table>
-                <thead>
-                  <tr>
-                    <th>Order</th>
-                    <th>Kind</th>
-                    <th>Status</th>
-                    <th>Total</th>
-                    <th>Created</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {customer.orders.map((order) => (
-                    <tr key={order.id}>
-                      <td>
-                        <Link href={`/orders/${order.id}`}>{order.id}</Link>
-                      </td>
-                      <td>{order.kind}</td>
-                      <td>{order.status}</td>
-                      <td>
-                        {order.totalUsd.toString()} {order.currency}
-                      </td>
-                      <td>{formatDateTime(order.createdAt, timeZone)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </Table>
-            </TableContainer>
+            <LocalTable
+              columns={["Order", "Kind", "Status", "Total", "Created"].map(
+                (label) => ({ label }),
+              )}
+              rows={customer.orders.map((order) => ({
+                id: order.id,
+                cells: [
+                  <Link key="order" href={`/orders/${order.id}`}>
+                    {orderRef(order.id)}
+                  </Link>,
+                  KIND_LABELS[order.kind],
+                  <Badge key="status" variant={statusTone(order.status)}>
+                    {STATUS_LABELS[order.status]}
+                  </Badge>,
+                  formatMoney(order.totalUsd, order.currency),
+                  formatDateTime(order.createdAt, timeZone),
+                ],
+                values: [
+                  orderRef(order.id),
+                  KIND_LABELS[order.kind],
+                  STATUS_LABELS[order.status],
+                  Number(order.totalUsd),
+                  order.createdAt.toISOString(),
+                ],
+              }))}
+              searchLabel="Search orders"
+              empty="No orders yet."
+            />
           )}
         </Card>
 

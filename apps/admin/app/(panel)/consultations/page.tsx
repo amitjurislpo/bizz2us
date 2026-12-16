@@ -1,6 +1,8 @@
 import { prisma, type Prisma } from "@juris/db";
 import { Badge, Button, Input, Select, Table, TableContainer } from "@juris/ui";
 import Link from "next/link";
+import { SortFields, SortHeader } from "../../../src/components/SortHeader";
+import { parseSort, sortQuery } from "../../../src/lib/sort";
 import { requirePermission } from "../../../src/lib/guard";
 import { maskEmail } from "../../../src/lib/mask";
 import {
@@ -16,6 +18,19 @@ import { formatDateTime } from "../../../src/lib/datetime";
 import { getAdminTimeZone } from "../../../src/lib/timezone";
 
 export const metadata = { title: "Consultations" };
+
+const COLUMNS = ["time", "customer", "type", "status", "order"] as const;
+
+function orderBy(
+  key: (typeof COLUMNS)[number],
+  dir: "asc" | "desc",
+): Prisma.ConsultationOrderByWithRelationInput[] {
+  if (key === "customer") return [{ order: { user: { name: dir } } }];
+  if (key === "type") return [{ order: { kind: dir } }];
+  if (key === "status") return [{ status: dir }];
+  if (key === "order") return [{ orderId: dir }];
+  return [{ startsAt: { sort: dir, nulls: "last" } }, { createdAt: "desc" }];
+}
 
 export default async function ConsultationsPage({
   searchParams,
@@ -41,13 +56,14 @@ export default async function ConsultationsPage({
     ];
   }
 
+  const sort = parseSort(params, COLUMNS, { key: "time", dir: "desc" });
+  const values = { q, status, ...sortQuery(sort) };
+  const th = { sort, values, basePath: "/consultations" };
+
   const [consultations, total] = await Promise.all([
     prisma.consultation.findMany({
       where,
-      orderBy: [
-        { startsAt: { sort: "desc", nulls: "last" } },
-        { createdAt: "desc" },
-      ],
+      orderBy: orderBy(sort.key, sort.dir),
       skip,
       take,
       select: {
@@ -70,6 +86,7 @@ export default async function ConsultationsPage({
     <>
       <h1>Consultations</h1>
       <form method="get" className="filters">
+        <SortFields sort={sort} />
         <Input
           label="Search"
           name="q"
@@ -98,11 +115,11 @@ export default async function ConsultationsPage({
           <Table>
             <thead>
               <tr>
-                <th>Call time</th>
-                <th>Customer</th>
-                <th>Type</th>
-                <th>Status</th>
-                <th>Order</th>
+                <SortHeader {...th} label="Call time" column="time" />
+                <SortHeader {...th} label="Customer" column="customer" />
+                <SortHeader {...th} label="Type" column="type" />
+                <SortHeader {...th} label="Status" column="status" />
+                <SortHeader {...th} label="Order" column="order" />
               </tr>
             </thead>
             <tbody>
@@ -139,7 +156,7 @@ export default async function ConsultationsPage({
       )}
       <Pagination
         basePath="/consultations"
-        values={{ q, status }}
+        values={values}
         page={page}
         total={total}
       />

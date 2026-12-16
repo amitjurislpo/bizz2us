@@ -1,6 +1,8 @@
 import { prisma, type Prisma } from "@juris/db";
 import { Badge, Button, Input, Select, Table, TableContainer } from "@juris/ui";
 import Link from "next/link";
+import { SortFields, SortHeader } from "../../../src/components/SortHeader";
+import { parseSort, sortQuery } from "../../../src/lib/sort";
 import { requirePermission } from "../../../src/lib/guard";
 import { maskEmail } from "../../../src/lib/mask";
 import { splitFailedFirst } from "../../../src/lib/orders-filters";
@@ -29,6 +31,29 @@ const paymentSelect = {
   order: { select: { currency: true, user: { select: { email: true } } } },
 } satisfies Prisma.PaymentSelect;
 
+const COLUMNS = [
+  "date",
+  "order",
+  "customer",
+  "provider",
+  "reference",
+  "amount",
+  "status",
+] as const;
+
+function orderBy(
+  key: (typeof COLUMNS)[number],
+  dir: "asc" | "desc",
+): Prisma.PaymentOrderByWithRelationInput {
+  if (key === "order") return { orderId: dir };
+  if (key === "customer") return { order: { user: { email: dir } } };
+  if (key === "provider") return { provider: dir };
+  if (key === "reference") return { providerRef: dir };
+  if (key === "amount") return { amount: dir };
+  if (key === "status") return { status: dir };
+  return { createdAt: dir };
+}
+
 export default async function PaymentsPage({
   searchParams,
 }: Readonly<{
@@ -53,14 +78,19 @@ export default async function PaymentsPage({
       }
     : {};
 
+  const sort = parseSort(params, COLUMNS, { key: "date", dir: "desc" });
+  const values = { q, status, ...sortQuery(sort) };
+  const th = { sort, values, basePath: "/payments" };
+
   let payments;
   let total: number;
-  if (status) {
-    const where = { ...search, status };
+  // "Failed first" is only the default; a status filter or a chosen column replaces it.
+  if (status || sort.chosen) {
+    const where = status ? { ...search, status } : search;
     [payments, total] = await Promise.all([
       prisma.payment.findMany({
         where,
-        orderBy: { createdAt: "desc" },
+        orderBy: orderBy(sort.key, sort.dir),
         skip,
         take,
         select: paymentSelect,
@@ -102,6 +132,7 @@ export default async function PaymentsPage({
     <>
       <h1>Payments</h1>
       <form method="get" className="filters">
+        <SortFields sort={sort} />
         <Input
           label="Search"
           name="q"
@@ -130,19 +161,26 @@ export default async function PaymentsPage({
           <Table>
             <thead>
               <tr>
-                <th>Date</th>
-                <th>Order</th>
-                <th>Customer</th>
-                <th>Provider</th>
-                <th>Reference</th>
-                <th className="text-right">Amount</th>
-                <th>Status</th>
+                <SortHeader {...th} label="Date" column="date" />
+                <SortHeader {...th} label="Order" column="order" />
+                <SortHeader {...th} label="Customer" column="customer" />
+                <SortHeader {...th} label="Provider" column="provider" />
+                <SortHeader {...th} label="Reference" column="reference" />
+                <SortHeader
+                  {...th}
+                  label="Amount"
+                  column="amount"
+                  className="text-right"
+                />
+                <SortHeader {...th} label="Status" column="status" />
               </tr>
             </thead>
             <tbody>
               {payments.map((payment) => (
                 <tr key={payment.id}>
-                  <td>{formatDateTime(payment.createdAt, timeZone)}</td>
+                  <td className="cell-date">
+                    {formatDateTime(payment.createdAt, timeZone)}
+                  </td>
                   <td>
                     <Link href={`/orders/${payment.orderId}`}>
                       {orderRef(payment.orderId)}
@@ -150,7 +188,7 @@ export default async function PaymentsPage({
                   </td>
                   <td>{maskEmail(payment.order.user.email)}</td>
                   <td>{payment.provider}</td>
-                  <td>{payment.providerRef ?? ""}</td>
+                  <td className="cell-ref">{payment.providerRef ?? ""}</td>
                   <td className="text-right">
                     {formatMoney(payment.amount, payment.order.currency)}
                   </td>
@@ -167,7 +205,7 @@ export default async function PaymentsPage({
       )}
       <Pagination
         basePath="/payments"
-        values={{ q, status }}
+        values={values}
         page={page}
         total={total}
       />

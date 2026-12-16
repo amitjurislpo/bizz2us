@@ -1,19 +1,42 @@
-import { prisma } from "@juris/db";
-import { Badge, Button, Select, Table, TableContainer } from "@juris/ui";
+import { prisma, type Prisma } from "@juris/db";
+import { Badge, Button, Input, Select, Table, TableContainer } from "@juris/ui";
 import Link from "next/link";
+import { SortFields, SortHeader } from "../../../src/components/SortHeader";
+import { parseSort, sortQuery } from "../../../src/lib/sort";
+import { Pagination } from "../orders/pagination";
 import { requirePermission } from "../../../src/lib/guard";
 import {
   KYC_BADGE,
+  kycLabel,
   kycWhere,
   orderRef,
   parseKycFilters,
 } from "../../../src/lib/kyc";
 import { maskEmail } from "../../../src/lib/mask";
-import { pageCount, parseListParams } from "../../../src/lib/page";
+import { parseListParams } from "../../../src/lib/page";
 import { formatDateTime } from "../../../src/lib/datetime";
 import { getAdminTimeZone } from "../../../src/lib/timezone";
 
 type SearchParams = Record<string, string | string[] | undefined>;
+
+const COLUMNS = [
+  "uploaded",
+  "requirement",
+  "customer",
+  "order",
+  "status",
+] as const;
+
+function orderBy(
+  key: (typeof COLUMNS)[number],
+  dir: "asc" | "desc",
+): Prisma.KycDocumentOrderByWithRelationInput {
+  if (key === "requirement") return { docType: dir };
+  if (key === "customer") return { order: { user: { email: dir } } };
+  if (key === "order") return { orderId: dir };
+  if (key === "status") return { status: dir };
+  return { createdAt: dir };
+}
 
 export default async function KycQueuePage({
   searchParams,
@@ -22,13 +45,31 @@ export default async function KycQueuePage({
   const timeZone = await getAdminTimeZone();
   const params = await searchParams;
   const filters = parseKycFilters(params);
-  const { page, skip, take } = parseListParams(params);
-  const where = kycWhere(filters);
+  const { q, page, skip, take } = parseListParams(params);
+  const where: Prisma.KycDocumentWhereInput = kycWhere(filters);
+  if (q) {
+    const match = { contains: q, mode: "insensitive" as const };
+    where.OR = [
+      { docType: match },
+      { orderId: { endsWith: q.replace(/^#/, "").toLowerCase() } },
+      { order: { user: { email: match } } },
+      { order: { user: { name: match } } },
+    ];
+  }
+  // The queue starts oldest first, so nothing waits forever.
+  const sort = parseSort(params, COLUMNS, { key: "uploaded", dir: "asc" });
+  const values = {
+    q,
+    status: filters.status,
+    docType: filters.docType,
+    ...sortQuery(sort),
+  };
+  const th = { sort, values, basePath: "/kyc" };
 
   const [documents, total, requirements] = await Promise.all([
     prisma.kycDocument.findMany({
       where,
-      orderBy: { createdAt: "asc" },
+      orderBy: orderBy(sort.key, sort.dir),
       skip,
       take,
       select: {
@@ -50,18 +91,18 @@ export default async function KycQueuePage({
   const labels = new Map(
     requirements.map((item) => [item.docType, item.label]),
   );
-  const pages = pageCount(total);
-  const link = (target: number) => {
-    const query = new URLSearchParams({ status: filters.status });
-    if (filters.docType) query.set("docType", filters.docType);
-    query.set("page", String(target));
-    return `/kyc?${query.toString()}`;
-  };
-
   return (
     <>
       <h1>KYC review</h1>
       <form className="kyc-filters" method="get">
+        <SortFields sort={sort} />
+        <Input
+          label="Search"
+          name="q"
+          defaultValue={q}
+          placeholder="Customer, order or requirement"
+          maxLength={100}
+        />
         <Select label="Status" name="status" defaultValue={filters.status}>
           <option value="PENDING">Waiting for review</option>
           <option value="APPROVED">Approved</option>
@@ -92,11 +133,11 @@ export default async function KycQueuePage({
           <Table>
             <thead>
               <tr>
-                <th>Uploaded</th>
-                <th>Requirement</th>
-                <th>Customer</th>
-                <th>Order</th>
-                <th>Status</th>
+                <SortHeader {...th} label="Uploaded" column="uploaded" />
+                <SortHeader {...th} label="Requirement" column="requirement" />
+                <SortHeader {...th} label="Customer" column="customer" />
+                <SortHeader {...th} label="Order" column="order" />
+                <SortHeader {...th} label="Status" column="status" />
                 <th>Action</th>
               </tr>
             </thead>
@@ -109,7 +150,7 @@ export default async function KycQueuePage({
                   <td>{orderRef(doc.orderId)}</td>
                   <td>
                     <Badge variant={KYC_BADGE[doc.status]}>
-                      {doc.status.toLowerCase()}
+                      {kycLabel(doc.status)}
                     </Badge>
                   </td>
                   <td>
@@ -122,13 +163,7 @@ export default async function KycQueuePage({
         </TableContainer>
       )}
 
-      <nav className="kyc-pager" aria-label="Pages">
-        {page > 1 ? <Link href={link(page - 1)}>Previous</Link> : null}
-        <span className="muted">
-          Page {page} of {pages} ({total} documents)
-        </span>
-        {page < pages ? <Link href={link(page + 1)}>Next</Link> : null}
-      </nav>
+      <Pagination basePath="/kyc" values={values} page={page} total={total} />
     </>
   );
 }
