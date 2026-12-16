@@ -1,3 +1,5 @@
+import { requireUnlocked } from "../../../../../src/lib/portal-access";
+import { LocalTable } from "@juris/ui";
 import { prisma } from "@juris/db";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -23,6 +25,7 @@ export default async function OrderPage({
 }: Readonly<{ params: Promise<{ id: string }> }>) {
   const session = await auth().catch(() => null);
   if (!session?.user?.id) redirect("/login?next=/account/orders");
+  await requireUnlocked(session.user.id);
   const { id } = await params;
   const timeZone = await customerTimeZone(session.user.id);
 
@@ -132,39 +135,40 @@ export default async function OrderPage({
 
       <section className="pt-card">
         <h2 className="pt-h2">What you bought</h2>
-        <div className="pt-tablewrap pt-tablewrap-flat">
-          <table className="pt-table">
-            <thead>
-              <tr>
-                <th>Item</th>
-                <th>Qty</th>
-                <th>Price</th>
-              </tr>
-            </thead>
-            <tbody>
-              {order.items.map((item) => (
-                <tr key={item.id}>
-                  <td data-label="Item">{item.nameSnapshot}</td>
-                  <td data-label="Qty">{item.qty}</td>
-                  <td data-label="Price">
-                    {formatMoney(item.priceUsdSnapshot, order.currency)}
-                    {item.billing === "MONTHLY"
-                      ? " / month"
-                      : item.billing === "YEARLY"
-                        ? " / year"
-                        : ""}
-                  </td>
-                </tr>
-              ))}
-              <tr className="pt-total">
-                <td colSpan={2}>Total</td>
-                <td data-label="">
-                  {formatMoney(order.totalUsd, order.currency)}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <LocalTable
+          columns={[{ label: "Item" }, { label: "Qty" }, { label: "Price" }]}
+          empty="This order has no items."
+          footer={
+            <tr className="pt-total">
+              <td colSpan={2}>Total</td>
+              <td data-label="">
+                {formatMoney(order.totalUsd, order.currency)}
+              </td>
+            </tr>
+          }
+          rows={order.items.map((item) => {
+            const price = `${formatMoney(item.priceUsdSnapshot, order.currency)}${
+              item.billing === "MONTHLY"
+                ? " / month"
+                : item.billing === "YEARLY"
+                  ? " / year"
+                  : ""
+            }`;
+            return {
+              id: item.id,
+              cells: [item.nameSnapshot, item.qty, price],
+              values: [
+                item.nameSnapshot,
+                item.qty,
+                Number(item.priceUsdSnapshot),
+              ],
+              search: price,
+            };
+          })}
+          searchLabel="Search items"
+          tableClass="pt-table"
+          wrapClass="pt-tablewrap pt-tablewrap-flat"
+        />
       </section>
 
       <section className="pt-card">

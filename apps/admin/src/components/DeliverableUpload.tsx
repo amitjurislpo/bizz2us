@@ -6,6 +6,7 @@ import {
   uploadDeliverableAction,
   type DeliverableState,
 } from "../lib/deliverables-actions";
+import { notifying } from "./notify";
 
 // Same limit as MAX_DELIVERABLE_BYTES on the server.
 const MAX_MB = 15;
@@ -15,7 +16,7 @@ const initial: DeliverableState = { error: null, done: false };
 /** Upload form for a finished document. Mount it on the order page with the order id. */
 export function DeliverableUpload({ orderId }: Readonly<{ orderId: string }>) {
   const [state, action, pending] = useActionState(
-    uploadDeliverableAction,
+    notifying(uploadDeliverableAction),
     initial,
   );
 
@@ -50,16 +51,6 @@ export function DeliverableUpload({ orderId }: Readonly<{ orderId: string }>) {
       {tooBig ? (
         <p role="alert" className="form-error">
           This file is larger than {MAX_MB} MB. Choose a smaller one.
-        </p>
-      ) : null}
-      {state.error ? (
-        <p role="alert" className="form-error">
-          {state.error}
-        </p>
-      ) : null}
-      {state.done ? (
-        <p role="status" className="muted">
-          Uploaded. The customer has been emailed.
         </p>
       ) : null}
       <Button type="submit" disabled={pending || tooBig}>

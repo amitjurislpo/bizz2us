@@ -65,7 +65,7 @@ export function LogoutButton({
       >
         <p className="pt-confirm-q">Are you sure you want to log out?</p>
         <p className="pt-muted">
-          You can log back in any time with a code sent to your email.
+          We will miss you. Your dashboard will wait right here. 👋
         </p>
       </Modal>
     </>

@@ -14,20 +14,20 @@ const input = z.object({
 /** Marks an enquiry as handled (or back to new). */
 export async function setEnquiryStatusAction(
   formData: FormData,
-): Promise<void> {
+): Promise<{ error: string | null; notice?: string }> {
   const user = await requirePermission("MANAGE_NOTES");
   const parsed = input.safeParse({
     id: formData.get("id"),
     status: formData.get("status"),
   });
-  if (!parsed.success) return;
+  if (!parsed.success) return { error: "That enquiry was not found." };
   const { id, status } = parsed.data;
 
   const found = await prisma.enquiry.findUnique({
     where: { id },
-    select: { id: true },
+    select: { name: true },
   });
-  if (!found) return;
+  if (!found) return { error: "That enquiry was not found." };
 
   await prisma.enquiry.update({
     where: { id },
@@ -44,4 +44,11 @@ export async function setEnquiryStatusAction(
     meta: { status },
   });
   revalidatePath("/enquiries");
+  return {
+    error: null,
+    notice:
+      status === "HANDLED"
+        ? `Enquiry from ${found.name} marked as handled.`
+        : `Enquiry from ${found.name} is back in the new list.`,
+  };
 }

@@ -7,6 +7,7 @@ import {
 } from "@juris/ui/dashboard";
 import type { ReactNode } from "react";
 import { requireAdmin } from "../../src/lib/guard";
+import { Toaster } from "../../src/components/notify";
 import { ADMIN_CRUMBS } from "../../src/lib/breadcrumbs";
 import { loadNavBadges } from "../../src/lib/dashboard-data";
 import { navGroupsFor } from "../../src/lib/nav";
@@ -64,6 +65,7 @@ export default async function PanelLayout({
       >
         <TableLabels>{children}</TableLabels>
       </DashShell>
+      <Toaster />
     </CrumbLabelProvider>
   );
 }

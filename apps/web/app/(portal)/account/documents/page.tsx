@@ -1,3 +1,5 @@
+import { requireUnlocked } from "../../../../src/lib/portal-access";
+import { LocalTable } from "@juris/ui";
 import { prisma } from "@juris/db";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -22,6 +24,7 @@ const NON_DRAFT = [
 export default async function DocumentsPage() {
   const session = await auth().catch(() => null);
   if (!session?.user?.id) redirect("/login?next=/account/documents");
+  await requireUnlocked(session.user.id);
   const userId = session.user.id;
   const timeZone = await customerTimeZone(userId);
 
@@ -130,41 +133,42 @@ export default async function DocumentsPage() {
         {uploads.length === 0 ? (
           <p className="pt-muted">You have not uploaded any documents yet.</p>
         ) : (
-          <div className="pt-tablewrap pt-tablewrap-flat">
-            <table className="pt-table">
-              <thead>
-                <tr>
-                  <th>Document</th>
-                  <th>Order</th>
-                  <th>Status</th>
-                  <th>Uploaded</th>
-                </tr>
-              </thead>
-              <tbody>
-                {uploads.map((upload) => {
-                  const info = kycStatusInfo(upload.status);
-                  return (
-                    <tr key={upload.id}>
-                      <td data-label="Document">{labelFor(upload.docType)}</td>
-                      <td data-label="Order">
-                        <Link href={`/account/orders/${upload.orderId}`}>
-                          {orderRef(upload.orderId)}
-                        </Link>
-                      </td>
-                      <td data-label="Status">
-                        <span className="pt-badge" data-tone={info.tone}>
-                          {info.label}
-                        </span>
-                      </td>
-                      <td data-label="Uploaded">
-                        {formatDate(upload.createdAt, timeZone)}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <LocalTable
+            columns={[
+              { label: "Document" },
+              { label: "Order" },
+              { label: "Status" },
+              { label: "Uploaded" },
+            ]}
+            empty="You have not uploaded any documents yet."
+            rows={uploads.map((upload) => {
+              const info = kycStatusInfo(upload.status);
+              const date = formatDate(upload.createdAt, timeZone);
+              return {
+                id: upload.id,
+                cells: [
+                  labelFor(upload.docType),
+                  <Link href={`/account/orders/${upload.orderId}`} key="order">
+                    {orderRef(upload.orderId)}
+                  </Link>,
+                  <span className="pt-badge" data-tone={info.tone} key="status">
+                    {info.label}
+                  </span>,
+                  date,
+                ],
+                values: [
+                  labelFor(upload.docType),
+                  orderRef(upload.orderId),
+                  info.label,
+                  upload.createdAt,
+                ],
+                search: date,
+              };
+            })}
+            searchLabel="Search your uploads"
+            tableClass="pt-table"
+            wrapClass="pt-tablewrap pt-tablewrap-flat"
+          />
         )}
       </section>
 
@@ -175,38 +179,41 @@ export default async function DocumentsPage() {
             Your company documents will appear here as soon as they are ready.
           </p>
         ) : (
-          <div className="pt-tablewrap pt-tablewrap-flat">
-            <table className="pt-table">
-              <thead>
-                <tr>
-                  <th>Document</th>
-                  <th>Order</th>
-                  <th>Date</th>
-                  <th>Download</th>
-                </tr>
-              </thead>
-              <tbody>
-                {deliverables.map((file) => (
-                  <tr key={file.id}>
-                    <td data-label="Document">{file.type}</td>
-                    <td data-label="Order">
-                      <Link href={`/account/orders/${file.orderId}`}>
-                        {orderRef(file.orderId)}
-                      </Link>
-                    </td>
-                    <td data-label="Date">
-                      {formatDate(file.createdAt, timeZone)}
-                    </td>
-                    <td data-label="Download">
-                      <a href={`/account/documents/download/${file.id}`}>
-                        Download
-                      </a>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <LocalTable
+            columns={[
+              { label: "Document" },
+              { label: "Order" },
+              { label: "Date" },
+              { label: "Download" },
+            ]}
+            empty="No documents yet."
+            rows={deliverables.map((file) => {
+              const date = formatDate(file.createdAt, timeZone);
+              return {
+                id: file.id,
+                cells: [
+                  file.type,
+                  <Link href={`/account/orders/${file.orderId}`} key="order">
+                    {orderRef(file.orderId)}
+                  </Link>,
+                  date,
+                  <a href={`/account/documents/download/${file.id}`} key="file">
+                    Download
+                  </a>,
+                ],
+                values: [
+                  file.type,
+                  orderRef(file.orderId),
+                  file.createdAt,
+                  "Download",
+                ],
+                search: date,
+              };
+            })}
+            searchLabel="Search documents from our team"
+            tableClass="pt-table"
+            wrapClass="pt-tablewrap pt-tablewrap-flat"
+          />
         )}
       </section>
     </div>

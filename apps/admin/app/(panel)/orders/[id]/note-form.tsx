@@ -2,12 +2,16 @@
 
 import { Button } from "@juris/ui";
 import { useActionState, useEffect, useRef } from "react";
+import { notifying } from "../../../../src/components/notify";
 import { addNoteAction, type OrderFormState } from "./actions";
 
 const initial: OrderFormState = { error: null, done: false };
 
 export function NoteForm({ orderId }: { orderId: string }) {
-  const [state, action, pending] = useActionState(addNoteAction, initial);
+  const [state, action, pending] = useActionState(
+    notifying(addNoteAction),
+    initial,
+  );
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -30,11 +34,6 @@ export function NoteForm({ orderId }: { orderId: string }) {
           required
         />
       </div>
-      {state.error ? (
-        <p role="alert" className="form-error">
-          {state.error}
-        </p>
-      ) : null}
       <Button type="submit" variant="secondary" disabled={pending}>
         {pending ? "Saving..." : "Add note"}
       </Button>

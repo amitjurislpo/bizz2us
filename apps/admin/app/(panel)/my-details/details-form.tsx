@@ -4,13 +4,13 @@ import { Button, Input } from "@juris/ui";
 import { ReadOnlyField } from "../read-only-field";
 import { useRouter } from "next/navigation";
 import { useActionState, useState, useTransition } from "react";
+import { notify, notifying } from "../../../src/components/notify";
 import { ADMIN_TIME_ZONES, zoneMenuLabel } from "../../../src/lib/datetime";
 import {
   setTimeZoneAction,
   updateMyDetailsAction,
   type ProfileResult,
 } from "../profile-actions";
-import { Toast } from "../../../src/components/Toast";
 
 const initial: ProfileResult = { error: null, notice: null };
 
@@ -26,12 +26,11 @@ export function DetailsForm({
   timeZone: string;
 }) {
   const router = useRouter();
-  const [state, action, pending] = useActionState(
-    updateMyDetailsAction,
+  const [, action, pending] = useActionState(
+    notifying(updateMyDetailsAction),
     initial,
   );
   const [zone, setZone] = useState(timeZone);
-  const [zoneNotice, setZoneNotice] = useState<string | null>(null);
   const [savingZone, startZone] = useTransition();
   const now = new Date();
 
@@ -58,16 +57,6 @@ export function DetailsForm({
             value={role}
           />
         </div>
-        {state.error ? (
-          <p className="form-error" role="alert">
-            {state.error}
-          </p>
-        ) : null}
-        {state.notice ? (
-          <Toast signal={state} tone="success">
-            {state.notice}
-          </Toast>
-        ) : null}
         <div className="mg-actions">
           <Button disabled={pending} type="submit">
             {pending ? "Saving..." : "Save details"}
@@ -88,9 +77,10 @@ export function DetailsForm({
               setZone(next);
               startZone(async () => {
                 const result = await setTimeZoneAction(next, true);
-                setZoneNotice(
-                  result.error ?? "Default time zone saved for your account.",
-                );
+                notify({
+                  error: result.error,
+                  notice: "Default time zone saved for your account.",
+                });
                 router.refresh();
               });
             }}
@@ -107,7 +97,6 @@ export function DetailsForm({
           </span>
         </div>
         {savingZone ? <p className="muted">Saving...</p> : null}
-        {zoneNotice ? <p role="status">{zoneNotice}</p> : null}
       </div>
     </div>
   );

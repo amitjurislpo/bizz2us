@@ -1,9 +1,9 @@
 import { hasPermission } from "@juris/core";
+import { ActionForm } from "../../../../src/components/notify";
 import { prisma } from "@juris/db";
-import { Badge, Button, Card, Input } from "@juris/ui";
+import { Badge, Button, Card, Input, LocalTable } from "@juris/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LocalTable } from "../../../../src/components/LocalTable";
 import { addressLine } from "../../../../src/lib/customers";
 import { requirePermission } from "../../../../src/lib/guard";
 import { parseContactInfo } from "../../../../src/lib/leads";
@@ -176,13 +176,13 @@ export default async function CustomerPage({
         <Card solid>
           <h2>Notes</h2>
           {canNote ? (
-            <form action={addCustomerNoteAction} className="inline-form">
+            <ActionForm action={addCustomerNoteAction} className="inline-form">
               <input type="hidden" name="id" value={customer.id} />
               <Input name="body" label="Add a note" required maxLength={2000} />
               <Button type="submit" size="sm">
                 Add note
               </Button>
-            </form>
+            </ActionForm>
           ) : null}
           {customerNotes.length + orderNotes.length === 0 ? (
             <p className="muted">No notes yet.</p>

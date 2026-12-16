@@ -16,6 +16,7 @@ import {
   needsReason,
   orderRef,
   selectableStatuses,
+  STATUS_LABELS,
 } from "../../../../src/lib/orders-status";
 import { requiredKycDocuments } from "../../../../src/lib/orders-kyc";
 import {
@@ -26,6 +27,7 @@ import {
 export interface OrderFormState {
   error: string | null;
   done: boolean;
+  notice?: string | null;
 }
 
 const statusForm = z.object({
@@ -136,7 +138,7 @@ export async function changeStatusAction(
     entityId: order.id,
     meta: { from: order.status, to, ...(reason ? { reason } : {}) },
   });
-  await sendOrderEmail(
+  const emailed = await sendOrderEmail(
     order.id,
     order.user.email,
     buildStatusEmail({
@@ -148,7 +150,14 @@ export async function changeStatusAction(
     }),
   );
   refresh(order.id);
-  return { error: null, done: true };
+  const moved = `Order moved to "${STATUS_LABELS[to]}".`;
+  return {
+    error: null,
+    done: true,
+    notice: emailed
+      ? `${moved} The customer has been emailed.`
+      : `${moved} The email to the customer could not be sent.`,
+  };
 }
 
 const assignForm = z.object({
@@ -176,6 +185,7 @@ export async function assignOrderAction(
   });
   if (!order) return { error: "Order not found.", done: false };
 
+  let assignedTo: string | null = null;
   if (assigneeId) {
     const assignee = await prisma.user.findFirst({
       where: {
@@ -183,10 +193,11 @@ export async function assignOrderAction(
         role: { in: ["SUPER_ADMIN", "STAFF"] },
         status: "ACTIVE",
       },
-      select: { id: true },
+      select: { name: true, email: true },
     });
     if (!assignee)
       return { error: "That person cannot be assigned.", done: false };
+    assignedTo = assignee.name ?? assignee.email;
   }
 
   await prisma.order.update({
@@ -201,7 +212,13 @@ export async function assignOrderAction(
     meta: { from: order.assignedToId, to: assigneeId || null },
   });
   refresh(order.id);
-  return { error: null, done: true };
+  return {
+    error: null,
+    done: true,
+    notice: assignedTo
+      ? `Order assigned to ${assignedTo}.`
+      : "Order is no longer assigned to anyone.",
+  };
 }
 
 export async function addNoteAction(
@@ -234,7 +251,11 @@ export async function addNoteAction(
     meta: { noteId: note.id },
   });
   refresh(orderId);
-  return { error: null, done: true };
+  return {
+    error: null,
+    done: true,
+    notice: "Note added to this order. The customer cannot see it.",
+  };
 }
 
 const einForm = z.object({
@@ -280,5 +301,11 @@ export async function saveEinAction(
   });
   refresh(orderId);
   revalidatePath("/customers", "layout");
-  return { error: null, done: true };
+  return {
+    error: null,
+    done: true,
+    notice: ein
+      ? `EIN ${ein} saved. The customer can see it in their profile.`
+      : "EIN removed from this company.",
+  };
 }

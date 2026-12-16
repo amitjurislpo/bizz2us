@@ -1,3 +1,4 @@
+import { LocalTable } from "@juris/ui";
 import {
   AreaChart,
   Bars,
@@ -42,6 +43,7 @@ import {
   orderStatusInfo,
 } from "../../../../src/lib/portal";
 import { customerTimeZone } from "../../../../src/lib/portal-server";
+import { PayButton } from "../pay-button";
 import { companiesMissingAgent } from "../../../../src/lib/onboarding-server";
 import { prisma } from "@juris/db";
 
@@ -216,14 +218,19 @@ export default async function DashboardPage({
   const first = displayName(user?.name, user?.email ?? "").split(" ")[0];
   const { orders, payments, kyc, deliverables, events, requirements } = data;
 
+  // Until the first payment the page shows only what leads to one.
+  const unpaid = orders.every((o) => o.status === "DRAFT");
+
   const hello = (
     <DashHello
       actions={
         <>
-          <Link className="d-btn d-gh" href="/contacts">
-            <DashIcon name="chat" />
-            Contact us
-          </Link>
+          {unpaid ? null : (
+            <Link className="d-btn d-gh" href="/account/contact">
+              <DashIcon name="chat" />
+              Contact us
+            </Link>
+          )}
           <Link className="d-btn" href="/start?flow=start">
             <DashIcon name="arrow" />
             Start a new order
@@ -231,7 +238,11 @@ export default async function DashboardPage({
         </>
       }
       eyebrow="Dashboard"
-      sub="Your account in numbers."
+      sub={
+        unpaid
+          ? "Complete your order to open your account."
+          : "Your account in numbers."
+      }
       title={`${greeting(timeZone)}, ${first}`}
     />
   );
@@ -246,22 +257,54 @@ export default async function DashboardPage({
       </p>
     ) : null;
 
-  if (orders.length === 0) {
+  if (unpaid) {
     return (
       <>
         {hello}
         {verifiedNote}
-        <DEmpty
-          action={
-            <Link className="d-btn" href="/start?flow=start">
-              <DashIcon name="arrow" />
-              Start your US company
-            </Link>
-          }
-          text="Once you place an order, your progress, payments and documents show up here."
-          title="Start your US company"
-        />
-        <BankHelpCard delay={0.1} unlocked={false} />
+        {orders.length === 0 ? (
+          <DEmpty
+            action={
+              <Link className="d-btn" href="/start?flow=start">
+                <DashIcon name="arrow" />
+                Start your US company
+              </Link>
+            }
+            text="Add your business details and pay to get your company started."
+            title="Start your US company"
+          />
+        ) : (
+          <DCard delay={0}>
+            <DCardTitle title="Complete your payment" />
+            {orders.map((o) => (
+              <div className="pt-unpaid" key={o.id}>
+                <span>
+                  <b>{orderKindLabel(o.kind)}</b>
+                  <small className="d-sm">
+                    {orderRef(o.id)} · {formatMoney(o.totalUsd)}
+                  </small>
+                  {o.items.map((item) => (
+                    <small className="d-sm" key={item.name}>
+                      {item.name}
+                      {item.qty > 1 ? ` × ${item.qty}` : ""}
+                    </small>
+                  ))}
+                </span>
+                <PayButton label="Pay now" orderId={o.id} />
+              </div>
+            ))}
+          </DCard>
+        )}
+        <DCard className="d-mt" delay={0.1}>
+          <DCardTitle
+            right={<DChip>Locked</DChip>}
+            title="The rest of your account"
+          />
+          <p className="d-sm">
+            My Orders, Documents, Payments and Profile open after you add your
+            business details and complete payment.
+          </p>
+        </DCard>
         <DashPlay />
       </>
     );
@@ -561,65 +604,74 @@ export default async function DashboardPage({
           }
           title="Order history"
         />
-        <div className="d-tscroll">
-          <table className="d-tbl d-stack">
-            <thead>
-              <tr>
-                <th>Order</th>
-                <th>Service</th>
-                <th>Status</th>
-                <th>Progress</th>
-                <th style={{ textAlign: "right" }}>Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {orders.map((o) => {
-                const info = orderStatusInfo(o.status);
-                const needs =
-                  o.status === "DRAFT" ||
-                  tasks.some((t) => t.href === `/account/orders/${o.id}`);
-                return (
-                  <tr key={o.id}>
-                    <td data-l="Order">
-                      <Link href={`/account/orders/${o.id}`}>
-                        <b className="d-mono">{orderRef(o.id)}</b>
-                      </Link>
-                      <br />
-                      <small className="d-sm">
-                        {formatDate(o.createdAt, timeZone)}
-                      </small>
-                    </td>
-                    <td data-l="Service">
-                      <b>{orderKindLabel(o.kind)}</b>
-                      <br />
-                      <small className="d-sm">{o.companyName ?? "—"}</small>
-                    </td>
-                    <td data-l="Status">
-                      {needs ? (
-                        <DChip tone="warn">Action needed</DChip>
-                      ) : o.status === "COMPLETED" ? (
-                        <DChip tone="ok">Completed</DChip>
-                      ) : (
-                        <DChip>{info.label}</DChip>
-                      )}
-                    </td>
-                    <td data-l="Progress" style={{ minWidth: 140 }}>
-                      <DProgress percent={progressPercent(o)} />
-                      <small className="d-sm">
-                        {o.status === "DRAFT"
-                          ? "Not paid yet"
-                          : `Step ${Math.min(stepIndex(o) + 1, pathFor(o.kind, o.agentAddon).length)} of ${pathFor(o.kind, o.agentAddon).length}`}
-                      </small>
-                    </td>
-                    <td data-l="Total" style={{ textAlign: "right" }}>
-                      <b>{formatMoney(o.totalUsd)}</b>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <LocalTable
+          columns={[
+            { label: "Order" },
+            { label: "Service" },
+            { label: "Status" },
+            { label: "Progress" },
+            { label: "Total", right: true },
+          ]}
+          empty="No orders yet."
+          rows={orders.map((o) => {
+            const info = orderStatusInfo(o.status);
+            const needs =
+              o.status === "DRAFT" ||
+              tasks.some((t) => t.href === `/account/orders/${o.id}`);
+            const status = needs
+              ? "Action needed"
+              : o.status === "COMPLETED"
+                ? "Completed"
+                : info.label;
+            const date = formatDate(o.createdAt, timeZone);
+            const total = formatMoney(o.totalUsd);
+            return {
+              id: o.id,
+              cells: [
+                <span key="order">
+                  <Link href={`/account/orders/${o.id}`}>
+                    <b className="d-mono">{orderRef(o.id)}</b>
+                  </Link>
+                  <br />
+                  <small className="d-sm">{date}</small>
+                </span>,
+                <span key="service">
+                  <b>{orderKindLabel(o.kind)}</b>
+                  <br />
+                  <small className="d-sm">{o.companyName ?? "—"}</small>
+                </span>,
+                <DChip
+                  key="status"
+                  tone={
+                    needs ? "warn" : o.status === "COMPLETED" ? "ok" : undefined
+                  }
+                >
+                  {status}
+                </DChip>,
+                <div key="progress" style={{ minWidth: 140 }}>
+                  <DProgress percent={progressPercent(o)} />
+                  <small className="d-sm">
+                    {o.status === "DRAFT"
+                      ? "Not paid yet"
+                      : `Step ${Math.min(stepIndex(o) + 1, pathFor(o.kind, o.agentAddon).length)} of ${pathFor(o.kind, o.agentAddon).length}`}
+                  </small>
+                </div>,
+                <b key="total">{total}</b>,
+              ],
+              values: [
+                o.createdAt,
+                orderKindLabel(o.kind),
+                status,
+                progressPercent(o),
+                Number(o.totalUsd),
+              ],
+              search: `${orderRef(o.id)} ${date} ${o.companyName ?? ""} ${total}`,
+            };
+          })}
+          searchLabel="Search orders"
+          tableClass="d-tbl d-stack"
+          wrapClass="d-tscroll"
+        />
       </DCard>
       <DashPlay />
     </>

@@ -1,4 +1,5 @@
 import { hasPermission } from "@juris/core";
+import { ActionForm } from "../../../src/components/notify";
 import { prisma, type Prisma } from "@juris/db";
 import { Badge, Button, Input, Select, Table, TableContainer } from "@juris/ui";
 import Link from "next/link";
@@ -258,7 +259,7 @@ export default async function LeadsPage({
                         </>
                       ) : null}
                       {canNote ? (
-                        <form
+                        <ActionForm
                           action={markContactedAction}
                           className="inline-form"
                         >
@@ -273,7 +274,7 @@ export default async function LeadsPage({
                           <Button type="submit" size="sm" variant="outline">
                             Mark contacted
                           </Button>
-                        </form>
+                        </ActionForm>
                       ) : null}
                     </td>
                   </tr>

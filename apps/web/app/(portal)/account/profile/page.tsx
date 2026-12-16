@@ -1,3 +1,4 @@
+import { requireUnlocked } from "../../../../src/lib/portal-access";
 import { prisma } from "@juris/db";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -37,6 +38,7 @@ function addressFields(address: unknown): EditableAddress {
 export default async function ProfilePage() {
   const session = await auth().catch(() => null);
   if (!session?.user?.id) redirect("/login?next=/account/profile");
+  await requireUnlocked(session.user.id);
 
   // Only this customer's own rows, selected by the session id.
   const user = await prisma.user.findUnique({

@@ -2,6 +2,7 @@
 
 import { Button, Select } from "@juris/ui";
 import { useActionState } from "react";
+import { notifying } from "../../../../src/components/notify";
 import { assignOrderAction, type OrderFormState } from "./actions";
 
 const initial: OrderFormState = { error: null, done: false };
@@ -15,7 +16,10 @@ export function AssignForm({
   current: string | null;
   staff: { id: string; label: string }[];
 }) {
-  const [state, action, pending] = useActionState(assignOrderAction, initial);
+  const [state, action, pending] = useActionState(
+    notifying(assignOrderAction),
+    initial,
+  );
   return (
     <form action={action} className="stack">
       <input type="hidden" name="orderId" value={orderId} />
@@ -31,12 +35,6 @@ export function AssignForm({
           </option>
         ))}
       </Select>
-      {state.error ? (
-        <p className="form-error" role="alert">
-          {state.error}
-        </p>
-      ) : null}
-      {state.done ? <p className="muted">Saved.</p> : null}
       <Button disabled={pending} type="submit">
         {pending ? "Saving..." : "Save"}
       </Button>

@@ -2,6 +2,7 @@
 
 import { Button, Select } from "@juris/ui";
 import { useActionState, useState } from "react";
+import { notifying } from "../../../../src/components/notify";
 import { changeStatusAction, type OrderFormState } from "./actions";
 
 export interface StatusOption {
@@ -19,7 +20,10 @@ export function StatusForm({
   orderId: string;
   options: StatusOption[];
 }) {
-  const [state, action, pending] = useActionState(changeStatusAction, initial);
+  const [state, action, pending] = useActionState(
+    notifying(changeStatusAction),
+    initial,
+  );
   const [to, setTo] = useState("");
   const reasonRequired = options.some(
     (option) => option.value === to && option.needsReason,
@@ -68,12 +72,6 @@ export function StatusForm({
           />
         </div>
       ) : null}
-      {state.error ? (
-        <p role="alert" className="form-error">
-          {state.error}
-        </p>
-      ) : null}
-      {state.done ? <p className="muted">Status updated.</p> : null}
       <Button type="submit" disabled={pending || to === ""}>
         {pending ? "Saving..." : "Change status"}
       </Button>

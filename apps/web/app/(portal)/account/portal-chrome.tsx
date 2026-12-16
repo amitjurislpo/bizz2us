@@ -19,12 +19,15 @@ export function TopUser({
   business,
   image,
   logOut,
+  locked = false,
 }: {
   name: string;
   business: string | null;
   image: string | null;
   /** The log-out button, rendered by the server layout. */
   logOut: ReactNode;
+  /** Before the first payment only the dashboard is offered. */
+  locked?: boolean;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -81,7 +84,7 @@ export function TopUser({
             type="button"
           />
           <div className="pt-user-panel" role="menu">
-            {ACCOUNT_LINKS.map((link) => (
+            {ACCOUNT_LINKS.slice(0, locked ? 1 : undefined).map((link) => (
               <Link
                 className="pt-user-item"
                 href={link.href}

@@ -16,6 +16,7 @@ import { getStorage, sendCustomerEmail } from "./kyc-services";
 export interface DeliverableState {
   error: string | null;
   done: boolean;
+  notice?: string | null;
 }
 
 export async function uploadDeliverableAction(
@@ -75,7 +76,7 @@ export async function uploadDeliverableAction(
     entityId: deliverable.id,
     meta: { orderId: order.id, type: parsed.data.type },
   });
-  await sendCustomerEmail({
+  const emailed = await sendCustomerEmail({
     to: order.user.email,
     template: "deliverable_ready",
     orderId: order.id,
@@ -87,5 +88,12 @@ export async function uploadDeliverableAction(
   });
 
   revalidatePath(`/orders/${order.id}`);
-  return { error: null, done: true };
+  const uploaded = `"${parsed.data.type}" uploaded to this order.`;
+  return {
+    error: null,
+    done: true,
+    notice: emailed
+      ? `${uploaded} The customer has been emailed.`
+      : `${uploaded} The email to the customer could not be sent.`,
+  };
 }

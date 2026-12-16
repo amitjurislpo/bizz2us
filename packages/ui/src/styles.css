@@ -514,3 +514,63 @@ p.auth-tag.auth-tag {
     stroke-dashoffset: -1;
   }
 }
+
+/* Searchable, sortable tables with pages (LocalTable). */
+.sort-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sort-link::after {
+  content: "↕";
+  opacity: 0.35;
+}
+th[aria-sort="ascending"] .sort-link::after {
+  content: "▲";
+  opacity: 1;
+}
+th[aria-sort="descending"] .sort-link::after {
+  content: "▼";
+  opacity: 1;
+}
+.local-table {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.local-search {
+  max-width: 320px;
+}
+.pager-links button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.local-table .pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--font-size-sm);
+}
+.local-table .pager-links {
+  display: flex;
+  gap: 16px;
+}
+.local-table .text-right {
+  text-align: right;
+}
