@@ -1,7 +1,6 @@
-import { Card } from "@juris/ui";
+import { Card, ShieldBadge } from "@juris/ui";
 import { redirect } from "next/navigation";
 import { auth } from "../../auth";
-import { TeamBadge } from "../../src/components/TeamBadge";
 import { LoginForm } from "./login-form";
 
 export default async function LoginPage() {
@@ -11,7 +10,7 @@ export default async function LoginPage() {
     <main className="center-screen">
       <Card solid className="auth-card">
         <h1>Admin sign in</h1>
-        <TeamBadge />
+        <ShieldBadge>For the Bizz2US team</ShieldBadge>
         <LoginForm />
       </Card>
     </main>

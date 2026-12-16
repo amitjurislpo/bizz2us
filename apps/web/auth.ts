@@ -111,6 +111,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         );
         if (!ok) return null;
         await clearFailures(key);
+        await clearFailures(`code:${user.email}`);
         return {
           id: user.id,
           email: user.email,
@@ -136,6 +137,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           throw new Error("AUTH_SECRET is required to verify email codes");
 
         const { email, code } = parsed.data;
+        // Wrong codes block the address the same way wrong passwords do, on a counter of their
+        // own so that a password block still leaves the emailed code open.
+        const key = `code:${email}`;
+        if (!(await reserveFailure(key))) return null;
         const now = new Date();
         if (isDefaultOtp(code)) {
           await prisma.verificationToken.deleteMany({
@@ -198,6 +203,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         });
         if (user.status !== "ACTIVE" || user.role !== "CUSTOMER") return null;
         // Proving the mailbox also ends a password block.
+        await clearFailures(key);
         await clearFailures(`password:${email}`);
 
         return {

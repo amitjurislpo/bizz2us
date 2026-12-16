@@ -163,11 +163,7 @@ export async function changeStaffAction(
       meta,
     });
 
-  let result: StaffFormState = {
-    error: null,
-    notice: "Saved.",
-    credentials: null,
-  };
+  let result: StaffFormState;
   if (change.type === "role") {
     await prisma.user.update({
       where: { id: target.id },
@@ -215,6 +211,14 @@ export async function changeStaffAction(
         after: { status },
       },
     );
+    result = {
+      error: null,
+      notice:
+        change.type === "disable"
+          ? `Portal access disabled. ${target.email} can no longer sign in.`
+          : `Portal access enabled. ${target.email} can sign in again.`,
+      credentials: null,
+    };
   }
 
   revalidatePath("/staff");
