@@ -76,8 +76,11 @@ export async function loadCatalog() {
       },
     ]),
   );
+  // Always in the website's usual order (STATE_LABELS), whatever order the database returns.
+  const order = Object.keys(STATE_LABELS);
   const states = fees
     .filter((fee) => STATE_LABELS[fee.state])
+    .sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state))
     .map((fee) => ({
       code: fee.state as string,
       id: fee.id,

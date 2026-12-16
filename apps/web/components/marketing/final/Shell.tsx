@@ -17,6 +17,7 @@ import { StatsFlipEnhancer } from "../stats/StatsFlipEnhancer";
 import { STATS_ABOUT_MARKER, STATS_MARKER, statsMarkup } from "../stats/markup";
 import { fillPriceTokens, formatUsd } from "@juris/core";
 import { loadPricingCatalog } from "../../../src/lib/pricing-server";
+import { fillHomeText } from "../../../src/lib/site-content";
 import { FINAL_MEGA } from "./generated";
 
 /* Markup copied 1:1 from the final design HTML (announce bar, header, footer,
@@ -229,7 +230,9 @@ export async function FinalPage({
   const hasStats = html.includes(STATS_MARKER) || hasStatsAbout;
   const hasExisting = html.includes(EC_MARKER);
   const prices = await loadPricingCatalog();
-  let body = fillPriceTokens(hasFaq ? expandFaqMarker(html) : html, prices);
+  let body = await fillHomeText(
+    fillPriceTokens(hasFaq ? expandFaqMarker(html) : html, prices),
+  );
   if (hasJourney) body = body.replace(JOURNEY_MARKER, journeyMarkup());
   if (hasHero) body = body.replace(HERO_BRIDGE_MARKER, heroBridgeMarkup());
   if (hasHeroPhoto) body = body.replace(HERO_PHOTO_MARKER, heroPhotoMarkup());

@@ -10,6 +10,7 @@ import {
   readDraft,
 } from "../../../../src/lib/onboarding-server";
 import { loadFreshPricingCatalog } from "../../../../src/lib/pricing-server";
+import { loadOfferedStates } from "../../../../src/lib/site-content";
 
 export const metadata: Metadata = {
   title: "Checkout | Bizz2US",
@@ -27,6 +28,9 @@ export default async function Page() {
   const formation = draft ? formationFromDraft(draft.data) : null;
   if (!draft || !formation) redirect("/start");
   if (!draft.data.industry) redirect("/start?step=industry");
+  if (!(await loadOfferedStates())(formation.stateCode)) {
+    redirect("/start?step=state");
+  }
 
   // The summary is calculated on the server from the database prices.
   const quote = quoteCheckout(await loadFreshPricingCatalog(), {

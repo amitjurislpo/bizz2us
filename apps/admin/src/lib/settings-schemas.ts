@@ -104,7 +104,8 @@ export const kycRequirementSchema = z.object({
   docType: z
     .string()
     .trim()
-    .regex(/^[a-z0-9]+(_[a-z0-9]+)*$/, "Use lowercase letters, digits, _")
+    // Older rows use capitals (PASSPORT), and uploads are matched without regard to case.
+    .regex(/^[A-Za-z0-9]+(_[A-Za-z0-9]+)*$/, "Use letters, digits, _")
     .max(60),
   label: text(160),
   active: flag,

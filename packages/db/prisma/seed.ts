@@ -231,6 +231,38 @@ async function main() {
     });
   }
 
+  // The business types offered on /start; edited in admin Settings.
+  const businessTypes = [
+    "AI",
+    "Contractor / Consultant",
+    "E-Commerce",
+    "Education",
+    "Financial Services",
+    "Food & Beverage",
+    "Healthcare",
+    "Import & Export",
+    "IT & SaaS",
+    "Manufacturing",
+    "Marketing & Agency",
+    "Media & Entertainment",
+    "Real Estate",
+    "Staffing & Recruiting",
+    "Travel & Hospitality",
+    "Warehouse & Logistics",
+    "Other",
+  ];
+  for (const [index, label] of businessTypes.entries()) {
+    await prisma.businessType.upsert({
+      where: { label },
+      update: {},
+      create: {
+        label,
+        active: true,
+        sort: label === "Other" ? 1000 : (index + 1) * 10,
+      },
+    });
+  }
+
   await prisma.businessType.upsert({
     where: { label: "PLACEHOLDER business type" },
     update: {},
@@ -303,7 +335,7 @@ async function main() {
     update: {},
     create: {
       key: "home.headline",
-      value: "Your US company, from anywhere in the world.",
+      value: "Your USA Business. Built Beyond Borders.",
     },
   });
   await prisma.setting.upsert({
@@ -312,7 +344,7 @@ async function main() {
     create: {
       key: "home.subline",
       value:
-        "Formation, EIN, bank account and compliance, handled end to end by certified professionals. Message us on WhatsApp or email, wherever you are.",
+        "Incorporation, Post-Incorporation, Bookkeeping and Taxation, Warehousing and Fulfilment all in one place.",
     },
   });
   await prisma.setting.upsert({

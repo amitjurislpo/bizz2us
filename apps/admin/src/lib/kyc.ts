@@ -95,3 +95,7 @@ export function rejectionEmail(input: {
     ].join("\n"),
   };
 }
+
+export function kycLabel(status: KycStatusValue): string {
+  return status.charAt(0) + status.slice(1).toLowerCase();
+}

@@ -15,22 +15,28 @@ import {
   GradKpi,
 } from "@juris/ui/dashboard";
 import Link from "next/link";
+import { LocalTable } from "../../src/components/LocalTable";
 import {
   RANGE_OPTIONS,
   STATUS_ORDER,
   STATUS_STYLE,
   agoShort,
+  bucketUnit,
   canSeeWidget,
   changeLabel,
+  customPeriod,
   isDashStatus,
   oldestLabel,
+  parseCustomRange,
   parseRange,
   percentChange,
+  periodFor,
   pipeline,
   stateAbbr,
   stateLabel,
   statusCounts,
 } from "../../src/lib/dashboard";
+import { dayInZone, formatDay } from "../../src/lib/datetime";
 import { loadDashboard } from "../../src/lib/dashboard-data";
 import { requirePermission } from "../../src/lib/guard";
 import { maskEmail } from "../../src/lib/mask";
@@ -61,11 +67,21 @@ export default async function DashboardPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }>) {
   const admin = await requirePermission("VIEW_ORDERS");
-  const days = parseRange((await searchParams).range);
+  const params = await searchParams;
   const now = new Date();
-  const [data, timeZone, me] = await Promise.all([
-    loadDashboard(days, now),
-    getAdminTimeZone(),
+  const timeZone = await getAdminTimeZone();
+  const today = dayInZone(now, timeZone);
+  const custom = parseCustomRange(params.from, params.to, today);
+  const preset = parseRange(params.range);
+  const period = custom
+    ? customPeriod(custom, timeZone)
+    : periodFor(now, preset);
+  const { days } = period;
+  const rangeText = custom
+    ? `${formatDay(custom.from)} to ${formatDay(custom.to)}`
+    : `last ${days} days`;
+  const [data, me] = await Promise.all([
+    loadDashboard(period, now),
     prisma.user.findUnique({
       where: { id: admin.id },
       select: { name: true },
@@ -117,7 +133,7 @@ export default async function DashboardPage({
     {
       n: data.failedPayments,
       title: "Failed payments",
-      note: `In the last ${days} days`,
+      note: custom ? rangeText : `In the last ${days} days`,
       href: "/payments?status=FAILED",
       cta: "View",
       tone: "var(--d-bad)",
@@ -185,20 +201,59 @@ export default async function DashboardPage({
             <div className="d-row" role="group" aria-label="Date range">
               {RANGE_OPTIONS.map((option) => (
                 <Link
-                  aria-current={option === days ? "true" : undefined}
-                  className={`d-btn${option === days ? "" : " d-gh"}`}
+                  aria-current={!custom && option === days ? "true" : undefined}
+                  className={`d-btn${!custom && option === days ? "" : " d-gh"}`}
                   href={`/?range=${option}`}
                   key={option}
                 >
-                  {option === days ? <DashIcon name="refresh" /> : null}
+                  {!custom && option === days ? (
+                    <DashIcon name="refresh" />
+                  ) : null}
                   Last {option} days
                 </Link>
               ))}
             </div>
+            <form
+              action="/"
+              aria-label="Custom date range"
+              className={`range-form${custom ? " range-on" : ""}`}
+              key={`${custom?.from}-${custom?.to}`}
+              method="get"
+            >
+              <label>
+                From
+                <input
+                  className="ui-input"
+                  defaultValue={custom?.from}
+                  max={today}
+                  name="from"
+                  required
+                  type="date"
+                />
+              </label>
+              <label>
+                To
+                <input
+                  className="ui-input"
+                  defaultValue={custom?.to ?? today}
+                  max={today}
+                  name="to"
+                  required
+                  type="date"
+                />
+              </label>
+              <button className={`d-btn${custom ? "" : " d-gh"}`} type="submit">
+                Apply
+              </button>
+            </form>
             {canExport ? (
               <a
                 className="d-btn d-gh"
-                href={`/export/dashboard?range=${days}`}
+                href={
+                  custom
+                    ? `/export/dashboard?from=${custom.from}&to=${custom.to}`
+                    : `/export/dashboard?range=${days}`
+                }
               >
                 <DashIcon name="down" />
                 Export CSV
@@ -207,7 +262,7 @@ export default async function DashboardPage({
           </>
         }
         eyebrow="Admin dashboard"
-        sub={`Business at a glance · last ${days} days`}
+        sub={`Business at a glance · ${rangeText}`}
         title={`${greeting(timeZone, now)}, ${firstName}`}
       />
 
@@ -218,7 +273,9 @@ export default async function DashboardPage({
             icon="pay"
             label={`Revenue (${days} days)`}
             money
-            note={changeLabel(change, days)}
+            note={
+              change === null && custom ? rangeText : changeLabel(change, days)
+            }
             value={Math.round(data.revenue)}
             variant="a"
           />
@@ -254,7 +311,7 @@ export default async function DashboardPage({
           <DCard delay={0.25}>
             <DCardTitle
               right={<DChip tone="blue">USD</DChip>}
-              title={days <= 7 ? "Revenue by day" : "Revenue by week"}
+              title={`Revenue by ${bucketUnit(period)}`}
             />
             <AreaChart
               color="#8B5CF6"
@@ -372,85 +429,84 @@ export default async function DashboardPage({
           }
           title="Latest orders"
         />
-        {data.latest.length === 0 ? (
-          <p className="d-sm">No orders yet.</p>
-        ) : (
-          <div className="d-tscroll">
-            <table className="d-tbl d-stack">
-              <thead>
-                <tr>
-                  <th>Order</th>
-                  <th>Customer</th>
-                  <th>Service</th>
-                  <th>State</th>
-                  <th>Status</th>
-                  <th>Assigned</th>
-                  {showAmounts ? (
-                    <th style={{ textAlign: "right" }}>Amount</th>
-                  ) : null}
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {data.latest.map((o) => (
-                  <tr key={o.id}>
-                    <td data-l="Order">
-                      <span>
-                        <b className="d-mono">{orderRef(o.id)}</b>
-                        <br />
-                        <small className="d-sm">
-                          {agoShort(o.createdAt, now)} ago
-                        </small>
-                      </span>
-                    </td>
-                    <td data-l="Customer">
-                      <span>
-                        <b>
-                          {o.customer.includes("@")
-                            ? maskEmail(o.customer)
-                            : o.customer}
-                        </b>
-                        {o.country ? (
-                          <span className="d-flag">{o.country}</span>
-                        ) : null}
-                      </span>
-                    </td>
-                    <td data-l="Service">{o.service}</td>
-                    <td data-l="State">
-                      {o.state ? stateLabel(o.state) : "—"}
-                    </td>
-                    <td data-l="Status">
-                      {isDashStatus(o.status) ? (
-                        <DStatus
-                          background={STATUS_STYLE[o.status].background}
-                          color={STATUS_STYLE[o.status].color}
-                          label={STATUS_STYLE[o.status].label}
-                        />
-                      ) : (
-                        <DChip tone="mu">{o.status.replace(/_/g, " ")}</DChip>
-                      )}
-                    </td>
-                    <td data-l="Assigned">
-                      <span className="d-sm">
-                        {o.assignedTo ?? "Unassigned"}
-                      </span>
-                    </td>
-                    {showAmounts ? (
-                      <td data-l="Amount" style={{ textAlign: "right" }}>
-                        <b>${o.amount.toLocaleString("en-US")}</b>
-                      </td>
+        <div className="d-tscroll">
+          <LocalTable
+            tableClass="d-tbl d-stack"
+            columns={[
+              { label: "Order" },
+              { label: "Customer" },
+              { label: "Service" },
+              { label: "State" },
+              { label: "Status" },
+              { label: "Assigned" },
+              ...(showAmounts ? [{ label: "Amount", right: true }] : []),
+              { label: "Open" },
+            ]}
+            rows={data.latest.map((o) => {
+              const customer = o.customer.includes("@")
+                ? maskEmail(o.customer)
+                : o.customer;
+              const state = o.state ? stateLabel(o.state) : "—";
+              const status = isDashStatus(o.status)
+                ? STATUS_STYLE[o.status].label
+                : o.status.replace(/_/g, " ");
+              const assigned = o.assignedTo ?? "Unassigned";
+              return {
+                id: o.id,
+                cells: [
+                  <span key="order">
+                    <b className="d-mono">{orderRef(o.id)}</b>
+                    <br />
+                    <small className="d-sm">
+                      {agoShort(o.createdAt, now)} ago
+                    </small>
+                  </span>,
+                  <span key="customer">
+                    <b>{customer}</b>
+                    {o.country ? (
+                      <span className="d-flag">{o.country}</span>
                     ) : null}
-                    <td style={{ textAlign: "right" }}>
-                      <Link className="d-sbtn" href={`/orders/${o.id}`}>
-                        Open
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                  </span>,
+                  o.service,
+                  state,
+                  isDashStatus(o.status) ? (
+                    <DStatus
+                      key="status"
+                      background={STATUS_STYLE[o.status].background}
+                      color={STATUS_STYLE[o.status].color}
+                      label={status}
+                    />
+                  ) : (
+                    <DChip key="status" tone="mu">
+                      {status}
+                    </DChip>
+                  ),
+                  <span key="assigned" className="d-sm">
+                    {assigned}
+                  </span>,
+                  ...(showAmounts
+                    ? [<b key="amount">${o.amount.toLocaleString("en-US")}</b>]
+                    : []),
+                  <Link key="open" className="d-sbtn" href={`/orders/${o.id}`}>
+                    Open
+                  </Link>,
+                ],
+                values: [
+                  o.createdAt.toISOString(),
+                  customer,
+                  o.service,
+                  state,
+                  status,
+                  assigned,
+                  ...(showAmounts ? [o.amount] : []),
+                  orderRef(o.id),
+                ],
+              };
+            })}
+            searchLabel="Search latest orders"
+            empty="No orders yet."
+          />
+        </div>
       </DCard>
       <DashPlay />
     </>

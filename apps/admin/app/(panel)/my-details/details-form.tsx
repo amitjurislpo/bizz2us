@@ -10,6 +10,7 @@ import {
   updateMyDetailsAction,
   type ProfileResult,
 } from "../profile-actions";
+import { Toast } from "../../../src/components/Toast";
 
 const initial: ProfileResult = { error: null, notice: null };
 
@@ -62,7 +63,11 @@ export function DetailsForm({
             {state.error}
           </p>
         ) : null}
-        {state.notice ? <p role="status">{state.notice}</p> : null}
+        {state.notice ? (
+          <Toast signal={state} tone="success">
+            {state.notice}
+          </Toast>
+        ) : null}
         <div className="mg-actions">
           <Button disabled={pending} type="submit">
             {pending ? "Saving..." : "Save details"}

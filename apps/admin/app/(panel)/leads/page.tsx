@@ -2,6 +2,13 @@ import { hasPermission } from "@juris/core";
 import { prisma, type Prisma } from "@juris/db";
 import { Badge, Button, Input, Select, Table, TableContainer } from "@juris/ui";
 import Link from "next/link";
+import { SortFields, SortHeader } from "../../../src/components/SortHeader";
+import {
+  parseSort,
+  sortQuery,
+  sortRows,
+  type SortDir,
+} from "../../../src/lib/sort";
 import { requirePermission } from "../../../src/lib/guard";
 import {
   LEAD_FLOWS,
@@ -10,9 +17,9 @@ import {
   type LeadFlowValue,
 } from "../../../src/lib/leads";
 import { maskEmail, maskPhone } from "../../../src/lib/mask";
-import { pageCount, parseListParams } from "../../../src/lib/page";
+import { parseListParams } from "../../../src/lib/page";
 import { markContactedAction } from "./actions";
-import { Pager } from "./pager";
+import { Pagination } from "../orders/pagination";
 import { formatDateTime } from "../../../src/lib/datetime";
 import { getAdminTimeZone } from "../../../src/lib/timezone";
 
@@ -39,6 +46,82 @@ function leadWhere(q: string, flow: LeadFlowValue | null, source: string) {
   return where;
 }
 
+const COLUMNS = [
+  "contact",
+  "flow",
+  "step",
+  "picked",
+  "source",
+  "created",
+  "followUp",
+] as const;
+type Column = (typeof COLUMNS)[number];
+
+const include = {
+  user: { select: { id: true, email: true, role: true } },
+} satisfies Prisma.LeadInclude;
+
+/**
+ * One page of leads in the chosen order. Name, plan and follow-up live in JSON or notes, which the
+ * database cannot order by, so those columns are sorted here and the page is then loaded by id.
+ */
+async function loadLeads(
+  where: Prisma.LeadWhereInput,
+  sort: { key: Column; dir: SortDir },
+  skip: number,
+  take: number,
+) {
+  const { key, dir } = sort;
+  if (key !== "contact" && key !== "picked" && key !== "followUp") {
+    const field = {
+      flow: "flow",
+      step: "stepReached",
+      source: "source",
+      created: "createdAt",
+    } as const;
+    return prisma.lead.findMany({
+      where,
+      orderBy: { [field[key]]: dir },
+      skip,
+      take,
+      include,
+    });
+  }
+  const [all, notes] = await Promise.all([
+    prisma.lead.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      select: { id: true, contactInfo: true },
+    }),
+    key === "followUp"
+      ? prisma.note.findMany({
+          where: { leadId: { not: null } },
+          orderBy: { createdAt: "asc" },
+          select: { leadId: true, createdAt: true },
+        })
+      : [],
+  ]);
+  const contacted = new Map(notes.map((n) => [n.leadId, n.createdAt]));
+  const ids = sortRows(
+    all,
+    (lead) => {
+      if (key === "followUp") return contacted.get(lead.id);
+      const info = parseContactInfo(lead.contactInfo);
+      return key === "contact"
+        ? info.name || info.email
+        : [info.plan, info.state].filter(Boolean).join(" / ");
+    },
+    dir,
+  )
+    .slice(skip, skip + take)
+    .map((lead) => lead.id);
+  const rows = await prisma.lead.findMany({
+    where: { id: { in: ids } },
+    include,
+  });
+  return ids.flatMap((id) => rows.filter((row) => row.id === id));
+}
+
 export default async function LeadsPage({
   searchParams,
 }: Readonly<{ searchParams: SearchParams }>) {
@@ -50,15 +133,13 @@ export default async function LeadsPage({
   const where = leadWhere(q, flow, source);
   const canNote = hasPermission(user.role, "MANAGE_NOTES");
 
+  const sort = parseSort(params, COLUMNS, { key: "created", dir: "desc" });
+  const values = { q, flow: flow ?? "", source, ...sortQuery(sort) };
+  const th = { sort, values, basePath: "/leads" };
+
   const [total, leads, sources] = await Promise.all([
     prisma.lead.count({ where }),
-    prisma.lead.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      skip,
-      take,
-      include: { user: { select: { id: true, email: true, role: true } } },
-    }),
+    loadLeads(where, sort, skip, take),
     // Grouped in the database (`distinct` would load every lead to de-duplicate in memory).
     prisma.lead.groupBy({
       by: ["source"],
@@ -87,6 +168,7 @@ export default async function LeadsPage({
         not pay.
       </p>
       <form className="filters" method="get">
+        <SortFields sort={sort} />
         <Input
           name="q"
           label="Search name or email"
@@ -119,13 +201,13 @@ export default async function LeadsPage({
           <Table>
             <thead>
               <tr>
-                <th>Contact</th>
-                <th>Flow</th>
-                <th>Step</th>
-                <th>Picked</th>
-                <th>Source</th>
-                <th>Created</th>
-                <th>Follow-up</th>
+                <SortHeader {...th} label="Contact" column="contact" />
+                <SortHeader {...th} label="Flow" column="flow" />
+                <SortHeader {...th} label="Step" column="step" />
+                <SortHeader {...th} label="Picked" column="picked" />
+                <SortHeader {...th} label="Source" column="source" />
+                <SortHeader {...th} label="Created" column="created" />
+                <SortHeader {...th} label="Follow-up" column="followUp" />
               </tr>
             </thead>
             <tbody>
@@ -201,12 +283,7 @@ export default async function LeadsPage({
           </Table>
         </TableContainer>
       )}
-      <Pager
-        basePath="/leads"
-        query={{ q, flow, source }}
-        page={page}
-        pages={pageCount(total)}
-      />
+      <Pagination basePath="/leads" values={values} page={page} total={total} />
     </>
   );
 }

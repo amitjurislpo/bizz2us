@@ -2,16 +2,22 @@ import { prisma } from "@juris/db";
 import {
   ordersByService,
   ordersByState,
-  periodFor,
   DETAILS_STALE_DAYS,
   STATE_STALE_DAYS,
   revenueBuckets,
   type Period,
-  type RangeDays,
 } from "./dashboard";
 
 const num = (value: { toString(): string } | null | undefined): number =>
   value ? Number(value.toString()) : 0;
+
+/** A fixed range runs up to now; only a picked range has an upper limit. */
+function createdIn(period: Period) {
+  return {
+    gte: period.start,
+    ...(period.custom ? { lt: period.end } : {}),
+  };
+}
 
 /** Counts shown as badges in the sidebar. Cheap, runs for every page. */
 export async function loadNavBadges(now = new Date()) {
@@ -24,8 +30,8 @@ export async function loadNavBadges(now = new Date()) {
 }
 
 /** Every number on the dashboard, in a fixed small set of queries (no per-row queries). */
-export async function loadDashboard(days: RangeDays, now = new Date()) {
-  const period: Period = periodFor(now, days);
+export async function loadDashboard(period: Period, now = new Date()) {
+  const inPeriod = createdIn(period);
 
   const [
     orders,
@@ -41,7 +47,7 @@ export async function loadDashboard(days: RangeDays, now = new Date()) {
     latest,
   ] = await Promise.all([
     prisma.order.findMany({
-      where: { createdAt: { gte: period.start } },
+      where: { createdAt: inPeriod },
       select: {
         status: true,
         paidAt: true,
@@ -55,7 +61,7 @@ export async function loadDashboard(days: RangeDays, now = new Date()) {
       },
     }),
     prisma.payment.findMany({
-      where: { status: "SUCCEEDED", createdAt: { gte: period.start } },
+      where: { status: "SUCCEEDED", createdAt: inPeriod },
       select: { createdAt: true, amount: true },
     }),
     prisma.payment.aggregate({
@@ -78,7 +84,7 @@ export async function loadDashboard(days: RangeDays, now = new Date()) {
       _min: { createdAt: true },
     }),
     prisma.payment.count({
-      where: { status: "FAILED", createdAt: { gte: period.start } },
+      where: { status: "FAILED", createdAt: inPeriod },
     }),
     prisma.stateFee.findMany({
       orderBy: { state: "asc" },
@@ -192,7 +198,7 @@ export type DashboardData = Awaited<ReturnType<typeof loadDashboard>>;
 /** Orders created in the period, for the dashboard CSV export. */
 export async function loadOrdersForExport(period: Period, limit: number) {
   return prisma.order.findMany({
-    where: { createdAt: { gte: period.start } },
+    where: { createdAt: createdIn(period) },
     orderBy: { createdAt: "desc" },
     take: limit,
     include: {

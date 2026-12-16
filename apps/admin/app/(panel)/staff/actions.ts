@@ -85,6 +85,8 @@ export async function createStaffAction(
     entityId: created.id,
     meta: { email, role: "STAFF" },
   });
+  // Wrong tries made against this address before it was an account must not block it.
+  await clearFailures(email);
   revalidatePath("/staff");
   return {
     error: null,
@@ -175,6 +177,11 @@ export async function changeStaffAction(
       before: { role: target.role },
       after: { role: change.role },
     });
+    result = {
+      error: null,
+      notice: `${target.email} is now ${change.role === "SUPER_ADMIN" ? "a super admin" : "staff"}.`,
+      credentials: null,
+    };
   } else if (change.type === "unlock") {
     await clearFailures(target.email);
     await audit("STAFF_UNLOCKED");

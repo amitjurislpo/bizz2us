@@ -5,6 +5,10 @@ import { notFound } from "next/navigation";
 import { requirePermission } from "../../../../../src/lib/guard";
 import { formatDateTime } from "../../../../../src/lib/datetime";
 import { getAdminTimeZone } from "../../../../../src/lib/timezone";
+import {
+  STATUS_LABELS,
+  statusTone,
+} from "../../../../../src/lib/orders-status";
 import { CrumbLabel } from "@juris/ui";
 
 /** Read-only copy of what the customer's dashboard shows, built from the shared database. No sign-in as the customer. */
@@ -61,7 +65,10 @@ export default async function CustomerPreviewPage({
           {customer.orders.map((order) => (
             <Card solid key={order.id}>
               <h2>
-                {order.company?.name ?? "Order"} <Badge>{order.status}</Badge>
+                {order.company?.name ?? "Order"}{" "}
+                <Badge variant={statusTone(order.status)}>
+                  {STATUS_LABELS[order.status]}
+                </Badge>
               </h2>
               <p className="muted">
                 Placed {formatDateTime(order.createdAt, timeZone)}

@@ -4,7 +4,7 @@ import {
   missingKycTypes,
 } from "@juris/core";
 import { prisma } from "@juris/db";
-import { Badge, Card, Table, TableContainer } from "@juris/ui";
+import { Badge, Card } from "@juris/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePermission } from "../../../../src/lib/guard";
@@ -22,6 +22,7 @@ import {
   statusTone,
 } from "../../../../src/lib/orders-status";
 import { requiredKycDocuments } from "../../../../src/lib/orders-kyc";
+import { LocalTable } from "../../../../src/components/LocalTable";
 import { DeliverableUpload } from "../../../../src/components/DeliverableUpload";
 import {
   orderMissingAgent,
@@ -249,78 +250,78 @@ export default async function OrderDetailPage({
 
         <Card solid className="detail-wide">
           <h2 className="card-title">Items (prices at time of purchase)</h2>
-          <TableContainer>
-            <Table>
-              <thead>
-                <tr>
-                  <th>Item</th>
-                  <th>Billing</th>
-                  <th className="text-right">Qty</th>
-                  <th className="text-right">Price</th>
-                </tr>
-              </thead>
-              <tbody>
-                {order.items.map((item) => (
-                  <tr key={item.id}>
-                    <td>{item.nameSnapshot}</td>
-                    <td>{item.billing.replace("_", " ").toLowerCase()}</td>
-                    <td className="text-right">{item.qty}</td>
-                    <td className="text-right">
-                      {formatMoney(item.priceUsdSnapshot, order.currency)}
-                    </td>
-                  </tr>
-                ))}
-                <tr>
-                  <td colSpan={3}>
-                    <strong>Total</strong>
-                  </td>
-                  <td className="text-right">
-                    <strong>
-                      {formatMoney(order.totalUsd, order.currency)}
-                    </strong>
-                  </td>
-                </tr>
-              </tbody>
-            </Table>
-          </TableContainer>
+          <LocalTable
+            columns={[
+              { label: "Item" },
+              { label: "Billing" },
+              { label: "Qty", right: true },
+              { label: "Price", right: true },
+            ]}
+            rows={order.items.map((item) => {
+              const billing = item.billing.replace("_", " ").toLowerCase();
+              return {
+                id: item.id,
+                cells: [
+                  item.nameSnapshot,
+                  billing,
+                  item.qty,
+                  formatMoney(item.priceUsdSnapshot, order.currency),
+                ],
+                values: [
+                  item.nameSnapshot,
+                  billing,
+                  item.qty,
+                  Number(item.priceUsdSnapshot),
+                ],
+              };
+            })}
+            searchLabel="Search items"
+            empty="No items on this order."
+            footer={
+              <tr>
+                <td colSpan={3}>
+                  <strong>Total</strong>
+                </td>
+                <td className="text-right">
+                  <strong>{formatMoney(order.totalUsd, order.currency)}</strong>
+                </td>
+              </tr>
+            }
+          />
         </Card>
 
         <Card solid className="detail-wide">
           <h2 className="card-title">Payments</h2>
-          {order.payments.length === 0 ? (
-            <p className="muted">No payment attempts yet.</p>
-          ) : (
-            <TableContainer>
-              <Table>
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Provider</th>
-                    <th>Reference</th>
-                    <th className="text-right">Amount</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {order.payments.map((payment) => (
-                    <tr key={payment.id}>
-                      <td>{formatDateTime(payment.createdAt, timeZone)}</td>
-                      <td>{payment.provider}</td>
-                      <td>{payment.providerRef ?? ""}</td>
-                      <td className="text-right">
-                        {formatMoney(payment.amount, order.currency)}
-                      </td>
-                      <td>
-                        <Badge variant={paymentTone(payment.status)}>
-                          {PAYMENT_LABELS[payment.status]}
-                        </Badge>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </Table>
-            </TableContainer>
-          )}
+          <LocalTable
+            columns={[
+              { label: "Date" },
+              { label: "Provider" },
+              { label: "Reference" },
+              { label: "Amount", right: true },
+              { label: "Status" },
+            ]}
+            rows={order.payments.map((payment) => ({
+              id: payment.id,
+              cells: [
+                formatDateTime(payment.createdAt, timeZone),
+                payment.provider,
+                payment.providerRef ?? "",
+                formatMoney(payment.amount, order.currency),
+                <Badge key="status" variant={paymentTone(payment.status)}>
+                  {PAYMENT_LABELS[payment.status]}
+                </Badge>,
+              ],
+              values: [
+                payment.createdAt.toISOString(),
+                payment.provider,
+                payment.providerRef ?? "",
+                Number(payment.amount),
+                PAYMENT_LABELS[payment.status],
+              ],
+            }))}
+            searchLabel="Search payments"
+            empty="No payment attempts yet."
+          />
         </Card>
 
         {order.company ? (

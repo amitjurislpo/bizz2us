@@ -1,7 +1,14 @@
 "use client";
 
 import { Button, Input, Select } from "@juris/ui";
-import { useActionState, useId } from "react";
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useId,
+  useRef,
+  type FormEvent,
+} from "react";
 import type { SettingsFormState } from "./actions";
 
 export interface FieldDef {
@@ -30,9 +37,23 @@ const initial: SettingsFormState = { error: null, saved: false };
 export function EntityForm({ action, fields, values, submitLabel }: Props) {
   const [state, formAction, pending] = useActionState(action, initial);
   const uid = useId();
+  const form = useRef<HTMLFormElement>(null);
+  const adds = submitLabel === "Add";
+
+  // Submitting through `action` alone makes React reset the form afterwards, which throws away
+  // what was typed when the server rejects it. So submit by hand and only clear "Add" forms.
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    startTransition(() => formAction(data));
+  }
+
+  useEffect(() => {
+    if (adds && state.saved) form.current?.reset();
+  }, [adds, state]);
 
   return (
-    <form action={formAction} className="mg-form">
+    <form action={formAction} className="mg-form" onSubmit={submit} ref={form}>
       {values.id ? <input type="hidden" name="id" value={values.id} /> : null}
       <div className="mg-fields">
         {fields.map((field) => {
