@@ -1,9 +1,8 @@
 import { safeNext } from "../../../src/lib/safe-next";
-import Link from "next/link";
 import { googleSignIn } from "./actions";
 import { LoginForm } from "./LoginForm";
 
-/** Shared by /login and /signup: same OTP + Google flow, different copy and cross-link. */
+/** Shared by /login and /signup: same OTP + Google flow, different copy. */
 export function AuthScreen({
   mode,
   nextParam,
@@ -15,21 +14,15 @@ export function AuthScreen({
   const googleOn = Boolean(
     process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET,
   );
-  // Keep the destination only when the visitor was actually going somewhere.
-  const query =
-    nextParam && next === nextParam ? `?next=${encodeURIComponent(next)}` : "";
   const signup = mode === "signup";
   return (
     <main data-page="auth" id="app">
-      <section
-        className="sec soft"
-        style={{ minHeight: "70vh", paddingTop: 0 }}
-      >
-        <div className="auth-wrap" style={{ paddingTop: 28 }}>
+      <section className="sec soft" style={{ minHeight: "70vh" }}>
+        <div className="auth-wrap">
           <h1>{signup ? "Create your account" : "Your Bizz2US account"}</h1>
           <p className="muted" style={{ marginBottom: 20 }}>
             {signup
-              ? "Sign up with your email or Google. It takes less than a minute."
+              ? "Sign up with your email or Google."
               : "Log in to see your orders, company details and documents."}
           </p>
           <form action={googleSignIn}>
@@ -85,15 +78,6 @@ export function AuthScreen({
             or use your email
           </p>
           <LoginForm mode={mode} next={next} />
-          <p className="muted" style={{ marginTop: 16, textAlign: "center" }}>
-            {signup ? "Already have an account? " : "Don't have an account? "}
-            <Link
-              href={`${signup ? "/login" : "/signup"}${query}`}
-              style={{ fontWeight: 700 }}
-            >
-              {signup ? "Log in" : "Sign up"}
-            </Link>
-          </p>
         </div>
       </section>
     </main>

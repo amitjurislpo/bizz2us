@@ -1,15 +1,23 @@
 "use client";
 
-import { Button, Input, OtpInput, ResendCodeButton } from "@juris/ui";
+import {
+  Button,
+  Input,
+  LockNotice,
+  OtpInput,
+  ResendCodeButton,
+  useLock,
+} from "@juris/ui";
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { LockNotice, useLock } from "../../src/components/LockNotice";
 import { PasswordInput } from "../../src/components/PasswordInput";
 import { isStrongPassword, PASSWORD_RULES } from "../../src/lib/password-rules";
 import { lockStatusAction, type FormState } from "../login/actions";
 import { requestResetCodeAction, resetPasswordAction } from "./actions";
 
 const initial: FormState = { error: null };
+// Shared with the sign-in screen: it is the same block.
+const LOCKED_EMAIL_KEY = "bizz2us-admin-locked-email";
 
 export function ResetForm() {
   // A new round starts the form again from step 1; "Back" keeps the email.
@@ -53,6 +61,7 @@ function Steps({
     (blockedEmail) => {
       if (prefill) setEmail((typed) => typed || blockedEmail);
     },
+    LOCKED_EMAIL_KEY,
   );
   const locked = left > 0 && lock?.email === email.trim().toLowerCase();
 

@@ -1,4 +1,4 @@
-import { blockMillisForFailures } from "@juris/core";
+import { blockMillisForFailures, type LockState } from "@juris/core";
 import { prisma } from "@juris/db";
 import { nextCounter } from "./rate-limit-rules";
 
@@ -68,13 +68,13 @@ export async function reserveFailure(key: string): Promise<boolean> {
   });
 }
 
-/** Milliseconds left of a running block, or 0. */
-export async function blockedMillis(key: string): Promise<number> {
+/** The wrong tries and the block they started, or null when there are none. */
+export async function lockState(key: string): Promise<LockState | null> {
   const row = await prisma.verificationToken.findUnique({
     where: { token: `rl:lock:${key}` },
-    select: { expires: true },
+    select: { attempts: true, expires: true },
   });
-  return row ? Math.max(0, row.expires.getTime() - Date.now()) : 0;
+  return row ? { failures: row.attempts, lockedUntil: row.expires } : null;
 }
 
 export async function clearFailures(key: string): Promise<void> {
