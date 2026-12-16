@@ -1,8 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { uploadKycAction, type PortalResult } from "./portal-actions";
+
+// Same limit as KYC_MAX_BYTES on the server.
+const MAX_MB = 8;
 
 const initial: PortalResult = { error: null, notice: null };
 
@@ -21,6 +24,8 @@ export function KycUpload({
   const form = useRef<HTMLFormElement>(null);
   const [state, action, pending] = useActionState(uploadKycAction, initial);
 
+  const [tooBig, setTooBig] = useState(false);
+
   useEffect(() => {
     if (state.notice) {
       form.current?.reset();
@@ -36,13 +41,27 @@ export function KycUpload({
         <input
           accept="application/pdf,image/jpeg,image/png"
           name="file"
+          onChange={(event) =>
+            setTooBig(
+              (event.target.files?.[0]?.size ?? 0) > MAX_MB * 1024 * 1024,
+            )
+          }
           required
           type="file"
         />
       </label>
-      <button className="pt-btn pt-btn-sm" disabled={pending} type="submit">
+      <button
+        className="pt-btn pt-btn-sm"
+        disabled={pending || tooBig}
+        type="submit"
+      >
         {pending ? "Uploading..." : again ? "Upload again" : "Upload"}
       </button>
+      {tooBig ? (
+        <p className="pt-error" role="alert">
+          This file is larger than {MAX_MB} MB. Choose a smaller one.
+        </p>
+      ) : null}
       {state.error ? (
         <p className="pt-error" role="alert">
           {state.error}

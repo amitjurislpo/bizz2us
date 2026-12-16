@@ -2,7 +2,7 @@
 
 import { OtpInput, ResendCodeButton } from "@juris/ui";
 import { useState, type FormEvent } from "react";
-import { verifyCode } from "./actions";
+import { passwordSignIn, verifyCode } from "./actions";
 
 const EMAIL_RE =
   /^(?!.*\.\.)[A-Za-z0-9](?:[A-Za-z0-9._%+-]{0,62}[A-Za-z0-9])?@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,24}$/;
@@ -39,6 +39,26 @@ export function LoginForm({
   const [code, setCode] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [usePassword, setUsePassword] = useState(false);
+  const [password, setPassword] = useState("");
+
+  async function submitPassword(e: FormEvent) {
+    e.preventDefault();
+    if (!EMAIL_RE.test(email.trim()) || !password) {
+      setMsg("Enter your email and password.");
+      return;
+    }
+    setBusy(true);
+    setMsg("");
+    const result = await passwordSignIn(email.trim(), password);
+    if (result.ok) {
+      window.location.href = next;
+      return;
+    }
+    setMsg(result.error);
+    setPassword("");
+    setBusy(false);
+  }
 
   async function sendCode(e: FormEvent) {
     e.preventDefault();
@@ -80,7 +100,9 @@ export function LoginForm({
     <form
       className="card form"
       noValidate
-      onSubmit={step === "email" ? sendCode : submitCode}
+      onSubmit={
+        step === "code" ? submitCode : usePassword ? submitPassword : sendCode
+      }
     >
       {step === "email" ? (
         <div className="field">
@@ -103,6 +125,21 @@ export function LoginForm({
           <OtpInput autoFocus disabled={busy} onChange={setCode} value={code} />
         </div>
       )}
+      {step === "email" && usePassword ? (
+        <div className="field">
+          <label className="req" htmlFor="lgPassword">
+            Password
+          </label>
+          <input
+            autoComplete="current-password"
+            id="lgPassword"
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            type="password"
+            value={password}
+          />
+        </div>
+      ) : null}
       {msg ? (
         <p aria-live="polite" className="muted" style={{ fontSize: 14 }}>
           {msg}
@@ -114,11 +151,26 @@ export function LoginForm({
         type="submit"
       >
         {step === "email"
-          ? "Email me a code"
+          ? usePassword
+            ? "Log in"
+            : "Email me a code"
           : mode === "signup"
             ? "Create account"
             : "Log in"}
       </button>
+      {step === "email" && mode === "login" ? (
+        <button
+          className="btn btn-outline"
+          onClick={() => {
+            setUsePassword(!usePassword);
+            setPassword("");
+            setMsg("");
+          }}
+          type="button"
+        >
+          {usePassword ? "Email me a code instead" : "Use password instead"}
+        </button>
+      ) : null}
       {step === "code" ? (
         <>
           <ResendCodeButton

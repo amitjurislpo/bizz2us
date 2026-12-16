@@ -90,14 +90,37 @@ export async function rejectKycAction(
   if (count === 0) return { error: ALREADY_REVIEWED };
 
   const { order } = document;
-  const backToDetails = canTransition(order.status, "DETAILS_PENDING", {
+  const allowed = canTransition(order.status, "DETAILS_PENDING", {
     kind: order.kind,
     kycDocuments: [{ status: "REJECTED" }],
   });
+  // Only move the order if nobody else changed its status in the meantime.
+  const backToDetails =
+    allowed &&
+    (await prisma.$transaction(async (tx) => {
+      const moved = await tx.order.updateMany({
+        where: { id: order.id, status: order.status },
+        data: { status: "DETAILS_PENDING" },
+      });
+      if (moved.count !== 1) return false;
+      await tx.orderStatusChange.create({
+        data: {
+          orderId: order.id,
+          fromStatus: order.status,
+          toStatus: "DETAILS_PENDING",
+          reason,
+          actorId: user.id,
+        },
+      });
+      return true;
+    }));
   if (backToDetails) {
-    await prisma.order.update({
-      where: { id: order.id },
-      data: { status: "DETAILS_PENDING" },
+    await writeAudit({
+      actorId: user.id,
+      action: "order.status_changed",
+      entity: "Order",
+      entityId: order.id,
+      meta: { from: order.status, to: "DETAILS_PENDING", reason },
     });
   }
 

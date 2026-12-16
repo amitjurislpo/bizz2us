@@ -1,9 +1,9 @@
-import { prisma } from "@juris/db";
+import { blockMillisForFailures } from "@juris/core";
+import { prisma, type Prisma } from "@juris/db";
 import bcrypt from "bcryptjs";
 import { consumeAdminOtp, type OtpPurpose } from "./admin-otp";
 import { writeAudit } from "./audit";
 import {
-  blockMillisForFailures,
   isBlocked,
   LOGIN_FAILED,
   LOGIN_SUCCESS,
@@ -24,23 +24,45 @@ export async function isEmailLockedOut(email: string): Promise<boolean> {
   return isBlocked(await getLockState(email), new Date());
 }
 
-/** Adds one wrong try and starts the next block step when due. Call only for real admin emails. */
-export async function registerFailure(email: string): Promise<LockState> {
-  const now = new Date();
-  const row = await prisma.adminLoginLock.upsert({
-    where: { email },
-    create: { email, failures: 1, lastFailedAt: now },
-    update: { failures: { increment: 1 }, lastFailedAt: now },
-  });
-  const block = blockMillisForFailures(row.failures);
-  const lockedUntil = block > 0 ? new Date(now.getTime() + block) : null;
-  if (lockedUntil) {
-    await prisma.adminLoginLock.update({
+/** Makes parallel requests for one admin email take turns. */
+function lockEmail(tx: Prisma.TransactionClient, email: string) {
+  return tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`admin-lock:${email}`}))`;
+}
+
+/**
+ * Counts a try BEFORE it is checked, so parallel requests cannot get more tries than the limit.
+ * Returns null while the block is running (nothing is counted then). After a correct answer call
+ * clearFailures (full sign-in) or releaseAttempt (one step passed); a wrong one is already counted.
+ * Call only for real admin emails.
+ */
+export function reserveAttempt(email: string): Promise<LockState | null> {
+  return prisma.$transaction(async (tx) => {
+    await lockEmail(tx, email);
+    const now = new Date();
+    const current = await tx.adminLoginLock.findUnique({ where: { email } });
+    if (current && isBlocked(current, now)) return null;
+    const failures = (current?.failures ?? 0) + 1;
+    const block = blockMillisForFailures(failures);
+    const lockedUntil = block > 0 ? new Date(now.getTime() + block) : null;
+    await tx.adminLoginLock.upsert({
       where: { email },
-      data: { lockedUntil },
+      create: { email, failures, lastFailedAt: now, lockedUntil },
+      update: { failures, lastFailedAt: now, lockedUntil },
     });
-  }
-  return { failures: row.failures, lockedUntil };
+    return { failures, lockedUntil };
+  });
+}
+
+/** Gives back a reserved try that turned out to be right. */
+export async function releaseAttempt(email: string): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    await lockEmail(tx, email);
+    await tx.adminLoginLock.updateMany({
+      where: { email, failures: { gt: 0 } },
+      data: { failures: { decrement: 1 }, lockedUntil: null },
+    });
+    await tx.adminLoginLock.deleteMany({ where: { email, failures: 0 } });
+  });
 }
 
 /** A successful sign-in, or a super admin's unlock, starts the count again from zero. */
@@ -48,7 +70,7 @@ export async function clearFailures(email: string): Promise<void> {
   await prisma.adminLoginLock.deleteMany({ where: { email } });
 }
 
-/** Message for a real admin: attempts left, or how long the block lasts. */
+/** Message for a real admin: how long the block lasts, or what the next wrong try costs. */
 export async function lockMessageFor(email: string): Promise<string | null> {
   const state = await getLockState(email);
   return state ? lockMessage(state, new Date()) : null;

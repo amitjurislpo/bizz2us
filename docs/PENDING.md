@@ -3,6 +3,16 @@
 Every agent: update this file when you finish or stop. Move items to "Done" with the date and PR link.
 For active public website progress and handoff details, see [WORK_MEMORY.md](./WORK_MEMORY.md).
 
+## 2026-12-17 — pending fixes finished (branch `fix/pending-items`, NOT committed yet)
+
+- All items in the 2026-12-16 list below are fixed. New password lockout for admin and customer: 15 s, 1 min, 10 min, 1 h, 1 day (DECISIONS #32). Public prices cached 60 s (DECISIONS #55).
+- Verified locally: typecheck, unit tests, lint (2 old warnings), production build, 21 Playwright e2e, payment failure (`MOCK_PAYMENT_MODE=fail`), lockout messages on both sites.
+- Deploy note: apply migration `20261216000000_performance_indexes`.
+- Known limit: Vercel caps uploads at about 4.5 MB although the app allows 10 MB (web) / 16 MB (admin).
+- Foundation to review: new `packages/core/src/lockout.ts`, status changes, schema indexes.
+- Added: admin can record the company EIN on the order page (stored on `Company.ein`, written to the activity log, shown in the customer profile).
+- Done: registered agent add-on orders go straight to COMPLETED (DECISIONS #56).
+
 ## 2026-12-15 — AWS deployment prepared (branch `aws/lightsail-deploy`, NOT deployed, NOT committed upstream)
 
 - Target agreed with the requester: ap-south-1, both apps on **Lightsail container services (Nano)**, Neon kept, Vercel Blob kept, Doppler for secrets, no hosted CI, deploys from a YubiKey sign-in on a scoped role. Budget USD 10–20/month. App Runner was the first choice but AWS closed it to new customers on 30 Apr 2026.
@@ -19,20 +29,20 @@ Fix first:
 - [x] fixed (`fix/checkout-account-kyc`) (run) Parallel "Pay" creates several paid orders; registered agent add-on too (`apps/web/app/(marketing)/start/actions.ts`).
 - [x] fixed (`fix/checkout-account-kyc`) (run) Account takeover: password account can be created for someone else's email; password stays valid after the owner signs in by code (`start/actions.ts`, `apps/web/auth.ts`).
 - [x] fixed (`fix/checkout-account-kyc`) (run) After one KYC rejection the order can never reach review/filing (`packages/core/src/status.ts`).
-- [ ] (run) Uploads over 1 MB crash (`serverActions.bodySizeLimit` unset; Vercel also caps about 4.5 MB).
-- [ ] (run) Admin has no deliverable upload: `DeliverableUpload` is not rendered anywhere.
-- [ ] (run) OTP attempt limit, admin lockout and resend cooldown can be bypassed with parallel requests.
-- [ ] (code) KYC uploads can attach to the add-on order instead of the formation order (`portal-actions.ts`).
+- [x] fixed (`fix/pending-items`) (run) Uploads over 1 MB crash (`serverActions.bodySizeLimit` unset; Vercel also caps about 4.5 MB).
+- [x] fixed (`fix/pending-items`) (run) Admin has no deliverable upload: `DeliverableUpload` is not rendered anywhere.
+- [x] fixed (`fix/pending-items`) (run) OTP attempt limit, admin lockout and resend cooldown can be bypassed with parallel requests.
+- [x] fixed (`fix/pending-items`) (code) KYC uploads can attach to the add-on order instead of the formation order (`portal-actions.ts`).
 
 Next:
-- [ ] (run) No limit on customer password guesses; no per-IP limit on OTP or contact form.
-- [ ] (run) Member ownership can exceed 100%.
-- [ ] (code) Required KYC documents not enforced; EIN_RECEIVED unreachable for /start orders; KYC rejection changes status without history.
-- [ ] (code) `ALLOW_INDEXING` is not passed at Docker build, so the AWS site would stay blocked from search.
-- [ ] (code) `[timeline to confirm]` placeholders appear after switching service tabs; live board shows invented activity.
-- [ ] (code) Missing DB indexes; public pages query the database on every request.
-- [ ] (run) Hydration warning on admin tables (`table-labels.tsx`); `/login` has no password field.
-- [ ] (code) FAQ has no h1; service pages share one description; no favicon, canonical or not-found page.
+- [x] fixed (`fix/pending-items`) (run) No limit on customer password guesses; no per-IP limit on OTP or contact form.
+- [x] fixed (`fix/pending-items`) (run) Member ownership can exceed 100%.
+- [x] fixed (`fix/pending-items`) (code) Required KYC documents not enforced; EIN_RECEIVED unreachable for /start orders; KYC rejection changes status without history.
+- [x] fixed (`fix/pending-items`) (code) `ALLOW_INDEXING` is not passed at Docker build, so the AWS site would stay blocked from search.
+- [x] fixed (`fix/pending-items`) (code) `[timeline to confirm]` placeholders appear after switching service tabs; live board shows invented activity.
+- [x] fixed (`fix/pending-items`) (code) Missing DB indexes; public pages query the database on every request.
+- [x] fixed (`fix/pending-items`) (run) Hydration warning on admin tables (`table-labels.tsx`); `/login` has no password field.
+- [x] fixed (`fix/pending-items`) (code) FAQ has no h1; service pages share one description; no favicon, canonical or not-found page.
 
 Amit, 2026-12-16: leave both as they are for now: checkout charges only the plan price (no separate state fee), and the default OTP also works for admin password reset. Revisit before real customers.
 

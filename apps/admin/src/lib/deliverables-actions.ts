@@ -44,9 +44,16 @@ export async function uploadDeliverableAction(
 
   const order = await prisma.order.findUnique({
     where: { id: parsed.data.orderId },
-    select: { id: true, user: { select: { email: true, name: true } } },
+    select: {
+      id: true,
+      status: true,
+      user: { select: { email: true, name: true } },
+    },
   });
   if (!order) return { error: "Order not found.", done: false };
+  if (order.status === "DRAFT") {
+    return { error: "This order is not paid yet.", done: false };
+  }
 
   const stored = await getStorage().upload(
     deliverableKey(order.id, randomUUID(), checked.mime),

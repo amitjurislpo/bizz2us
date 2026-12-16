@@ -1,6 +1,8 @@
 import { prisma } from "@juris/db";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { withinLimit } from "../../../src/lib/rate-limit";
+import { clientIp } from "../../../src/lib/rate-limit-rules";
 
 const body = z.object({
   name: z.string().trim().min(2).max(120),
@@ -12,22 +14,13 @@ const body = z.object({
 
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_WINDOW = 5;
-const hits = new Map<string, number[]>();
-
-function tooMany(key: string): boolean {
-  const now = Date.now();
-  const recent = (hits.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
-  recent.push(now);
-  hits.set(key, recent);
-  return recent.length > MAX_PER_WINDOW;
-}
-
 /* Public contact form. Anyone can send a message, so it is limited per address
    and only ever creates an Enquiry row. */
 export async function POST(request: Request) {
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (tooMany(ip)) return new NextResponse(null, { status: 429 });
+  const ip = clientIp(request.headers, Boolean(process.env.VERCEL));
+  if (!(await withinLimit(`enquiry:${ip}`, MAX_PER_WINDOW, WINDOW_MS))) {
+    return new NextResponse(null, { status: 429 });
+  }
 
   const parsed = body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return new NextResponse(null, { status: 400 });

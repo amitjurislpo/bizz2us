@@ -40,7 +40,9 @@ describe("LocalDiskStorageAdapter", () => {
     const store = new LocalDiskStorageAdapter({ dir, signingSecret: secret });
     await store.upload("a/b.png", new Uint8Array([9]), "image/png");
     const { key, e, s } = parts(await store.getSignedDownloadUrl("a/b.png", 60));
-    expect((await serveLocalFile(env(), key, e, `${s}`.replace(/.$/, "0"))).status).toBe(403);
+    // Always a different last character: a fixed one matches the real signature 1 time in 16.
+    const tampered = `${s}`.replace(/.$/, (last) => (last === "0" ? "1" : "0"));
+    expect((await serveLocalFile(env(), key, e, tampered)).status).toBe(403);
     expect((await serveLocalFile(env(), key, String(Date.now() - 1000), s)).status).toBe(403);
   });
 
