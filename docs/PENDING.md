@@ -16,9 +16,9 @@ For active public website progress and handoff details, see [WORK_MEMORY.md](./W
 Passed: customer and admin OTP login, order flow with mock payment, admin order workflow, role access, 390/768px layout. "(run)" = reproduced, "(code)" = from reading only.
 
 Fix first:
-- [ ] (run) Parallel "Pay" creates several paid orders; registered agent add-on too (`apps/web/app/(marketing)/start/actions.ts`).
-- [ ] (run) Account takeover: password account can be created for someone else's email; password stays valid after the owner signs in by code (`start/actions.ts`, `apps/web/auth.ts`).
-- [ ] (run) After one KYC rejection the order can never reach review/filing (`packages/core/src/status.ts`).
+- [x] fixed (`fix/checkout-account-kyc`) (run) Parallel "Pay" creates several paid orders; registered agent add-on too (`apps/web/app/(marketing)/start/actions.ts`).
+- [x] fixed (`fix/checkout-account-kyc`) (run) Account takeover: password account can be created for someone else's email; password stays valid after the owner signs in by code (`start/actions.ts`, `apps/web/auth.ts`).
+- [x] fixed (`fix/checkout-account-kyc`) (run) After one KYC rejection the order can never reach review/filing (`packages/core/src/status.ts`).
 - [ ] (run) Uploads over 1 MB crash (`serverActions.bodySizeLimit` unset; Vercel also caps about 4.5 MB).
 - [ ] (run) Admin has no deliverable upload: `DeliverableUpload` is not rendered anywhere.
 - [ ] (run) OTP attempt limit, admin lockout and resend cooldown can be bypassed with parallel requests.

@@ -1,5 +1,6 @@
 "use server";
 
+import { currentKycStatuses } from "@juris/core";
 import { prisma } from "@juris/db";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -64,7 +65,9 @@ export async function changeStatusAction(
       companyId: true,
       user: { select: { email: true, name: true } },
       detailsSubmittedAt: true,
-      kycDocuments: { select: { status: true } },
+      kycDocuments: {
+        select: { docType: true, status: true, createdAt: true },
+      },
       items: { select: { catalogItem: { select: { slug: true } } } },
     },
   });
@@ -73,7 +76,7 @@ export async function changeStatusAction(
   const context = buildStatusContext({
     kind: order.kind,
     detailsSubmitted: order.detailsSubmittedAt !== null,
-    kycStatuses: order.kycDocuments.map((doc) => doc.status),
+    kycStatuses: currentKycStatuses(order.kycDocuments),
     einOrdered: order.items.some((item) => item.catalogItem?.slug === "ein"),
     registeredAgentMissing: await orderMissingAgent(order),
   });
