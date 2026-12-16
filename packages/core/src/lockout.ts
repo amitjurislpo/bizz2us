@@ -24,3 +24,49 @@ export function waitLabel(millis: number): string {
   const hours = Math.ceil(minutes / 60);
   return hours < 24 ? unit(hours, "hour") : "1 day";
 }
+
+export interface LockState {
+  failures: number;
+  lockedUntil: Date | null;
+}
+
+export function isBlocked(state: LockState | null, now: Date): boolean {
+  return Boolean(
+    state?.lockedUntil && state.lockedUntil.getTime() > now.getTime(),
+  );
+}
+
+const ORDINALS = ["First", "Second", "Third", "Fourth", "Fifth"];
+
+export function failedTitle(failures: number): string {
+  const ordinal = ORDINALS[failures - 1];
+  return ordinal ? `${ordinal} attempt failed.` : `Attempt ${failures} failed.`;
+}
+
+/** What a sign-in screen needs to show a countdown. */
+export interface Lock {
+  email: string;
+  title: string;
+  seconds: number;
+}
+
+/**
+ * The running block, or null. `fresh` is for the reply to the wrong try itself: the countdown then
+ * starts at the full block, not at what is left after the password check took its time.
+ */
+export function lockInfo(
+  email: string,
+  state: LockState | null,
+  now: Date,
+  fresh = false,
+): Lock | null {
+  if (!state?.lockedUntil || !isBlocked(state, now)) return null;
+  const millis = fresh
+    ? blockMillisForFailures(state.failures)
+    : state.lockedUntil.getTime() - now.getTime();
+  return {
+    email,
+    title: failedTitle(state.failures),
+    seconds: Math.ceil(millis / 1000),
+  };
+}

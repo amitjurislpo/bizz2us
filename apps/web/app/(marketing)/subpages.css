@@ -188,3 +188,85 @@
   font-size: clamp(22px, 2.6vw, 30px);
   margin: 28px 0 18px;
 }
+
+/* Log in and sign up: the heading sits close under the menu and breadcrumb. */
+.jbc-wrap:has(+ [data-page="auth"]) .jbc-bar {
+  top: 16px;
+}
+
+#app[data-page="auth"] > section:first-of-type {
+  padding-top: 52px !important;
+}
+
+#app[data-page="auth"] .auth-wrap {
+  padding-top: 0;
+}
+
+#app[data-page="auth"] .otp-field {
+  text-align: center;
+}
+
+#app[data-page="auth"] .otp-field [role="group"] {
+  justify-content: center;
+}
+
+/* A button that cannot be pressed has to look like it. */
+#app[data-page="auth"] form.card .btn:disabled {
+  opacity: 0.4;
+  filter: grayscale(0.7);
+  box-shadow: none !important;
+  transform: none !important;
+  cursor: not-allowed;
+}
+
+#app[data-page="auth"] .auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+}
+
+#app[data-page="auth"] .auth-links button {
+  border: 0;
+  padding: 4px 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--color-primary-light);
+  cursor: pointer;
+}
+
+#app[data-page="auth"] .auth-links button:hover {
+  text-decoration: underline;
+}
+
+#app[data-page="auth"] .code-note {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 4px 8px;
+  font-size: 14px;
+  text-align: center;
+}
+
+#app[data-page="auth"] .code-note p {
+  width: 100%;
+  margin: 0;
+}
+
+#app[data-page="auth"] .text-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: var(--color-primary-light);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+#app[data-page="auth"] .text-link:disabled {
+  color: inherit;
+  text-decoration: none;
+  cursor: not-allowed;
+}

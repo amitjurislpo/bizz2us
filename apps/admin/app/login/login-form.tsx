@@ -1,9 +1,15 @@
 "use client";
 
-import { Button, Input, OtpInput, ResendCodeButton } from "@juris/ui";
+import {
+  Button,
+  Input,
+  LockNotice,
+  OtpInput,
+  ResendCodeButton,
+  useLock,
+} from "@juris/ui";
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { LockNotice, useLock } from "../../src/components/LockNotice";
 import { PasswordInput } from "../../src/components/PasswordInput";
 import {
   lockStatusAction,
@@ -13,6 +19,7 @@ import {
 } from "./actions";
 
 const initial: FormState = { error: null };
+const LOCKED_EMAIL_KEY = "bizz2us-admin-locked-email";
 
 export function LoginForm() {
   // A new round starts the form again from step 1; "Back" keeps the email.
@@ -47,9 +54,14 @@ function Steps({
   const [code, setCode] = useState("");
   const codeSent = codeState.error === null && codeState.notice;
   const reply = codeSent ? loginState.lock : codeState.lock;
-  const { lock, left } = useLock(reply, lockStatusAction, (blockedEmail) => {
-    if (prefill) setEmail((typed) => typed || blockedEmail);
-  });
+  const { lock, left } = useLock(
+    reply,
+    lockStatusAction,
+    (blockedEmail) => {
+      if (prefill) setEmail((typed) => typed || blockedEmail);
+    },
+    LOCKED_EMAIL_KEY,
+  );
   // A block belongs to one account; another email is not held back by it.
   const locked = left > 0 && lock?.email === email.trim().toLowerCase();
   // Restored blocks come without the words that say what was wrong.

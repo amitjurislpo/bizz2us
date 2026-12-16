@@ -3,9 +3,22 @@
 Every agent: update this file when you finish or stop. Move items to "Done" with the date and PR link.
 For active public website progress and handoff details, see [WORK_MEMORY.md](./WORK_MEMORY.md).
 
+## 2026-12-17 — customer log in, same as admin (branch `feat/customer-lockout`)
+
+Done:
+
+- Wrong password and wrong emailed code: numbered attempt, live countdown, buttons off (server refuses too), survives reload (DECISIONS #32). Countdown code is shared: `lockInfo` in `packages/core`, `LockNotice`/`useLock` in `packages/ui`.
+- Code screen: centred, shorter message, "Back" and "Sign in with a different account" links. Less space above the heading. Disabled buttons now look disabled.
+- "Sign up" / "Log in" cross-links removed from both screens (`/signup` still works by URL; log in by emailed code or Google creates the account).
+- Admin browser tab has the same icon as the website.
+- Shield badge on both sign-in screens (`ShieldBadge` in `packages/ui`; customer text "For Bizz2US Customers", wording to be confirmed). Sign-up code button says "Sign in".
+- Customer code screen: "Valid for 10 minutes." with a "Resend Code" link (admin keeps the button). Shorter sign-up subtitle.
+- Staff page: enable/disable messages say that portal access was enabled or disabled.
+
 ## 2026-12-17 — admin panel UI round (branch `feat/admin-tables`, PR into `dev`)
 
 Done:
+
 - Every admin table has search, sortable columns and pagination; status columns tidied.
 - Documents, Invoices and Reports pages built. Report contents and the `INV-...` numbering are proposals, see below.
 - Dashboard: custom From - To date range (charts, numbers, CSV export).
@@ -16,9 +29,11 @@ Done:
 Local only: 8 sample deliverables (`sample-deliv-1..8`, "illustrative sample", no real files).
 
 Before deploy:
+
 - `prisma migrate deploy` (also `20261216000000_performance_indexes`). The new migration OVERWRITES `home.headline`, `home.subline` and `home.badge` with the text the site shows today.
 
 Open questions (Amit):
+
 - Which reports are wanted? Invoice issuer, tax and numbering rules?
 - On phones the table headings are hidden, so sorting is not available there. Needed?
 - "No state is open for new companies right now. Please contact us." (shown when both states are off) needs approval.
@@ -46,6 +61,7 @@ Open questions (Amit):
 Passed: customer and admin OTP login, order flow with mock payment, admin order workflow, role access, 390/768px layout. "(run)" = reproduced, "(code)" = from reading only.
 
 Fix first:
+
 - [x] fixed (`fix/checkout-account-kyc`) (run) Parallel "Pay" creates several paid orders; registered agent add-on too (`apps/web/app/(marketing)/start/actions.ts`).
 - [x] fixed (`fix/checkout-account-kyc`) (run) Account takeover: password account can be created for someone else's email; password stays valid after the owner signs in by code (`start/actions.ts`, `apps/web/auth.ts`).
 - [x] fixed (`fix/checkout-account-kyc`) (run) After one KYC rejection the order can never reach review/filing (`packages/core/src/status.ts`).
@@ -55,6 +71,7 @@ Fix first:
 - [x] fixed (`fix/pending-items`) (code) KYC uploads can attach to the add-on order instead of the formation order (`portal-actions.ts`).
 
 Next:
+
 - [x] fixed (`fix/pending-items`) (run) No limit on customer password guesses; no per-IP limit on OTP or contact form.
 - [x] fixed (`fix/pending-items`) (run) Member ownership can exceed 100%.
 - [x] fixed (`fix/pending-items`) (code) Required KYC documents not enforced; EIN_RECEIVED unreachable for /start orders; KYC rejection changes status without history.
@@ -130,34 +147,40 @@ Load (production build, this laptop): no errors up to 200 concurrent; home about
 - In progress · Removed the preview notice and sticky "Formation fees to be confirmed" title; reduced desktop and mobile menu-to-hero spacing. Browser confirms a 20px gap; lint, typecheck, formatting, and whitespace checks pass. Changes are uncommitted and unpushed on `fix/web-marketing-final-design`; resume in Claude Code and commit/push only when requested. The detached localhost dev process on port 3000 has exited and will need restarting.
 
 ## 2026-11-24 — marketing flow update (web)
+
 - Done: announce bar and header CTA buttons removed, menu aligned right, Log in / My account button, /login (email OTP) and /account pages, hero CTAs follow the flow PDF (start / manage / expert / global), /start?flow=... steps, pricing card-and-chips builder, globe no longer clipped, document cards hidden until scroll.
 - `components/marketing/final/generated.ts` is now hand-maintained (no longer regenerated from the design HTML).
 - Open: leads for people who leave before paying are not saved yet (needs Lead API + DB); Calendly link comes from env `CALENDLY_EXPERT_URL` (unset = placeholder message); login and /account need DATABASE_URL, AUTH_SECRET to be tested end to end; payment steps are still demo.
 
 ## 2026-11-24 — content fill (web)
+
 - Stats set by owner: 500+ US companies, 7+ years, 4.5 Google rating (review count not given, so not shown).
 - Terms, Privacy and Refund pages written as DRAFTS by Claude. Must be reviewed by a lawyer / CA before launch. Assumptions to confirm: India law and New Delhi courts, 2-business-day reply and 7-10 day refund time, 24h reschedule rule, cancel-before-work = full refund.
 - Still open: state fees for 7 states, EIN timeline, Registered Agent / Compliance / Tax Filing prices, mailbox terms, warehousing details, client logos, testimonials, team names, office address, Calendly URL, payment provider, blog URL (plan: redirect /blog to the existing blog).
 
 ## 2026-11-24 — test-link defaults (TEAM MUST CONFIRM BEFORE LIVE)
+
 - Timelines used: formation ~7 business days; EIN ~7-10 days after formation; IRS EIN letter 20-25 more days; warehousing ~7 business days.
 - State filing fees used (approximate, confirm): DE $90, FL $125, NV $425 (articles + initial list + business licence), NY $200, CA $70, NM $50, WA $200; WY $103.75 and TX $310 unchanged. NY also has a newspaper publication cost and CA an $800 yearly franchise tax, not included.
 - Blog: /blog redirects (temporary) to https://www.jurisconsultantsusa.com/blogs, override with NEXT_PUBLIC_BLOG_URL. If the new site later takes over that same domain, move the blog or the redirect will loop.
 - Removed until real content exists: client logos and testimonials (home), team section (about), office address (contact).
 
 ## 2026-11-24 — login, architecture, memory
+
 - Checkout now sends logged-out users to /login (Google or email code) and returns them to their order. /track-order and /account need login. Cannot be tested end to end locally (needs DATABASE_URL, AUTH_SECRET, AUTH_GOOGLE_ID/SECRET).
 - Real order creation must check the session on the server. The pay button is still a demo.
 - Waiting on owner: approval of docs/ARCHITECTURE.md, old-site sitemap (URL mapping), Google OAuth client, Calendly link, payment provider.
 - Before go-live set ALLOW_INDEXING=true on the live website project.
 
 ## 2026-11-25 — localhost verification (web + admin)
+
 - Web (3000): 18 routes return 200 with no console errors; old URLs (/contact, /legal/*) redirect; /signup shows login; customer email-OTP login and the 5-step order flow work. Fixed LegalDoc import paths after the folder rename.
 - Admin (3001): fixed two crashes (`"use server"` file exporting a constant in login/actions.ts; missing `"use client"` in packages/ui Modal.tsx). Verified: login with password + TOTP (bad password/TOTP rejected), reauth for settings/staff/export, order status change, notes, KYC approve (unlocks "Ready for review"), activity log.
 - Gaps: web "Pay (demo)" shows "Payment received" but creates no Order/Payment row (only a Lead); catalog prices are seeded as 0.00 while the site shows hard-coded prices; no admin Dockerfile yet; KYC file preview needs Vercel Blob token; one React hydration warning in admin order page.
 - Local test setup: Docker Postgres `juris-pg` on 127.0.0.1:5440; `.env.local` in apps/web, apps/admin, packages/db (gitignored); admin@test.local / TestAdmin!2345 / TOTP secret JBSWY3DPEHPK3PXP. Port 5433 on this PC is taken by another Postgres.
 
 ## 2026-11-25 — admin email-OTP, 6-digit codes
+
 - Done: admin login now password + emailed 6-digit code (no TOTP); admin forgot-password; reauth via emailed code; staff create/reset show a temporary password only; seed creates amit@ and ritz@ super admins (bcrypt). Customer + admin codes are 6 boxes, digits only, with a resend button (30 s). Google button is now always visible on the customer login (disabled until AUTH_GOOGLE_ID/SECRET are set).
 - To deliver codes by real email set RESEND_API_KEY and AUTH_EMAIL_FROM in both apps (a verified sender domain is needed). Until then codes print in the dev server console.
 - Cleanup later: `User.mfaSecret` column and `otplib` dependency are now unused (Foundation to drop). Starting passwords for amit@/ritz@ are temporary test values: change before real use.
@@ -171,6 +194,7 @@ Load (production build, this laptop): no errors up to 200 concurrent; home about
 - Still open: (1) the website checkout still does not create Order/Payment rows (it only saves a lead), so real orders from the site do not exist yet; the portal and admin work on orders created in the database. Needs the order-creation step with DB prices. (2) Catalog prices in the database are 0.00 placeholders while the site shows fixed prices. (3) Email delivery (Resend) and Google login keys. (4) Company-name change requests and EIN entry stay admin-only by design.
 
 ## 2026-11-26 — checkout, catalog prices, enquiries
+
 - Done: website checkout now creates a DRAFT order (+ company) from database prices and sends the customer to the order page to pay (DECISIONS #42, #43). Catalog and state fees seeded with the launch prices; the order pages read them from `/api/catalog`. Enquiries inbox in admin (#44). Time shown on the departures board is US Eastern.
 - WAITING (decided by Amit 2026-11-26): payment provider (Stripe or Razorpay) is not chosen. Keep `MockPaymentProvider`; real webhook that marks orders paid comes after the choice.
 - TOMORROW (2026-11-27): (1) email integration (Resend / SES, real delivery of OTPs, receipts, enquiry notices); (2) Google login client ID/secret; (3) admin Dockerfile and AWS deploy.
@@ -178,6 +202,7 @@ Load (production build, this laptop): no errors up to 200 concurrent; home about
 - Before go-live (unchanged): remove FIXED_TEST_OTP, change the temporary admin passwords, distinct AUTH_SECRETs, drop `User.mfaSecret` / `otplib`.
 
 ## 2026-11-26 — admin dashboard (admin fork)
+
 - Done: new admin shell (dashboard design kit in packages/ui/src/dashboard) and Dashboard at `/` with all widgets (revenue, paid orders, details pending, KYC, revenue chart, status donut, pipeline, needs attention, orders by state/service, States on/off switches, latest orders), 7/30/90 day range and Export CSV (`/export/dashboard`, super admin only). Orders list accepts `stale=3|7` (used by the "needs attention" buttons). New pages: States on/off, and "Coming soon" for Reports, Documents, Invoices, Email templates.
 - To confirm with Gopal: STAFF currently does NOT see revenue widgets (Revenue KPI, Revenue by week, Amount column). The list is one constant `STAFF_HIDDEN_WIDGETS` in `apps/admin/src/lib/dashboard.ts`.
 - "Assigned" column in Latest orders always shows "Unassigned": orders have no assigned-staff field yet (needs a schema change by Foundation).
@@ -185,6 +210,7 @@ Load (production build, this laptop): no errors up to 200 concurrent; home about
 - Local sample data: `pnpm --filter @juris/db db:seed-sample-admin` (dev only, never in production). Local staff test user: sample-staff@example.com.
 
 ## 2026-11-27 — website polish (web)
+
 - Removed the "1-minute quiz" section from the home page (it also held the LLC / C-Corp / S-Corp cards) and every link to it; FAQ and footer text no longer mention a quiz. `docs/SPEC.md` and `docs/DECISIONS.md` still describe the quiz: update them if the quiz is meant to be gone for good.
 - Removed "India"-only wording from marketing copy ("from anywhere in the world"). Kept the company name "Juris Consultants India", the India phone line and the legal-page facts (governing law, team location).
 - About page now has real sections (who we are, what we do, how we work) and a placeholder illustration at `apps/web/public/about/team.svg`; replace with a real team photo. Page text is in `components/marketing/final/generated.ts` (`about`).
@@ -192,6 +218,7 @@ Load (production build, this laptop): no errors up to 200 concurrent; home about
 - Tightened the gap between the departures board and "What you receive".
 
 ## 2026-11-27 — FAQ flip cards (branch feat/faq-flip-cards)
+
 - Done: every FAQ on the website now uses the shared `@juris/ui/faq` component (Home, /faq, pricing, services, all 12 service pages). Old accordion markup/CSS and the old `faqs` list in `components/marketing/content.ts` are removed. Unit tests (`apps/web/content/faq/faq.test.ts`) and Playwright (`e2e/faq.spec.ts`: mouse and keyboard flip, one valid FAQPage JSON-LD per page, Show all) pass.
 - Changes from the brief, on purpose: (1) no "Ask on WhatsApp" button (Amit's request); (2) cards about 40% smaller than the demo file, plus hover/flip animations; (3) the "[Draft: to confirm]" text is NOT shown on the site (rule: no bracket placeholders in the live UI); items needing wording sign-off carry `draft: true` in `content/faq/general.ts`; (4) answer-face links work, so the back face is a div with a "flip back" button instead of one big button.
 - To confirm with Vansh: the new short lines (every item in `general.ts` is marked draft), the money-back guarantee wording (terms), and the two extra /faq questions. All service pages still share the same 6 questions; per-service content can be added as `content/faq/<service>.ts`.
@@ -199,11 +226,13 @@ Load (production build, this laptop): no errors up to 200 concurrent; home about
 - Dev-only: the portal "help" pages have no FAQ today, nothing to replace there.
 
 ## 2026-11-27 — breadcrumbs
+
 - Done: breadcrumbs on all website pages (not Home), the customer portal and the admin panel (DECISIONS #46). Checked in the browser: website pages, portal pages incl. order details, phone view of the portal. The old static "Services / Start / …" line on service pages is removed.
 - Not checked in the browser: the admin panel trail (the temporary admin password did not match and the strict lockout blocked more tries; the lock was cleared). The code is the same shared component and type-checks.
 - Detail pages show a generic name ("Order details", "Customer details", "KYC details"), not the order number or customer name. Needs a server-side lookup if wanted.
 
 ## 2026-11-27 — pending list cleared (branch feat/pending-cleanup)
+
 - Answers from Amit: "Total today" includes the first month of monthly add-ons (OK); BOIR stays OFF until the legal view; **business types: no list yet** (seed keeps the inactive placeholder, still open); **STAFF never sees revenue**, only SUPER_ADMIN does.
 - Done: breadcrumbs show real names (Order #REF, customer name, KYC document) via `CrumbLabel`; admin panel trail checked in the browser (login with the owner's admin account works); order **assignment** (order page + dashboard column); `Order.detailsSubmittedAt` replaces the "has a member" guess; `OrderStatusChange` table (reason + date) and the "stale" counts/filter now use it; notes on leads and customers moved from AuditLog to `Note`; `before` column written by `writeAudit` (settings changes); `User.mfaSecret` and `otplib` removed; chart axis shows `$1,469`; story scene cards no longer cut off on phones; customer mobile dashboard checked; heading alignment scanned on all marketing pages at 1440 and 390 px (FAQ headings fixed); dead in-browser page templates removed from `public/final-runtime.js` (-28 KB); SPEC/DECISIONS no longer mention the quiz.
 - Staff creation QR: not needed any more (no authenticator app; staff get a temporary password).
@@ -220,6 +249,7 @@ the dashboard once a FORMATION order reaches APPROVED_BY_STATE / EIN_RECEIVED / 
 again in `/api/checkout`); the bank service page stays for SEO with "Available after formation".
 
 Left / open questions:
+
 - Prices on hold (Amit has no figures yet): plan prices (≤ USD 299 target), whether $249 includes
   the state fee, "EIN included in $249". Bank/card logos: not now.
 - The `expert-call` catalog row ($49) is kept: the Global (warehousing) consultation is priced from it.
@@ -240,6 +270,7 @@ the site-wide 90% zoom so the pinned stage fills the screen. Playwright: `e2e/jo
 Still showing an airline look (not changed, Amit to decide): the "Take-off" section (big plane,
 runway, "Now flying in the US") and the "Departures" live board (FLIGHT column, CHECK-IN / BOARDING /
 IN FLIGHT statuses), both on the home page.
+
 - Amit 2026-12-01: the US destination (USA label, "ready" text, skyline, last star, route end) sits
   20% of the drawing height lower than in the design file (`DEST_SHIFT` in geometry.ts). The
   "EIN from the IRS" card now sits above its star so it does not cover the skyline.
@@ -251,6 +282,7 @@ Done: globe canvas replaced by `components/marketing/hero/*`; globe code removed
 Left: Amit review and merge. After the design file, Amit asked for: larger drawing, 5 buildings that glow in random order, ringed worldwide dots, message above the bridge (typed in `hero/markup.ts`).
 
 Open questions:
+
 - In the approved design the five chips are 50 units apart but about 100-170 wide, so they overlap on the bridge. Kept as designed; confirm.
 - Business types are a typed constant (`hero/business-types.ts`), not yet editable in admin.
 - Other plane visuals remain: Home `#fly` take-off section and departures board; unused design-gallery code in `final-runtime.js`.
@@ -262,6 +294,7 @@ Built from `docs/design/final/pricing-onboarding/Juris_USA_Pricing_Onboarding_Ch
 **Done:** `/pricing` (new page), `/start` (6 steps, URL `?step=`, browser Back works, live certificate, confetti/toast, focus to heading, reduced motion = no confetti/animation), `/start/checkout` (USD/INR display, card/Amazon Pay/Cash App Pay via MockPaymentProvider, promo message, server-side summary), `/start/success` (receipt, registered agent add-on or "included"), `/api/auth/verify-email`, dashboard "Action needed" card, admin flags + filing gate, migration `20261207000000_onboarding_drafts` (`OnboardingDraft`, `Company.industry`, `Company.nameEnding`), `@juris/core/client` (browser-safe entry), funnel events (`window.dataLayer` + `juris:funnel` DOM event). Tests: core unit tests for every total and password/name rules; Playwright `e2e/start-flow.spec.ts` (3 flows, pass).
 
 **Waiting (owners in brackets):**
+
 - Final prices and the plan name "Juris One" [Vansh / management]. Then set `PRICING_DRAFT=false`.
 - Non-US single-member LLC tax filing price (shows "Price to confirm") [Vansh].
 - Is the state filing fee added to the second payment with the registered agent? (not charged anywhere in the new flow today) [Ritu / Vansh].
@@ -280,6 +313,7 @@ Built from `docs/design/final/pricing-onboarding/Juris_USA_Pricing_Onboarding_Ch
 ## 2026-12-08 — Home hero photo + pricing polish (uncommitted)
 
 **Done**
+
 - Home hero now uses the real Brooklyn Bridge night photo. See WORK_MEMORY 2026-12-08.
 - Pricing page:
   - "Pay once" is highlighted as Best value (Save $389).
@@ -289,6 +323,7 @@ Built from `docs/design/final/pricing-onboarding/Juris_USA_Pricing_Onboarding_Ch
   - New motion: entrance, hover lift and shine, a travelling glow border on Juris One, and a price pop when billing switches. All of it is off with reduced motion.
 
 **Open**
+
 - Hero photo licence: resolved 2026-12-08 by the AI-generated Gemini photo (v6, branch feat/hero-gemini-photo). Open instead: regenerate it in 4K from a paid Gemini account before launch (same composition = jpg swap only).
 - Commit plan: the hero should go to its own branch `feat/hero-real-photo`. The pricing work shares `generated.ts` and `Shell.tsx`, so decide the order. The options are to commit pricing first, or to split by hand.
 - `e2e/foundation.spec.ts` is stale: it looks for a "Juris Consultants USA" heading that the home page has not had since the design port. It needs updating.
@@ -388,7 +423,7 @@ Notes:
   - a "For existing US companies" label
   - three points: Compliance, Bookkeeping, Taxes
   - a primary button "Onboard your own business →"
-  The text is unchanged (BR-07).
+    The text is unchanged (BR-07).
 - Checked at desktop, tablet and phone widths. e2e foundation tests pass, flow checks have 0 failures, and no page has cut-off content.
 
 ## 2026-12-09 — Mailroom prices (NOT committed)
@@ -417,12 +452,12 @@ Notes:
   - prices edited in admin do not reach the website
   - existing-company and Global orders cannot be placed
   - admin pages that read the catalog may fail
-  Remove `FALLBACK_ROWS` once every environment is migrated.
-
+    Remove `FALLBACK_ROWS` once every environment is migrated.
 
 ## 2026-12-11 — About Us / state options / sign-up BR v1 (branch `feat/about-br-states-signup`, uncommitted)
 
 **Done**
+
 - About Us: new hero + intro, Who We Are, What Makes Us Different, Our Approach, new SEO title/description (BR-01 to BR-05).
 - Held back until confirmed (flags in `apps/web/app/(marketing)/about/confirmed.ts`, all `false`): C1 New York paragraph, C2 in-house paragraph, C4 closing button.
 - Login: "Don't have an account? Sign up"; new `/signup` page (same OTP + Google flow, `next` kept); old `/signup` → `/login` rewrite removed (BR-09).
@@ -430,10 +465,12 @@ Notes:
 - About Us layout: Title Case headings, full-width intro, home flip stat cards (3), animated icon cards for What We Do / How We Work (`about.css`).
 
 **Not done yet**
+
 - BR-07 "Choose another state" dropdown: waiting for the file "US Company Formation by State (1).xlsx" (Amit said to leave it for now).
 - BR-08 state filing fee line at checkout: checkout does not charge a state fee today. Needs decisions (see Open questions).
 
 **Open questions**
+
 - Is the state fee different for LLC vs C-Corp (C3)? Today `StateFee` is one row per state.
 - Same Start plan price for every state? Does the fee also apply to Juris One?
 - C1, C2 (Ritu ma'am), C4 (Marketing) still open. Texas as a presence office: not touched.
@@ -451,6 +488,7 @@ Notes:
 **Fixed:** switched-off states are no longer offered or charged in Start my business; business types and the home badge / headline / sub-line now come from the database (data-only migration `20261217000000_business_types_and_home_text`, run `prisma migrate deploy`); service-page state list follows admin; rejected settings forms keep what was typed; seeded KYC rows (`PASSPORT`) can be edited again; "Add" no longer overwrites an existing setting; list price / zero price checks; unchanged saves are not logged. The admin screens say which fields the website does not use.
 
 **Open questions (Amit)**
+
 - State fee amount and "Premium available": not shown or charged anywhere. Keep, remove, or add to checkout?
 - Intake questions (warehousing): no page asks them. Should the Global flow collect them?
 - KYC "Order" / "Service" documents: nobody asks for them. When should they be required?

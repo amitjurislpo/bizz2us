@@ -1,14 +1,28 @@
 "use client";
 
-import { OtpInput, ResendCodeButton } from "@juris/ui";
+import type { Lock } from "@juris/core";
+import {
+  LockNotice,
+  OtpInput,
+  ResendCodeButton,
+  ShieldBadge,
+  useLock,
+} from "@juris/ui";
 import { useState, type FormEvent } from "react";
-import { passwordSignIn, verifyCode } from "./actions";
+import {
+  codeLockStatus,
+  passwordLockStatus,
+  passwordSignIn,
+  verifyCode,
+} from "./actions";
+
+const PASSWORD_LOCK_KEY = "bizz2us-customer-locked-email";
+const CODE_LOCK_KEY = "bizz2us-customer-code-locked-email";
 
 const EMAIL_RE =
   /^(?!.*\.\.)[A-Za-z0-9](?:[A-Za-z0-9._%+-]{0,62}[A-Za-z0-9])?@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,24}$/;
 
-const SENT_MESSAGE =
-  "We sent a 6-digit code to your email. It expires in 10 minutes.";
+const SENT_MESSAGE = "Valid for 10 minutes.";
 
 async function requestCode(email: string): Promise<string | null> {
   try {
@@ -41,9 +55,42 @@ export function LoginForm({
   const [busy, setBusy] = useState(false);
   const [usePassword, setUsePassword] = useState(false);
   const [password, setPassword] = useState("");
+  const [passwordReply, setPasswordReply] = useState<Lock | null>(null);
+  const [codeReply, setCodeReply] = useState<Lock | null>(null);
+  const passwordBlock = useLock(
+    passwordReply,
+    passwordLockStatus,
+    (blockedEmail) => {
+      // Back on the password view, where the countdown belongs. Sign-up has no password box.
+      if (mode !== "login") return;
+      setEmail((typed) => typed || blockedEmail);
+      setUsePassword(true);
+    },
+    PASSWORD_LOCK_KEY,
+  );
+  const codeBlock = useLock(
+    codeReply,
+    codeLockStatus,
+    (blockedEmail) => setEmail((typed) => typed || blockedEmail),
+    CODE_LOCK_KEY,
+  );
+  // A block holds back one way in for one account: after wrong passwords the emailed code still
+  // works, and the other way round.
+  const { lock, left } =
+    step === "email" && usePassword ? passwordBlock : codeBlock;
+  const locked = left > 0 && lock?.email === email.trim().toLowerCase();
+
+  /** Back to the first step, keeping the email or leaving the box empty. */
+  function restart(keptEmail: string) {
+    setEmail(keptEmail);
+    setStep("email");
+    setCode("");
+    setMsg("");
+  }
 
   async function submitPassword(e: FormEvent) {
     e.preventDefault();
+    if (locked) return;
     if (!EMAIL_RE.test(email.trim()) || !password) {
       setMsg("Enter your email and password.");
       return;
@@ -55,13 +102,18 @@ export function LoginForm({
       window.location.href = next;
       return;
     }
-    setMsg(result.error);
+    // With a block, the countdown says what went wrong and goes away when it ends.
+    if (result.lock) {
+      setPasswordReply(result.lock);
+      setMsg("");
+    } else setMsg(result.error);
     setPassword("");
     setBusy(false);
   }
 
   async function sendCode(e: FormEvent) {
     e.preventDefault();
+    if (locked) return;
     if (!EMAIL_RE.test(email.trim())) {
       setMsg("Please enter a valid email address, e.g. name@company.com.");
       return;
@@ -80,6 +132,7 @@ export function LoginForm({
 
   async function submitCode(e?: FormEvent) {
     e?.preventDefault();
+    if (locked) return;
     if (code.length !== 6) {
       setMsg("Enter all 6 digits of the code.");
       return;
@@ -91,7 +144,11 @@ export function LoginForm({
       window.location.href = next;
       return;
     }
-    setMsg(result.error);
+    if (result.lock) {
+      setCodeReply(result.lock);
+      // The countdown takes this line's place and leaves nothing behind when it ends.
+      setMsg("");
+    } else setMsg(result.error);
     setCode("");
     setBusy(false);
   }
@@ -104,6 +161,7 @@ export function LoginForm({
         step === "code" ? submitCode : usePassword ? submitPassword : sendCode
       }
     >
+      <ShieldBadge>For Bizz2US Customers</ShieldBadge>
       {step === "email" ? (
         <div className="field">
           <label className="req" htmlFor="lgEmail">
@@ -120,7 +178,7 @@ export function LoginForm({
           />
         </div>
       ) : (
-        <div className="field">
+        <div className="field otp-field">
           <label className="req">6-digit code sent to {email}</label>
           <OtpInput autoFocus disabled={busy} onChange={setCode} value={code} />
         </div>
@@ -140,14 +198,31 @@ export function LoginForm({
           />
         </div>
       ) : null}
-      {msg ? (
+      {locked && lock ? (
+        <LockNotice lock={lock} left={left} />
+      ) : msg && step === "email" ? (
         <p aria-live="polite" className="muted" style={{ fontSize: 14 }}>
           {msg}
         </p>
       ) : null}
+      {step === "code" ? (
+        <div className="code-note muted">
+          {msg && !locked ? <span aria-live="polite">{msg}</span> : null}
+          <ResendCodeButton
+            className="text-link"
+            disabled={locked}
+            label="Resend Code"
+            onResend={async () => {
+              setCode("");
+              const error = await requestCode(email.trim());
+              return error ?? undefined;
+            }}
+          />
+        </div>
+      ) : null}
       <button
         className="btn btn-primary btn-lg"
-        disabled={busy || (step === "code" && code.length !== 6)}
+        disabled={busy || locked || (step === "code" && code.length !== 6)}
         type="submit"
       >
         {step === "email"
@@ -155,7 +230,7 @@ export function LoginForm({
             ? "Log in"
             : "Email me a code"
           : mode === "signup"
-            ? "Create account"
+            ? "Sign in"
             : "Log in"}
       </button>
       {step === "email" && mode === "login" ? (
@@ -172,27 +247,16 @@ export function LoginForm({
         </button>
       ) : null}
       {step === "code" ? (
-        <>
-          <ResendCodeButton
-            className="btn btn-outline"
-            onResend={async () => {
-              setCode("");
-              const error = await requestCode(email.trim());
-              return error ?? undefined;
-            }}
-          />
-          <button
-            className="btn btn-outline"
-            onClick={() => {
-              setStep("email");
-              setCode("");
-              setMsg("");
-            }}
-            type="button"
-          >
-            Use a different email
+        <div className="auth-links">
+          <button onClick={() => restart(email)} type="button">
+            ← Back
           </button>
-        </>
+          <button onClick={() => restart("")} type="button">
+            {mode === "signup"
+              ? "Use a different email"
+              : "Sign in with a different account"}
+          </button>
+        </div>
       ) : null}
     </form>
   );
