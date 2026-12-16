@@ -7,13 +7,15 @@ import {
   isBlocked,
   LOGIN_FAILED,
   LOGIN_SUCCESS,
+  lockInfo,
   lockMessage,
+  type Lock,
   type LockState,
 } from "./lockout";
 
 const ATTEMPT_ENTITY = "LoginAttempt";
 
-/** Current block state for a real admin email (null when it has never failed). */
+/** Current block state for an email (null when it has never failed). */
 export async function getLockState(email: string): Promise<LockState | null> {
   const row = await prisma.adminLoginLock.findUnique({ where: { email } });
   return row ? { failures: row.failures, lockedUntil: row.lockedUntil } : null;
@@ -33,7 +35,7 @@ function lockEmail(tx: Prisma.TransactionClient, email: string) {
  * Counts a try BEFORE it is checked, so parallel requests cannot get more tries than the limit.
  * Returns null while the block is running (nothing is counted then). After a correct answer call
  * clearFailures (full sign-in) or releaseAttempt (one step passed); a wrong one is already counted.
- * Call only for real admin emails.
+ * Counted for every address typed, so a block does not reveal which accounts exist.
  */
 export function reserveAttempt(email: string): Promise<LockState | null> {
   return prisma.$transaction(async (tx) => {
@@ -70,10 +72,18 @@ export async function clearFailures(email: string): Promise<void> {
   await prisma.adminLoginLock.deleteMany({ where: { email } });
 }
 
-/** Message for a real admin: how long the block lasts, or what the next wrong try costs. */
+/** Message for a blocked email: how long the block lasts, or what the next wrong try costs. */
 export async function lockMessageFor(email: string): Promise<string | null> {
   const state = await getLockState(email);
   return state ? lockMessage(state, new Date()) : null;
+}
+
+/** The running block for an email, for the countdown on screen. */
+export async function lockFor(
+  email: string,
+  fresh = false,
+): Promise<Lock | null> {
+  return lockInfo(email, await getLockState(email), new Date(), fresh);
 }
 
 export function recordAttempt(

@@ -1,14 +1,24 @@
 import { hasPermission } from "@juris/core";
 import { prisma, type Prisma } from "@juris/db";
-import { Badge, Button, Input, Select, Table, TableContainer } from "@juris/ui";
+import { Button, Input, Select, Table, TableContainer } from "@juris/ui";
 import { formatDateTime } from "../../../src/lib/datetime";
+import { SortFields, SortHeader } from "../../../src/components/SortHeader";
+import { parseSort, sortQuery } from "../../../src/lib/sort";
 import { requirePermission } from "../../../src/lib/guard";
-import { pageCount, parseListParams } from "../../../src/lib/page";
+import { parseListParams } from "../../../src/lib/page";
 import { getAdminTimeZone } from "../../../src/lib/timezone";
-import { Pager } from "../leads/pager";
-import { setEnquiryStatusAction } from "./actions";
+import { Pagination } from "../orders/pagination";
+import { EnquiryStatus } from "./status-cell";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+const COLUMNS = ["received", "from", "message", "status"] as const;
+const FIELDS = {
+  received: "createdAt",
+  from: "name",
+  message: "message",
+  status: "status",
+} as const;
 
 function pick(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value) ?? "";
@@ -33,12 +43,16 @@ export default async function EnquiriesPage({
     where.OR = [{ name: match }, { email: match }, { message: match }];
   }
 
+  const sort = parseSort(params, COLUMNS, { key: "received", dir: "desc" });
+  const values = { q, status, ...sortQuery(sort) };
+  const th = { sort, values, basePath: "/enquiries" };
+
   const [total, newCount, rows] = await Promise.all([
     prisma.enquiry.count({ where }),
     prisma.enquiry.count({ where: { status: "NEW" } }),
     prisma.enquiry.findMany({
       where,
-      orderBy: { createdAt: "desc" },
+      orderBy: { [FIELDS[sort.key]]: sort.dir },
       skip,
       take,
     }),
@@ -52,6 +66,7 @@ export default async function EnquiriesPage({
         form. {newCount} new.
       </p>
       <form className="filters" method="get">
+        <SortFields sort={sort} />
         <Input
           name="q"
           label="Search name, email or message"
@@ -73,10 +88,10 @@ export default async function EnquiriesPage({
           <Table>
             <thead>
               <tr>
-                <th>Received</th>
-                <th>From</th>
-                <th>Message</th>
-                <th>Status</th>
+                <SortHeader {...th} label="Received" column="received" />
+                <SortHeader {...th} label="From" column="from" />
+                <SortHeader {...th} label="Message" column="message" />
+                <SortHeader {...th} label="Status" column="status" />
               </tr>
             </thead>
             <tbody>
@@ -100,36 +115,16 @@ export default async function EnquiriesPage({
                     {row.message}
                   </td>
                   <td data-label="Status">
-                    {row.status === "NEW" ? (
-                      <Badge variant="warning">New</Badge>
-                    ) : (
-                      <>
-                        <Badge variant="success">Handled</Badge>
-                        {row.handledAt ? (
-                          <>
-                            <br />
-                            <span className="muted">
-                              {formatDateTime(row.handledAt, timeZone)}
-                            </span>
-                          </>
-                        ) : null}
-                      </>
-                    )}
-                    {canEdit ? (
-                      <form action={setEnquiryStatusAction}>
-                        <input type="hidden" name="id" value={row.id} />
-                        <input
-                          type="hidden"
-                          name="status"
-                          value={row.status === "NEW" ? "HANDLED" : "NEW"}
-                        />
-                        <Button size="sm" type="submit" variant="outline">
-                          {row.status === "NEW"
-                            ? "Mark handled"
-                            : "Mark as new"}
-                        </Button>
-                      </form>
-                    ) : null}
+                    <EnquiryStatus
+                      id={row.id}
+                      status={row.status}
+                      handledAt={
+                        row.handledAt
+                          ? formatDateTime(row.handledAt, timeZone)
+                          : null
+                      }
+                      canEdit={canEdit}
+                    />
                   </td>
                 </tr>
               ))}
@@ -137,11 +132,11 @@ export default async function EnquiriesPage({
           </Table>
         </TableContainer>
       )}
-      <Pager
+      <Pagination
         basePath="/enquiries"
-        query={{ q, status }}
+        values={values}
         page={page}
-        pages={pageCount(total)}
+        total={total}
       />
     </>
   );

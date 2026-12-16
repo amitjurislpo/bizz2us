@@ -8,9 +8,6 @@ export default function ForgotPasswordPage() {
     <main className="center-screen">
       <Card solid className="auth-card">
         <h1>Reset password</h1>
-        <p className="muted">
-          Enter your admin email. We send an 6-digit code to it.
-        </p>
         <ResetForm />
       </Card>
     </main>

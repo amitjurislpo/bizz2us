@@ -11,7 +11,12 @@ export interface ResendCodeButtonProps {
   startCoolingDown?: boolean;
   className?: string;
   label?: string;
+  /** Switches the button off for a reason of the page's own, such as a sign-in block. */
+  disabled?: boolean;
 }
+
+/** How long the button says that the code went out. */
+const SENT_SECONDS = 4;
 
 /** "Resend code" button with a countdown, so people cannot spam the email. */
 export function ResendCodeButton({
@@ -20,12 +25,20 @@ export function ResendCodeButton({
   startCoolingDown = true,
   className = "ui-button ui-button-outline",
   label = "Resend code",
+  disabled = false,
 }: ResendCodeButtonProps) {
   const [remaining, setRemaining] = useState(
     startCoolingDown ? cooldownSeconds : 0,
   );
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+
+  useEffect(() => {
+    if (!sent) return;
+    const timer = setTimeout(() => setSent(false), SENT_SECONDS * 1000);
+    return () => clearTimeout(timer);
+  }, [sent]);
 
   useEffect(() => {
     if (remaining <= 0) return;
@@ -41,7 +54,7 @@ export function ResendCodeButton({
       if (error) {
         setMessage(error);
       } else {
-        setMessage("A new code was sent.");
+        setSent(true);
         setRemaining(cooldownSeconds);
       }
     } catch {
@@ -55,15 +68,19 @@ export function ResendCodeButton({
     <>
       <button
         className={className}
-        disabled={busy || remaining > 0}
+        disabled={disabled || busy || remaining > 0}
         onClick={resend}
         type="button"
       >
-        {remaining > 0
-          ? `${label} in ${remaining}s`
-          : busy
-            ? "Sending..."
-            : label}
+        {sent ? (
+          <span aria-live="polite">✓ New code sent</span>
+        ) : remaining > 0 ? (
+          `${label} in ${remaining}s`
+        ) : busy ? (
+          "Sending..."
+        ) : (
+          label
+        )}
       </button>
       {message ? (
         <p aria-live="polite" className="muted" style={{ fontSize: 14 }}>

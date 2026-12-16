@@ -31,11 +31,14 @@ export function StateToggles({
 
   function apply(row: StateToggleRow, next: boolean) {
     setError(null);
+    setConfirm(null);
+    // The switch moves at once; it moves back if the server refuses.
+    setActive((prev) => new Map(prev).set(row.code, next));
     start(async () => {
       const result = await setStateActiveAction(row.code, next);
-      if (result.error) setError(result.error);
-      else setActive((prev) => new Map(prev).set(row.code, next));
-      setConfirm(null);
+      if (!result.error) return;
+      setError(result.error);
+      setActive((prev) => new Map(prev).set(row.code, !next));
     });
   }
 
@@ -93,7 +96,7 @@ export function StateToggles({
               onClick={() => confirm && apply(confirm, false)}
               type="button"
             >
-              {pending ? "Saving..." : "Yes, turn it off"}
+              Yes, turn it off
             </Button>
           </>
         }

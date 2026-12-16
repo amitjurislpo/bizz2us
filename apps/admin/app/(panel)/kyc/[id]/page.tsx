@@ -3,7 +3,12 @@ import { Badge, Card } from "@juris/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePermission } from "../../../../src/lib/guard";
-import { KYC_BADGE, orderRef, previewKind } from "../../../../src/lib/kyc";
+import {
+  KYC_BADGE,
+  kycLabel,
+  orderRef,
+  previewKind,
+} from "../../../../src/lib/kyc";
 import { getStorage } from "../../../../src/lib/kyc-services";
 import { ReviewForms } from "./review-form";
 import { formatDateTime } from "../../../../src/lib/datetime";
@@ -96,7 +101,7 @@ export default async function KycReviewPage({
               <dt>Status</dt>
               <dd>
                 <Badge variant={KYC_BADGE[doc.status]}>
-                  {doc.status.toLowerCase()}
+                  {kycLabel(doc.status)}
                 </Badge>
               </dd>
             </div>

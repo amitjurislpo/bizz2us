@@ -3,7 +3,27 @@
 Every agent: update this file when you finish or stop. Move items to "Done" with the date and PR link.
 For active public website progress and handoff details, see [WORK_MEMORY.md](./WORK_MEMORY.md).
 
-## 2026-12-17 — pending fixes finished (branch `fix/pending-items`, NOT committed yet)
+## 2026-12-17 — admin panel UI round (branch `feat/admin-tables`, PR into `dev`)
+
+Done:
+- Every admin table has search, sortable columns and pagination; status columns tidied.
+- Documents, Invoices and Reports pages built. Report contents and the `INV-...` numbering are proposals, see below.
+- Dashboard: custom From - To date range (charts, numbers, CSV export).
+- Result messages float and disappear after 4 s; role, enable/disable, enquiry status and state switches change on click.
+- Sign-in and reset: countdown after a wrong try with buttons off (the server refuses every try during the block), back / different account, compact centred card, new wording. The countdown survives reload and Back; every typed email is counted (DECISIONS #32 updated). Password boxes have a show button. Reset asks to confirm the password and now ENFORCES: 12+ characters, capital, small letter, number, symbol (server side too).
+- Settings tested end to end and gaps fixed (business types, states, headlines; migration `20261217000000_business_types_and_home_text`).
+
+Local only: 8 sample deliverables (`sample-deliv-1..8`, "illustrative sample", no real files).
+
+Before deploy:
+- `prisma migrate deploy` (also `20261216000000_performance_indexes`). The new migration OVERWRITES `home.headline`, `home.subline` and `home.badge` with the text the site shows today.
+
+Open questions (Amit):
+- Which reports are wanted? Invoice issuer, tax and numbering rules?
+- On phones the table headings are hidden, so sorting is not available there. Needed?
+- "No state is open for new companies right now. Please contact us." (shown when both states are off) needs approval.
+
+## 2026-12-17 — pending fixes finished (PR #60, merged into `dev`)
 
 - All items in the 2026-12-16 list below are fixed. New password lockout for admin and customer: 15 s, 1 min, 10 min, 1 h, 1 day (DECISIONS #32). Public prices cached 60 s (DECISIONS #55).
 - Verified locally: typecheck, unit tests, lint (2 old warnings), production build, 21 Playwright e2e, payment failure (`MOCK_PAYMENT_MODE=fail`), lockout messages on both sites.
@@ -425,3 +445,14 @@ Notes:
 **Kept on purpose:** email `contact@jurisconsultantsusa.com` (Amit will give the new one), internal ids (`@juris/*` packages, slugs `juris-one`, cookie names, `juris:funnel` event), design file names in code comments, `docs/`.
 
 **Still to do:** new logo (Amit will provide; `apps/web/public/logo-mark.png` and the "B2" placeholders in BuildPanel / dashboard shell are temporary); new domain bizz2us.com (URLs, metadata base, email sender); new contact emails; copy to confirm: A1 intro now says "the experience of our core team", stats label "of experience in corporate & secretarial work", footer "by the Bizz2US team".
+
+## 2026-12-17 — Admin Settings checked end to end and wired to the website (branch `feat/admin-tables`, uncommitted)
+
+**Fixed:** switched-off states are no longer offered or charged in Start my business; business types and the home badge / headline / sub-line now come from the database (data-only migration `20261217000000_business_types_and_home_text`, run `prisma migrate deploy`); service-page state list follows admin; rejected settings forms keep what was typed; seeded KYC rows (`PASSPORT`) can be edited again; "Add" no longer overwrites an existing setting; list price / zero price checks; unchanged saves are not logged. The admin screens say which fields the website does not use.
+
+**Open questions (Amit)**
+- State fee amount and "Premium available": not shown or charged anywhere. Keep, remove, or add to checkout?
+- Intake questions (warehousing): no page asks them. Should the Global flow collect them?
+- KYC "Order" / "Service" documents: nobody asks for them. When should they be required?
+- `expert-call` price, `boir.enabled`, catalog description / warnings / mandatory: no place on the website.
+- Start my business offers Delaware and Wyoming only; marketing text ("9 US states", "Delaware or Wyoming") is typed in the pages and does not follow States on/off.

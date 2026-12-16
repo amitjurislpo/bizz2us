@@ -116,3 +116,26 @@ export function endOfDayInZone(
   const next = startOfDayInZone(nextDayString(day), timeZone);
   return next ? new Date(next.getTime() - 1) : null;
 }
+
+/** Calendar day of the instant `at` in `timeZone`, as `yyyy-mm-dd`. */
+export function dayInZone(
+  at: Date,
+  timeZone: string = DEFAULT_TIME_ZONE,
+): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone,
+  }).format(at);
+}
+
+/** `yyyy-mm-dd` as "02 Nov 2026". */
+export function formatDay(day: string): string {
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}

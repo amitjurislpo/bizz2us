@@ -19,6 +19,7 @@ import {
   SETTING_KINDS,
   STATE_CODES,
 } from "../../../src/lib/settings-schemas";
+import { catalogItemShown, settingUsed } from "../../../src/lib/settings-usage";
 import {
   saveBusinessType,
   saveCatalogItem,
@@ -49,13 +50,19 @@ function options(values: readonly string[]) {
 }
 
 const CATALOG_FIELDS = (existing: boolean): FieldDef[] => [
-  { name: "name", label: "Name", kind: "text" },
+  {
+    name: "name",
+    label: "Name",
+    kind: "text",
+    helper: "Website: shown only for existing-company services.",
+  },
   { name: "slug", label: "Slug", kind: "text", locked: existing },
   {
     name: "type",
     label: "Type",
     kind: "select",
     options: options(CATALOG_TYPES),
+    helper: "For your own grouping. The website does not use it.",
   },
   { name: "priceUsd", label: "Price (USD)", kind: "text" },
   {
@@ -63,24 +70,36 @@ const CATALOG_FIELDS = (existing: boolean): FieldDef[] => [
     label: "List price (USD)",
     kind: "text",
     helper:
-      "Optional. Shown struck through next to the price. Leave empty for none.",
+      "Optional, higher than the price. Shown struck through for Start and Bizz2US One monthly only.",
   },
   {
     name: "billing",
     label: "Billing",
     kind: "select",
     options: options(BILLING_CYCLES),
+    helper: "Website: used for existing-company services only.",
   },
-  { name: "sort", label: "Sort order", kind: "number" },
-  { name: "description", label: "Description", kind: "textarea", wide: true },
+  {
+    name: "sort",
+    label: "Sort order",
+    kind: "number",
+    helper: "Order in this list only.",
+  },
+  {
+    name: "description",
+    label: "Description",
+    kind: "textarea",
+    wide: true,
+    helper: "Internal. Not shown on the website yet.",
+  },
   {
     name: "warnings",
     label: "Warnings",
     kind: "textarea",
     wide: true,
-    helper: "One per line.",
+    helper: "One per line. Not shown on the website yet.",
   },
-  { name: "mandatory", label: "Mandatory", kind: "checkbox" },
+  { name: "mandatory", label: "Mandatory (not used yet)", kind: "checkbox" },
   { name: "active", label: "Active", kind: "checkbox" },
 ];
 
@@ -92,10 +111,25 @@ const STATE_FIELDS: FieldDef[] = [
     options: options(STATE_CODES),
     locked: true,
   },
-  { name: "feeUsd", label: "State fee (USD)", kind: "text" },
-  { name: "notes", label: "Notes", kind: "text", wide: true },
+  {
+    name: "feeUsd",
+    label: "State fee (USD)",
+    kind: "text",
+    helper: "Not shown or charged on the website yet.",
+  },
+  {
+    name: "notes",
+    label: "Notes",
+    kind: "text",
+    wide: true,
+    helper: "Internal. Not shown on the website.",
+  },
   { name: "active", label: "Offered", kind: "checkbox" },
-  { name: "premiumAvailable", label: "Premium available", kind: "checkbox" },
+  {
+    name: "premiumAvailable",
+    label: "Premium available (not used yet)",
+    kind: "checkbox",
+  },
 ];
 
 const BUSINESS_FIELDS: FieldDef[] = [
@@ -200,6 +234,15 @@ function Row({
   );
 }
 
+/** Says in plain words what a tab, or one row, does on the website. */
+function Usage({ children }: { children: ReactNode }) {
+  return (
+    <p className="mg-note" role="note">
+      {children}
+    </p>
+  );
+}
+
 function inactiveBadge(active: boolean) {
   return active ? null : <Badge variant="warning">Inactive</Badge>;
 }
@@ -211,8 +254,15 @@ async function TabContent({ tab }: { tab: TabId }) {
     });
     return (
       <>
+        <Usage>
+          Price changes show on the website within a minute. New orders are
+          always charged the latest price.
+        </Usage>
         {rows.map((row) => (
           <Row key={row.id} title={row.name} badge={inactiveBadge(row.active)}>
+            {catalogItemShown(row.slug) ? null : (
+              <Usage>Not used on the website yet.</Usage>
+            )}
             <EntityForm
               action={saveCatalogItem}
               fields={CATALOG_FIELDS(true)}
@@ -222,6 +272,11 @@ async function TabContent({ tab }: { tab: TabId }) {
           </Row>
         ))}
         <Row title="Add a plan, add-on, service or fee">
+          <Usage>
+            A new item does not appear on the website until a developer connects
+            its slug. The one exception is tax-smllc, the single-member LLC tax
+            price on the Pricing page.
+          </Usage>
           <EntityForm
             action={saveCatalogItem}
             fields={CATALOG_FIELDS(false)}
@@ -241,6 +296,12 @@ async function TabContent({ tab }: { tab: TabId }) {
     const rows = await prisma.stateFee.findMany();
     return (
       <>
+        <Usage>
+          Offered: switching a state off removes it from the website order
+          pages. Start my business forms companies in Delaware and Wyoming only;
+          the other states appear in the service page state lists. State fees
+          are not shown or charged on the website yet.
+        </Usage>
         {STATE_CODES.map((state) => {
           const row = rows.find((candidate) => candidate.state === state);
           return (
@@ -269,6 +330,10 @@ async function TabContent({ tab }: { tab: TabId }) {
     });
     return (
       <>
+        <Usage>
+          Active types are the choices for "What are you building?" in Start my
+          business. The choice "Other" lets the visitor type their own.
+        </Usage>
         {rows.map((row) => (
           <Row key={row.id} title={row.label} badge={inactiveBadge(row.active)}>
             <EntityForm
@@ -296,6 +361,11 @@ async function TabContent({ tab }: { tab: TabId }) {
     });
     return (
       <>
+        <Usage>
+          Customers are asked for the documents that apply to Owner (dashboard
+          and Documents page). Order and Service rows are saved but not used
+          yet.
+        </Usage>
         {rows.map((row) => (
           <Row
             key={row.id}
@@ -327,6 +397,10 @@ async function TabContent({ tab }: { tab: TabId }) {
     });
     return (
       <>
+        <Usage>
+          <strong>Not used yet.</strong> No website or dashboard page asks these
+          questions, so changes here do not show anywhere for customers.
+        </Usage>
         {rows.map((row) => (
           <Row
             key={row.id}
@@ -356,15 +430,23 @@ async function TabContent({ tab }: { tab: TabId }) {
   const rows = await prisma.setting.findMany({ orderBy: { key: "asc" } });
   return (
     <>
+      <Usage>
+        home.badge, home.headline and home.subline are the text at the top of
+        the home page. In the headline, the first sentence is white and the rest
+        is coloured. Other keys are not used yet.
+      </Usage>
       {rows.map((row) => {
         const record = settingRecord(row);
         if (!record) return null;
         return (
           <Row key={row.id} title={row.key}>
+            {settingUsed(row.key) ? null : (
+              <Usage>Not used on the website yet.</Usage>
+            )}
             <EntityForm
               action={saveSetting}
               fields={settingFields(record.kind ?? null)}
-              values={record}
+              values={{ ...record, id: row.id }}
               submitLabel="Save"
             />
           </Row>

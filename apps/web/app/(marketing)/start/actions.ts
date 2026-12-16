@@ -37,6 +37,7 @@ import {
   catalogItemIdFor,
   loadFreshPricingCatalog,
 } from "../../../src/lib/pricing-server";
+import { loadOfferedStates } from "../../../src/lib/site-content";
 import { siteUrl } from "../../../src/lib/site-url";
 
 async function customer(): Promise<{
@@ -252,6 +253,12 @@ export async function payAction(input: {
     return {
       ok: false,
       error: "We could not find your onboarding answers. Please start again.",
+    };
+  }
+  if (!(await loadOfferedStates())(formation.stateCode)) {
+    return {
+      ok: false,
+      error: `We are not forming companies in ${formation.stateLabel} right now. Please choose another state.`,
     };
   }
   if (validateCompanyName(draft.data.name)) {

@@ -1,6 +1,8 @@
 /* Pure calculations for the admin dashboard (no database, no React), so they can be unit tested.
    Money arrives as plain numbers in USD. */
 
+import { nextDayString, startOfDayInZone } from "./datetime";
+
 export const RANGE_OPTIONS = [7, 30, 90] as const;
 export type RangeDays = (typeof RANGE_OPTIONS)[number];
 export const DEFAULT_RANGE: RangeDays = 30;
@@ -29,11 +31,71 @@ export function parseRange(value: string | string[] | undefined): RangeDays {
     : DEFAULT_RANGE;
 }
 
+/** Longest custom range: one year keeps the chart readable. */
+export const MAX_CUSTOM_DAYS = 366;
+
+export interface CustomRange {
+  from: string;
+  to: string;
+}
+
 export interface Period {
   start: Date;
+  /** For a custom range this is exclusive: the start of the day after "to". */
   end: Date;
   prevStart: Date;
-  days: RangeDays;
+  days: number;
+  /** Set only when the admin picked the dates; days are calendar days in `timeZone`. */
+  custom?: CustomRange & { timeZone: string };
+}
+
+function first(value: string | string[] | undefined): string {
+  return (Array.isArray(value) ? value[0] : value) ?? "";
+}
+
+function isDay(value: string): boolean {
+  const at = new Date(`${value}T00:00:00Z`);
+  return (
+    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    !Number.isNaN(at.getTime()) &&
+    at.toISOString().startsWith(value)
+  );
+}
+
+/**
+ * The picked dates, or null when they are missing or not real dates. Reversed dates are swapped,
+ * future dates become `today` and a range longer than MAX_CUSTOM_DAYS keeps its latest part.
+ */
+export function parseCustomRange(
+  from: string | string[] | undefined,
+  to: string | string[] | undefined,
+  today: string,
+): CustomRange | null {
+  let a = first(from);
+  let b = first(to);
+  if (!isDay(a) || !isDay(b)) return null;
+  if (a > b) [a, b] = [b, a];
+  if (b > today) b = today;
+  if (a > b) a = b;
+  const earliest = new Date(
+    Date.parse(`${b}T00:00:00Z`) - (MAX_CUSTOM_DAYS - 1) * DAY,
+  )
+    .toISOString()
+    .slice(0, 10);
+  return { from: a < earliest ? earliest : a, to: b };
+}
+
+export function customPeriod(range: CustomRange, timeZone: string): Period {
+  const start = startOfDayInZone(range.from, timeZone) as Date;
+  const end = startOfDayInZone(nextDayString(range.to), timeZone) as Date;
+  const length = end.getTime() - start.getTime();
+  return {
+    start,
+    end,
+    prevStart: new Date(start.getTime() - length),
+    days: Math.round(length / DAY),
+    custom: { ...range, timeZone },
+  };
 }
 
 /** The chosen period ends now; the previous period is the same length right before it. */
@@ -64,28 +126,66 @@ export interface Bucket {
   value: number;
 }
 
-/** Revenue per day (7 days) or per week (30 and 90 days), oldest first. */
+export type BucketUnit = "day" | "week" | "month";
+
+/** Custom ranges can be long, so they switch to months; the fixed ranges stay as they were. */
+export function bucketUnit(period: Period): BucketUnit {
+  if (period.days <= (period.custom ? 14 : 7)) return "day";
+  return period.custom && period.days > 98 ? "month" : "week";
+}
+
+/** Revenue per day, week or month (see bucketUnit), oldest first. */
 export function revenueBuckets(
   payments: { at: Date; amount: number }[],
   period: Period,
 ): Bucket[] {
-  const daily = period.days <= 7;
-  const size = (daily ? 1 : 7) * DAY;
-  const count = Math.ceil(period.days / (daily ? 1 : 7));
-  const buckets: Bucket[] = Array.from({ length: count }, (_, i) => ({
-    label: daily
-      ? new Date(period.start.getTime() + i * size).toLocaleDateString(
-          "en-GB",
-          { day: "2-digit", month: "short", timeZone: "UTC" },
-        )
-      : `W${i + 1}`,
-    value: 0,
-  }));
-  for (const p of payments) {
+  const unit = bucketUnit(period);
+  const timeZone = period.custom?.timeZone ?? "UTC";
+  const dayLabel = (at: Date) =>
+    at.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      timeZone,
+    });
+  const monthLabel = (at: Date) =>
+    at.toLocaleDateString("en-GB", {
+      month: "short",
+      year: "2-digit",
+      timeZone,
+    });
+  const inside = payments.filter((p) => {
     const offset = p.at.getTime() - period.start.getTime();
-    if (offset < 0 || offset > period.days * DAY) continue;
-    const index = Math.min(count - 1, Math.floor(offset / size));
-    (buckets[index] as Bucket).value += p.amount;
+    return offset >= 0 && p.at.getTime() <= period.end.getTime();
+  });
+
+  let buckets: Bucket[];
+  let indexOf: (at: Date) => number;
+  if (unit === "month") {
+    const labels = new Set<string>();
+    for (let t = period.start.getTime(); t < period.end.getTime(); t += DAY) {
+      labels.add(monthLabel(new Date(t)));
+    }
+    const list = [...labels];
+    buckets = list.map((label) => ({ label, value: 0 }));
+    indexOf = (at) => list.indexOf(monthLabel(at));
+  } else {
+    const step = unit === "day" ? 1 : 7;
+    const count = Math.ceil(period.days / step);
+    buckets = Array.from({ length: count }, (_, i) => {
+      const at = new Date(period.start.getTime() + i * step * DAY);
+      const label =
+        unit === "day" || period.custom ? dayLabel(at) : `W${i + 1}`;
+      return { label, value: 0 };
+    });
+    indexOf = (at) =>
+      Math.min(
+        count - 1,
+        Math.floor((at.getTime() - period.start.getTime()) / (step * DAY)),
+      );
+  }
+  for (const p of inside) {
+    const bucket = buckets[indexOf(p.at)];
+    if (bucket) bucket.value += p.amount;
   }
   return buckets.map((b) => ({ ...b, value: Math.round(b.value) }));
 }

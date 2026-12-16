@@ -8,10 +8,12 @@ import { consumeAdminOtp, issueAdminOtp } from "../../src/lib/admin-otp";
 import {
   clearFailures,
   isEmailLockedOut,
+  lockFor,
   lockMessageFor,
   reserveAttempt,
 } from "../../src/lib/credentials";
-import { lockMessage } from "../../src/lib/lockout";
+import { lockInfo, lockMessage } from "../../src/lib/lockout";
+import { isStrongPassword } from "../../src/lib/password-rules";
 import type { FormState } from "../login/actions";
 
 const emailField = z
@@ -20,7 +22,7 @@ const emailField = z
   .max(254)
   .transform((email) => email.trim().toLowerCase());
 
-const GENERIC = "If that address belongs to an admin, we emailed a reset code.";
+const GENERIC = "If this is an admin email, we sent a code.";
 
 /** Step 1. Always answers the same, so nobody can find out which emails are admins. */
 export async function requestResetCodeAction(
@@ -31,6 +33,7 @@ export async function requestResetCodeAction(
   if (!parsed.success) return { error: "Enter a valid email address." };
   const email = parsed.data;
 
+  if (await isEmailLockedOut(email)) return blocked(email);
   const user = await prisma.user.findUnique({
     where: { email },
     select: { role: true, status: true },
@@ -38,18 +41,29 @@ export async function requestResetCodeAction(
   if (
     user &&
     user.status === "ACTIVE" &&
-    (user.role === "SUPER_ADMIN" || user.role === "STAFF") &&
-    !(await isEmailLockedOut(email))
+    (user.role === "SUPER_ADMIN" || user.role === "STAFF")
   ) {
     await issueAdminOtp("reset", email);
   }
   return { error: null, notice: GENERIC };
 }
 
+/** The reply while a block is running: nothing is checked. */
+async function blocked(email: string): Promise<FormState> {
+  return {
+    error: (await lockMessageFor(email)) ?? RESET_ERROR,
+    lock: await lockFor(email),
+  };
+}
+
 const resetForm = z.object({
   email: emailField,
   otpCode: z.string().regex(/^\d{6}$/),
-  password: z.string().min(12, "Use at least 12 characters.").max(200),
+  password: z
+    .string()
+    .max(200)
+    .refine(isStrongPassword, "Choose a stronger password."),
+  confirm: z.string().max(200),
 });
 
 const RESET_ERROR = "That code is wrong or has expired. Request a new one.";
@@ -63,27 +77,28 @@ export async function resetPasswordAction(
     email: formData.get("email"),
     otpCode: formData.get("otpCode"),
     password: formData.get("password"),
+    confirm: formData.get("confirm"),
   });
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? RESET_ERROR };
   }
-  const { email, otpCode, password } = parsed.data;
+  const { email, otpCode, password, confirm } = parsed.data;
+  if (password !== confirm) return { error: "The two passwords differ." };
 
   const user = await prisma.user.findUnique({ where: { email } });
   const isAdmin =
     user !== null &&
     user.status === "ACTIVE" &&
     (user.role === "SUPER_ADMIN" || user.role === "STAFF");
-  if (!isAdmin) return { error: RESET_ERROR };
-  if (await isEmailLockedOut(email)) {
-    return { error: (await lockMessageFor(email)) ?? RESET_ERROR };
-  }
+  if (await isEmailLockedOut(email)) return blocked(email);
   const attempt = await reserveAttempt(email);
-  if (!attempt) {
-    return { error: (await lockMessageFor(email)) ?? RESET_ERROR };
-  }
-  if (!(await consumeAdminOtp("reset", email, otpCode))) {
-    return { error: lockMessage(attempt, new Date()) };
+  if (!attempt) return blocked(email);
+  if (!isAdmin || !(await consumeAdminOtp("reset", email, otpCode))) {
+    const now = new Date();
+    return {
+      error: lockMessage(attempt, now),
+      lock: lockInfo(email, attempt, now, true),
+    };
   }
   await clearFailures(email);
 

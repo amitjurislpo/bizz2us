@@ -1,6 +1,8 @@
-import { prisma } from "@juris/db";
+import { prisma, type Prisma } from "@juris/db";
 import { Badge, Button, Input, Select, Table, TableContainer } from "@juris/ui";
 import Link from "next/link";
+import { SortFields, SortHeader } from "../../../src/components/SortHeader";
+import { parseSort, sortQuery } from "../../../src/lib/sort";
 import { requirePermission } from "../../../src/lib/guard";
 import { maskEmail, maskPhone } from "../../../src/lib/mask";
 import { formatMoney } from "../../../src/lib/orders-format";
@@ -22,6 +24,29 @@ import { getAdminTimeZone } from "../../../src/lib/timezone";
 
 export const metadata = { title: "Orders" };
 
+const COLUMNS = [
+  "order",
+  "customer",
+  "kind",
+  "status",
+  "total",
+  "paid",
+  "created",
+] as const;
+
+function orderBy(
+  key: (typeof COLUMNS)[number],
+  dir: "asc" | "desc",
+): Prisma.OrderOrderByWithRelationInput {
+  if (key === "order") return { id: dir };
+  if (key === "customer") return { user: { name: dir } };
+  if (key === "kind") return { kind: dir };
+  if (key === "status") return { status: dir };
+  if (key === "total") return { totalUsd: dir };
+  if (key === "paid") return { paidAt: { sort: dir, nulls: "last" } };
+  return { createdAt: dir };
+}
+
 export default async function OrdersPage({
   searchParams,
 }: Readonly<{
@@ -33,11 +58,14 @@ export default async function OrdersPage({
   const { q, page, skip, take } = parseListParams(params);
   const filters = parseOrderFilters(params);
   const where = buildOrderWhere(filters, q, timeZone);
+  const sort = parseSort(params, COLUMNS, { key: "created", dir: "desc" });
+  const values = { q, ...filters, ...sortQuery(sort) };
+  const th = { sort, values, basePath: "/orders" };
 
   const [orders, total] = await Promise.all([
     prisma.order.findMany({
       where,
-      orderBy: { createdAt: "desc" },
+      orderBy: orderBy(sort.key, sort.dir),
       skip,
       take,
       select: {
@@ -62,6 +90,7 @@ export default async function OrdersPage({
     <>
       <h1>Orders</h1>
       <form method="get" className="filters">
+        <SortFields sort={sort} />
         <Input
           label="Search"
           name="q"
@@ -115,13 +144,18 @@ export default async function OrdersPage({
           <Table>
             <thead>
               <tr>
-                <th>Order</th>
-                <th>Customer</th>
-                <th>Kind</th>
-                <th>Status</th>
-                <th className="text-right">Total</th>
-                <th>Paid</th>
-                <th>Created</th>
+                <SortHeader {...th} label="Order" column="order" />
+                <SortHeader {...th} label="Customer" column="customer" />
+                <SortHeader {...th} label="Kind" column="kind" />
+                <SortHeader {...th} label="Status" column="status" />
+                <SortHeader
+                  {...th}
+                  label="Total"
+                  column="total"
+                  className="text-right"
+                />
+                <SortHeader {...th} label="Paid" column="paid" />
+                <SortHeader {...th} label="Created" column="created" />
               </tr>
             </thead>
             <tbody>
@@ -150,15 +184,18 @@ export default async function OrdersPage({
                   </td>
                   <td>{KIND_LABELS[order.kind]}</td>
                   <td>
-                    <Badge variant={statusTone(order.status)}>
-                      {STATUS_LABELS[order.status]}
-                    </Badge>
-                    {agentMissing.has(order.id) ? (
-                      <>
-                        {" "}
-                        <Badge variant="warning">Needs registered agent</Badge>
-                      </>
-                    ) : null}
+                    <div className="status-cell">
+                      <Badge variant={statusTone(order.status)}>
+                        {STATUS_LABELS[order.status]}
+                      </Badge>
+                      {agentMissing.has(order.id) ? (
+                        <>
+                          <Badge variant="warning">
+                            Needs registered agent
+                          </Badge>
+                        </>
+                      ) : null}
+                    </div>
                   </td>
                   <td className="text-right">
                     {formatMoney(order.totalUsd, order.currency)}
@@ -179,7 +216,7 @@ export default async function OrdersPage({
       )}
       <Pagination
         basePath="/orders"
-        values={{ q, ...filters }}
+        values={values}
         page={page}
         total={total}
       />

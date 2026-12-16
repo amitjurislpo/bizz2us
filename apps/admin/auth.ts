@@ -74,14 +74,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           user !== null &&
           user.status === "ACTIVE" &&
           (user.role === "SUPER_ADMIN" || user.role === "STAFF");
-        if (!isAdmin) {
-          await recordAttempt(email, null, false);
-          return null;
-        }
         // Strict block: while it runs, nothing is accepted and nothing is counted.
         if (await isEmailLockedOut(email)) return null;
 
         if (!(await reserveAttempt(email))) return null;
+        if (!isAdmin) {
+          await recordAttempt(email, null, false);
+          return null;
+        }
 
         const allowed = await verifySecrets(user, password, otpCode, "login");
         await recordAttempt(email, allowed ? user.id : null, allowed);

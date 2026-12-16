@@ -1,4 +1,10 @@
-import { EMPTY_DRAFT, draftFromLegacyParams, sanitizeDraft } from "@juris/core";
+import {
+  EMPTY_DRAFT,
+  FORMATION_OPTIONS,
+  draftFromLegacyParams,
+  formationOption,
+  sanitizeDraft,
+} from "@juris/core";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "../../../auth";
@@ -10,6 +16,10 @@ import "../../../components/onboarding/onboarding.css";
 import { readDraft } from "../../../src/lib/onboarding-server";
 import { loadPricingCatalog } from "../../../src/lib/pricing-server";
 import { bankHelpUnlockedFor } from "../../../src/lib/portal-server";
+import {
+  loadBusinessTypes,
+  loadOfferedStates,
+} from "../../../src/lib/site-content";
 
 export const metadata: Metadata = {
   title: "Start your US company | Bizz2US",
@@ -72,11 +82,27 @@ export default async function Page({
   });
   const [first = "", ...rest] = (customer?.name ?? "").trim().split(/\s+/);
   const base = stored?.data ?? EMPTY_DRAFT;
-  const initial = sanitizeDraft({
-    ...base,
-    ...(customer && !base.first ? { first, last: rest.join(" ") } : {}),
-    ...fromLink,
-  });
+  const [industries, offeredStates] = await Promise.all([
+    loadBusinessTypes(),
+    loadOfferedStates(),
+  ]);
+  const initial = sanitizeDraft(
+    {
+      ...base,
+      ...(customer && !base.first ? { first, last: rest.join(" ") } : {}),
+      ...fromLink,
+    },
+    industries,
+  );
+  // A state that was switched off since the answer was saved (or linked) has to be picked again.
+  const picked = formationOption(initial.formation);
+  if (picked && !offeredStates(picked.stateCode)) {
+    initial.formation = "";
+    initial.ending = "";
+  }
+  const formations = FORMATION_OPTIONS.filter((option) =>
+    offeredStates(option.stateCode),
+  ).map((option) => option.id);
   const stepKey = one(params.step) ?? "";
   // An old link that already names a plan and state skips the intro.
   const legacy = flow === "start" || Boolean(fromLink.formation);
@@ -100,6 +126,8 @@ export default async function Page({
         googleOn={Boolean(
           process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET,
         )}
+        formations={formations}
+        industries={industries}
         initial={initial}
         initialStep={initialStep}
         saveOnMount={Object.keys(fromLink).length > 0}

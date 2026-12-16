@@ -45,7 +45,10 @@ interface SaveSpec<T extends Record<string, unknown>> {
   locked: (keyof T)[];
   find: (record: FormRecord, data: T) => Promise<Existing | null>;
   /** Extra rule on the parsed values; returns an error message or null. */
-  check?: (data: T) => string | null;
+  check?: (
+    data: T,
+    record: FormRecord,
+  ) => string | null | Promise<string | null>;
   write: (data: T, existingId: string | null) => Promise<string>;
 }
 
@@ -67,7 +70,7 @@ async function save<T extends Record<string, unknown>>(
 
   const parsed = spec.schema.safeParse(record);
   if (!parsed.success) return fail(firstIssue(parsed.error));
-  const problem = spec.check?.(parsed.data);
+  const problem = await spec.check?.(parsed.data, record);
   if (problem) return fail(problem);
 
   const existing = await spec.find(record, parsed.data);
@@ -102,6 +105,10 @@ async function save<T extends Record<string, unknown>>(
   }
 
   const changed = changedFields(before, parsed.data);
+  // Pressing Save without changing anything is not a change: keep the log readable.
+  if (existing && Object.keys(changed.after).length === 0) {
+    return { error: null, saved: true };
+  }
   await writeAudit({
     actorId: admin.id,
     action: `${spec.auditPrefix}_${existing ? "UPDATED" : "CREATED"}`,
@@ -129,10 +136,22 @@ export async function saveCatalogItem(
       auditPrefix: "CATALOG_ITEM",
       schema: catalogItemSchema,
       locked: ["slug"],
-      check: (data) =>
-        !data.active && WEBSITE_PRICE_SLUGS.has(data.slug)
-          ? "The website shows this price, so it must stay active. Change the price instead."
-          : null,
+      check: (data) => {
+        const onWebsite = WEBSITE_PRICE_SLUGS.has(data.slug);
+        if (!data.active && onWebsite) {
+          return "The website shows this price, so it must stay active. Change the price instead.";
+        }
+        if (onWebsite && Number(data.priceUsd) <= 0) {
+          return "priceUsd: the website shows this price, so it must be more than 0.";
+        }
+        if (
+          data.listPriceUsd !== null &&
+          Number(data.listPriceUsd) <= Number(data.priceUsd)
+        ) {
+          return "listPriceUsd: the list price is shown struck through, so it must be higher than the price. Leave it empty for none.";
+        }
+        return null;
+      },
       find: async ({ id }) => {
         const row = id
           ? await prisma.catalogItem.findUnique({ where: { id } })
@@ -218,6 +237,19 @@ export async function saveKycRequirement(
       auditPrefix: "KYC_REQUIREMENT",
       schema: kycRequirementSchema,
       locked: ["appliesTo", "docType"],
+      check: async (data, record) => {
+        if (record.id) return null;
+        const twin = await prisma.kycRequirement.findFirst({
+          where: {
+            appliesTo: data.appliesTo,
+            docType: { equals: data.docType, mode: "insensitive" },
+          },
+          select: { id: true },
+        });
+        return twin
+          ? "A row with the same identifying value already exists."
+          : null;
+      },
       find: async ({ id }) => {
         const row = id
           ? await prisma.kycRequirement.findUnique({ where: { id } })
@@ -274,6 +306,12 @@ export async function saveSetting(
       auditPrefix: "SETTING",
       schema: settingEntrySchema,
       locked: ["key", "kind"],
+      // The "Add" form has no id: without this it would silently overwrite an existing key.
+      check: async (data, record) =>
+        !record.id &&
+        (await prisma.setting.findUnique({ where: { key: data.key } }))
+          ? "A row with the same identifying value already exists."
+          : null,
       find: async (_record, data) => {
         const row = await prisma.setting.findUnique({
           where: { key: data.key },

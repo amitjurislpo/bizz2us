@@ -3,7 +3,6 @@
 import {
   ENTITY_ENDINGS,
   FORMATION_OPTIONS,
-  INDUSTRIES,
   PASSWORD_RULES,
   formationOption,
   formatUsd as usd,
@@ -12,6 +11,7 @@ import {
   passwordMeetsRules,
   passwordScore,
   validateCompanyName,
+  type FormationOptionId,
   type OnboardingDraftData,
   type PricingCatalog,
 } from "@juris/core/client";
@@ -62,9 +62,15 @@ export function Onboarding({
   googleOn,
   saveOnMount,
   catalog,
+  industries,
+  formations,
 }: {
   /** Prices from the database, loaded by the page. */
   catalog: PricingCatalog;
+  /** Business types from admin Settings. */
+  industries: readonly string[];
+  /** State and type choices whose state is switched on in admin. */
+  formations: readonly FormationOptionId[];
   initial: OnboardingDraftData;
   initialStep: number;
   account: OnboardingAccount;
@@ -363,7 +369,7 @@ export function Onboarding({
             value={d.industry}
           >
             <option value="">Select an option</option>
-            {INDUSTRIES.map((i) => (
+            {industries.map((i) => (
               <option key={i} value={i}>
                 {i}
               </option>
@@ -406,32 +412,39 @@ export function Onboarding({
           Which state would you like to incorporate in?
         </div>
         <div aria-labelledby="state-q" role="group">
-          {FORMATION_OPTIONS.map((s) => (
-            <button
-              aria-pressed={d.formation === s.id}
-              className={`po-opt${d.formation === s.id ? " po-on" : ""}`}
-              key={s.id}
-              onClick={() => {
-                const prev = formationOption(d.formation);
-                update(
-                  {
-                    formation: s.id,
-                    ...(prev && prev.entityType !== s.entityType
-                      ? { ending: "" }
-                      : {}),
-                  },
-                  true,
-                );
-              }}
-              type="button"
-            >
-              {s.tag ? <span className="po-tagp">{s.tag}</span> : null}
-              <b>
-                {s.stateLabel} · {s.entityLabel}
-              </b>
-              <small>{s.description}</small>
-            </button>
-          ))}
+          {formations.length === 0 ? (
+            <p>
+              No state is open for new companies right now. Please contact us.
+            </p>
+          ) : null}
+          {FORMATION_OPTIONS.filter((s) => formations.includes(s.id)).map(
+            (s) => (
+              <button
+                aria-pressed={d.formation === s.id}
+                className={`po-opt${d.formation === s.id ? " po-on" : ""}`}
+                key={s.id}
+                onClick={() => {
+                  const prev = formationOption(d.formation);
+                  update(
+                    {
+                      formation: s.id,
+                      ...(prev && prev.entityType !== s.entityType
+                        ? { ending: "" }
+                        : {}),
+                    },
+                    true,
+                  );
+                }}
+                type="button"
+              >
+                {s.tag ? <span className="po-tagp">{s.tag}</span> : null}
+                <b>
+                  {s.stateLabel} · {s.entityLabel}
+                </b>
+                <small>{s.description}</small>
+              </button>
+            ),
+          )}
         </div>
         {actions({ disabled: !d.formation })}
       </>

@@ -10,6 +10,9 @@ import {
   parseRange,
   percentChange,
   periodFor,
+  bucketUnit,
+  customPeriod,
+  parseCustomRange,
   pipeline,
   revenueBuckets,
   staleCounts,
@@ -30,6 +33,52 @@ describe("parseRange / periodFor", () => {
     const p = periodFor(NOW, 30);
     expect(p.end.getTime() - p.start.getTime()).toBe(30 * DAY);
     expect(p.start.getTime() - p.prevStart.getTime()).toBe(30 * DAY);
+  });
+});
+
+describe("custom range", () => {
+  const TODAY = "2026-11-25";
+
+  it("needs two real dates", () => {
+    expect(parseCustomRange(undefined, TODAY, TODAY)).toBeNull();
+    expect(parseCustomRange("2026-02-30", TODAY, TODAY)).toBeNull();
+    expect(parseCustomRange("abc", TODAY, TODAY)).toBeNull();
+  });
+
+  it("swaps reversed dates, stops at today and limits the length", () => {
+    expect(parseCustomRange("2026-11-20", "2026-11-01", TODAY)).toEqual({
+      from: "2026-11-01",
+      to: "2026-11-20",
+    });
+    expect(parseCustomRange("2026-11-20", "2027-01-01", TODAY)?.to).toBe(TODAY);
+    expect(parseCustomRange("2020-01-01", TODAY, TODAY)?.from).toBe(
+      "2025-11-25",
+    );
+  });
+
+  it("covers whole days in the admin's time zone", () => {
+    const p = customPeriod(
+      { from: "2026-11-01", to: "2026-11-10" },
+      "Asia/Kolkata",
+    );
+    expect(p.start.toISOString()).toBe("2026-10-31T18:30:00.000Z");
+    expect(p.end.toISOString()).toBe("2026-11-10T18:30:00.000Z");
+    expect(p.days).toBe(10);
+    expect(p.start.getTime() - p.prevStart.getTime()).toBe(10 * DAY);
+    const buckets = revenueBuckets([{ at: p.start, amount: 5 }], p);
+    expect(buckets).toHaveLength(10);
+    expect(buckets[0]).toEqual({ label: "01 Nov", value: 5 });
+  });
+
+  it("uses months for long ranges", () => {
+    const p = customPeriod({ from: "2026-01-15", to: "2026-06-15" }, "UTC");
+    expect(bucketUnit(p)).toBe("month");
+    const buckets = revenueBuckets(
+      [{ at: new Date("2026-02-03T10:00:00Z"), amount: 40 }],
+      p,
+    );
+    expect(buckets).toHaveLength(6);
+    expect(buckets[1]).toEqual({ label: "Feb 26", value: 40 });
   });
 });
 
