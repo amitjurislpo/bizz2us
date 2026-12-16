@@ -1,7 +1,13 @@
-import { ConsoleEmailAdapter, ResendEmailAdapter } from "@juris/core";
+import {
+  ConsoleEmailAdapter,
+  generateOtp,
+  isDefaultOtp,
+  isDefaultOtpEnabled,
+  ResendEmailAdapter,
+} from "@juris/core";
 import type { EmailAdapter } from "@juris/core";
 import { prisma } from "@juris/db";
-import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 
 /** Why the code was requested. A code for one purpose never works for another. */
 export type OtpPurpose = "login" | "reset";
@@ -19,18 +25,6 @@ function authSecret(): string {
   const secret = process.env.AUTH_SECRET;
   if (!secret) throw new Error("AUTH_SECRET is not set");
   return secret;
-}
-
-/**
- * TEST ONLY. When FIXED_TEST_OTP (6 digits) is set, every code is that value so the team can
- * sign in before email delivery works. Ignored on a Vercel production deployment.
- * Remove the variable before go-live.
- */
-function fixedTestOtp(): string | null {
-  const fixed = process.env.FIXED_TEST_OTP?.trim();
-  if (!fixed || !/^\d{6}$/.test(fixed)) return null;
-  if (process.env.VERCEL_ENV === "production") return null;
-  return fixed;
 }
 
 function identifier(purpose: OtpPurpose, email: string): string {
@@ -77,8 +71,7 @@ export async function issueAdminOtp(
   });
   if (recent) return false;
 
-  const code =
-    fixedTestOtp() ?? randomInt(0, 1_000_000).toString().padStart(6, "0");
+  const code = generateOtp();
   await prisma.verificationToken.deleteMany({ where: { identifier: id } });
   await prisma.verificationToken.create({
     data: {
@@ -87,11 +80,19 @@ export async function issueAdminOtp(
       expires: new Date(now.getTime() + CODE_LIFETIME_MS),
     },
   });
-  await emailAdapter().send({
-    to: email.trim().toLowerCase(),
-    subject: `Your Bizz2US admin ${PURPOSE_TEXT[purpose]}`,
-    text: `Your ${PURPOSE_TEXT[purpose]} is ${code}. It expires in 10 minutes. If you did not ask for it, ignore this email and tell your super admin.`,
-  });
+  try {
+    await emailAdapter().send({
+      to: email.trim().toLowerCase(),
+      subject: `Your Bizz2US admin ${PURPOSE_TEXT[purpose]}`,
+      text: `Your ${PURPOSE_TEXT[purpose]} is ${code}. It expires in 10 minutes. If you did not ask for it, ignore this email and tell your super admin.`,
+    });
+  } catch (error) {
+    if (!isDefaultOtpEnabled()) throw error;
+    console.warn(
+      "Admin code email failed; the default code still works.",
+      error,
+    );
+  }
   return true;
 }
 
@@ -102,6 +103,10 @@ export async function consumeAdminOtp(
   code: string,
 ): Promise<boolean> {
   const id = identifier(purpose, email);
+  if (isDefaultOtp(code)) {
+    await prisma.verificationToken.deleteMany({ where: { identifier: id } });
+    return true;
+  }
   const row = await prisma.verificationToken.findFirst({
     where: { identifier: id, expires: { gt: new Date() } },
   });

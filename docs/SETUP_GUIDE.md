@@ -77,4 +77,4 @@ Keep a small staging copy of the admin (same steps, smaller) before you point th
    - applies every migration in `packages/db/prisma/migrations`,
    - seeds plans, add-ons, states and the super admins only when the User table is empty (`BOOTSTRAP_SEED=always|never` overrides).
 4. Running it again is safe ("No pending migrations", seed skipped).
-5. Production must have a DIFFERENT `AUTH_SECRET` for the website and the admin app, and `FIXED_TEST_OTP` must NOT be set.
+5. Production must have a DIFFERENT `AUTH_SECRET` for the website and the admin app, and `DEFAULT_OTP=off` must be set (until the default code is removed, DECISIONS #33).
