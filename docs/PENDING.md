@@ -8,8 +8,41 @@ For active public website progress and handoff details, see [WORK_MEMORY.md](./W
 - Target agreed with the requester: ap-south-1, both apps on **Lightsail container services (Nano)**, Neon kept, Vercel Blob kept, Doppler for secrets, no hosted CI, deploys from a YubiKey sign-in on a scoped role. Budget USD 10–20/month. App Runner was the first choice but AWS closed it to new customers on 30 Apr 2026.
 - Added: `Dockerfile`, `.dockerignore`, `deploy/aws/` (bootstrap CloudFormation, deploy script, Doppler start-up loader, runbook `deploy/aws/README.md`). `next.config.ts` builds standalone output only when `BUILD_STANDALONE=1` (Vercel is unchanged). `siteUrl` now honours `SITE_URL` outside Vercel.
 - Tested locally: both apps run from the image layout against PostgreSQL, secrets loaded from a mock Doppler, about 150 MB RAM each. Not yet tested: a real Docker build, a real Lightsail deploy.
-- Open: `FIXED_TEST_OTP` and local storage are switched off only when `VERCEL_ENV=production`; on AWS the deploy script refuses them instead. A host-neutral production flag in the code would be cleaner (needs Amit's decision).
+- Open: local storage is switched off only when `VERCEL_ENV=production`; on AWS the deploy script refuses it instead (the default OTP only warns, see 2026-12-16). A host-neutral production flag in the code would be cleaner (needs Amit's decision).
 - Open: `docs/ARCHITECTURE.md` and `CLAUDE.md` still describe web on Vercel and admin on ECS; update them if Amit approves this plan.
+
+## 2026-12-16 — end-to-end test findings (local, not yet fixed)
+
+Passed: customer and admin OTP login, order flow with mock payment, admin order workflow, role access, 390/768px layout. "(run)" = reproduced, "(code)" = from reading only.
+
+Fix first:
+- [x] fixed (`fix/checkout-account-kyc`) (run) Parallel "Pay" creates several paid orders; registered agent add-on too (`apps/web/app/(marketing)/start/actions.ts`).
+- [x] fixed (`fix/checkout-account-kyc`) (run) Account takeover: password account can be created for someone else's email; password stays valid after the owner signs in by code (`start/actions.ts`, `apps/web/auth.ts`).
+- [x] fixed (`fix/checkout-account-kyc`) (run) After one KYC rejection the order can never reach review/filing (`packages/core/src/status.ts`).
+- [ ] (run) Uploads over 1 MB crash (`serverActions.bodySizeLimit` unset; Vercel also caps about 4.5 MB).
+- [ ] (run) Admin has no deliverable upload: `DeliverableUpload` is not rendered anywhere.
+- [ ] (run) OTP attempt limit, admin lockout and resend cooldown can be bypassed with parallel requests.
+- [ ] (code) KYC uploads can attach to the add-on order instead of the formation order (`portal-actions.ts`).
+
+Next:
+- [ ] (run) No limit on customer password guesses; no per-IP limit on OTP or contact form.
+- [ ] (run) Member ownership can exceed 100%.
+- [ ] (code) Required KYC documents not enforced; EIN_RECEIVED unreachable for /start orders; KYC rejection changes status without history.
+- [ ] (code) `ALLOW_INDEXING` is not passed at Docker build, so the AWS site would stay blocked from search.
+- [ ] (code) `[timeline to confirm]` placeholders appear after switching service tabs; live board shows invented activity.
+- [ ] (code) Missing DB indexes; public pages query the database on every request.
+- [ ] (run) Hydration warning on admin tables (`table-labels.tsx`); `/login` has no password field.
+- [ ] (code) FAQ has no h1; service pages share one description; no favicon, canonical or not-found page.
+
+Amit, 2026-12-16: leave both as they are for now: checkout charges only the plan price (no separate state fee), and the default OTP also works for admin password reset. Revisit before real customers.
+
+Load (production build, this laptop): no errors up to 200 concurrent; home about 180 req/s, dashboard about 47 req/s (p95 4.7 s at 200).
+
+## 2026-12-16 — default test OTP (branch `feat/default-otp`)
+
+- Emailed codes are random 6-digit for customers and admins; `999963` is also accepted (DECISIONS #33). A failed code email no longer blocks sign-in while the default code is on.
+- Before real customers: set `DEFAULT_OTP=off` or delete the default code in `packages/core/src/otp.ts`. This replaces the older `FIXED_TEST_OTP` notes below.
+- Foundation to review: new `packages/core/src/otp.ts` export.
 
 ## Done in planning
 

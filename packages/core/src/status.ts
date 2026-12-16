@@ -33,6 +33,26 @@ export interface StatusTransition {
 
 const consultationKinds = new Set<OrderKind>(["CONSULTATION", "GLOBAL"]);
 
+/**
+ * Statuses that still count. A re-upload adds a new row, so a rejected document is replaced by
+ * any newer upload of the same type.
+ */
+export function currentKycStatuses<S extends string>(
+  documents: readonly { docType: string; status: S; createdAt: Date }[],
+): S[] {
+  return documents
+    .filter(
+      (document) =>
+        document.status !== "REJECTED" ||
+        !documents.some(
+          (other) =>
+            other.docType.toLowerCase() === document.docType.toLowerCase() &&
+            other.createdAt > document.createdAt,
+        ),
+    )
+    .map((document) => document.status);
+}
+
 function hasApprovedKyc(context: StatusContext): boolean {
   const documents = context.kycDocuments;
   return (

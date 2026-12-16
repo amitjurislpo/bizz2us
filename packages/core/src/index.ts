@@ -3,6 +3,7 @@ export * from "./pricing.catalog.js";
 export * from "./onboarding.js";
 export * from "./password.js";
 export * from "./funnel.js";
+export * from "./otp.js";
 export * from "./status.js";
 export * from "./permissions.js";
 export * from "./events.js";

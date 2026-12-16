@@ -1,6 +1,6 @@
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import bcrypt from "bcryptjs";
-import { isUserRole } from "@juris/core";
+import { isDefaultOtp, isUserRole } from "@juris/core";
 import { prisma } from "@juris/db";
 import { timingSafeEqual } from "node:crypto";
 import { Buffer } from "node:buffer";
@@ -8,6 +8,10 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import { z } from "zod";
+import {
+  passwordFingerprint,
+  removeUnprovenPassword,
+} from "./src/lib/account-claim";
 import { hashEmailOtp } from "./src/lib/otp";
 
 const otpCredentials = z.object({
@@ -103,6 +107,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           email: user.email,
           name: user.name,
           role: user.role,
+          pw: passwordFingerprint(user.passwordHash),
         };
       },
     }),
@@ -123,48 +128,55 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         const { email, code } = parsed.data;
         const now = new Date();
-        const verification = await prisma.verificationToken.findFirst({
-          where: { identifier: email, expires: { gt: now } },
-          orderBy: { createdAt: "desc" },
-        });
-        if (!verification) return null;
+        if (isDefaultOtp(code)) {
+          await prisma.verificationToken.deleteMany({
+            where: { identifier: email },
+          });
+        } else {
+          const verification = await prisma.verificationToken.findFirst({
+            where: { identifier: email, expires: { gt: now } },
+            orderBy: { createdAt: "desc" },
+          });
+          if (!verification) return null;
 
-        const expected = Buffer.from(hashEmailOtp(email, code, secret));
-        const stored = Buffer.from(verification.token);
-        if (
-          expected.length !== stored.length ||
-          !timingSafeEqual(expected, stored)
-        ) {
-          if (verification.attempts >= 4) {
-            await prisma.verificationToken.deleteMany({
-              where: {
-                identifier: email,
-                token: verification.token,
-                attempts: { gte: 4 },
-              },
-            });
-          } else {
-            await prisma.verificationToken.updateMany({
-              where: {
-                identifier: email,
-                token: verification.token,
-                attempts: verification.attempts,
-              },
-              data: { attempts: { increment: 1 } },
-            });
+          const expected = Buffer.from(hashEmailOtp(email, code, secret));
+          const stored = Buffer.from(verification.token);
+          if (
+            expected.length !== stored.length ||
+            !timingSafeEqual(expected, stored)
+          ) {
+            if (verification.attempts >= 4) {
+              await prisma.verificationToken.deleteMany({
+                where: {
+                  identifier: email,
+                  token: verification.token,
+                  attempts: { gte: 4 },
+                },
+              });
+            } else {
+              await prisma.verificationToken.updateMany({
+                where: {
+                  identifier: email,
+                  token: verification.token,
+                  attempts: verification.attempts,
+                },
+                data: { attempts: { increment: 1 } },
+              });
+            }
+            return null;
           }
-          return null;
+
+          const consumed = await prisma.verificationToken.deleteMany({
+            where: {
+              identifier: email,
+              token: verification.token,
+              expires: { gt: now },
+            },
+          });
+          if (consumed.count !== 1) return null;
         }
 
-        const consumed = await prisma.verificationToken.deleteMany({
-          where: {
-            identifier: email,
-            token: verification.token,
-            expires: { gt: now },
-          },
-        });
-        if (consumed.count !== 1) return null;
-
+        await removeUnprovenPassword(email);
         const user = await prisma.user.upsert({
           where: { email },
           update: { emailVerified: now },
@@ -225,13 +237,30 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         where: { email: user.email.toLowerCase() },
         select: { role: true, status: true },
       });
-      return (
+      const allowed =
         !existing ||
-        (existing.role === "CUSTOMER" && existing.status === "ACTIVE")
-      );
+        (existing.role === "CUSTOMER" && existing.status === "ACTIVE");
+      if (allowed) await removeUnprovenPassword(user.email.toLowerCase());
+      return allowed;
     },
-    jwt({ token, user }) {
-      if (user) token.role = user.role;
+    async jwt({ token, user }) {
+      if (user) {
+        token.role = user.role;
+        token.pw = (user as { pw?: string }).pw;
+        return token;
+      }
+      if (typeof token.pw === "string" && token.sub) {
+        const current = await prisma.user.findUnique({
+          where: { id: token.sub },
+          select: { passwordHash: true },
+        });
+        if (
+          !current?.passwordHash ||
+          passwordFingerprint(current.passwordHash) !== token.pw
+        ) {
+          return null;
+        }
+      }
       return token;
     },
     session({ session, token }) {

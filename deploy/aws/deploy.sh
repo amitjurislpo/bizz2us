@@ -79,9 +79,8 @@ for app in "${APPS[@]}"; do
   done
   [ -z "$(dget "$DOPPLER_PROJECT" "$cfg" STORAGE_LOCAL_DIR)" ] \
     || die "STORAGE_LOCAL_DIR is set in $cfg; container disks are wiped on every deploy. Use BLOB_READ_WRITE_TOKEN."
-  if [ -n "$(dget "$DOPPLER_PROJECT" "$cfg" FIXED_TEST_OTP)" ] && [ "${ALLOW_FIXED_TEST_OTP:-0}" != "1" ]; then
-    die "FIXED_TEST_OTP is set in $cfg: anyone could sign in to the public URL with that code. Remove it, or set ALLOW_FIXED_TEST_OTP=1 for a closed test."
-  fi
+  [ "$(dget "$DOPPLER_PROJECT" "$cfg" DEFAULT_OTP)" = "off" ] \
+    || echo "    warning: the default sign-in code is ON in $cfg: anyone who knows it can sign in to the public URL. Set DEFAULT_OTP=off to disable."
   [ -n "$(dget "$DOPPLER_PROJECT" "$cfg" BLOB_READ_WRITE_TOKEN)" ] \
     || echo "    warning: BLOB_READ_WRITE_TOKEN is not set in $cfg; file uploads will not work"
 done
