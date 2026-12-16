@@ -113,16 +113,18 @@ function text(value: unknown, max: number): string {
 }
 
 /** Keeps only known fields and values, so stored drafts are always well-formed. */
-export function sanitizeDraft(input: unknown): OnboardingDraftData {
+export function sanitizeDraft(
+  input: unknown,
+  /** Business types the visitor may pick (admin Settings); defaults to the launch list. */
+  industries: readonly string[] = INDUSTRIES,
+): OnboardingDraftData {
   const raw = (input && typeof input === "object" ? input : {}) as Record<
     string,
     unknown
   >;
   const formation = formationOption(text(raw.formation, 20));
-  const industry = (INDUSTRIES as readonly string[]).includes(
-    text(raw.industry, 60),
-  )
-    ? text(raw.industry, 60)
+  const industry = industries.includes(text(raw.industry, 120))
+    ? text(raw.industry, 120)
     : "";
   const endings: readonly string[] = formation
     ? ENTITY_ENDINGS[formation.entityType]

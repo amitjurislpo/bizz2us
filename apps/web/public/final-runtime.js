@@ -953,7 +953,7 @@ function bindPage(page,arg){
   ok=setErr(ph,phoneOk(cc,ph.value.replace(/\D/g,''))?'':PHONE_RULES[cc].msg)&&ok;ok=setErr(m,m.value.trim().length<10?'Tell us a little more (at least 10 characters).':'')&&ok;
   if(ok){const btn=cf.querySelector('button');btn.disabled=true;const okm=$('#cfOk');
    fetch('/api/enquiries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n.value.trim(),email:em.value.trim(),phone:cc+' '+ph.value.trim(),message:m.value.trim()})}).then(r=>{if(!r.ok)throw 0;btn.classList.add('hide');okm.textContent='✓ Thanks! Our team will reply by email.';okm.classList.remove('hide');}).catch(()=>{btn.disabled=false;okm.textContent='Sorry, we could not send that. Please try again or email us.';okm.classList.remove('hide');});}};
- const ds=$('#dState');if(ds){const s=SERVICES[arg]||SERVICES.llc;const upd=()=>{$('#dGo').href=`/start?flow=start&plan=${s.plan}&state=${encodeURIComponent(STATES[ds.selectedIndex].n)}`;};ds.onchange=upd;upd();}
+ const ds=$('#dState');if(ds){ds.innerHTML=stateOpts(ds.value);const s=SERVICES[arg]||SERVICES.llc;const upd=()=>{$('#dGo').href=`/start?flow=start&plan=${s.plan}&state=${encodeURIComponent(STATES[ds.selectedIndex].n)}`;};ds.onchange=upd;upd();}
  bindAddr($('#addrForm'));markReq();
  $$('#app [data-jump]').forEach(a=>a.addEventListener('click',e=>{const id=a.dataset.jump,t=a.getAttribute('href');if(t===location.hash||(t==='#/home'&&parseHash().page==='home')){e.preventDefault();const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth'});}else pendingJump=id;}));
  $$('[data-theme]').forEach(c=>{const f=()=>applyTheme(+c.dataset.theme);c.onclick=f;c.onkeydown=e=>{if(e.key==='Enter')f();};});

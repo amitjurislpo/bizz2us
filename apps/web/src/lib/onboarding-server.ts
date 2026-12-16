@@ -10,6 +10,7 @@ import {
 } from "@juris/core";
 import { Prisma, prisma } from "@juris/db";
 import { cookies } from "next/headers";
+import { loadBusinessTypes } from "./site-content";
 
 export const DRAFT_COOKIE = "bizz2us_onboarding";
 const DRAFT_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
@@ -29,17 +30,17 @@ export interface StoredDraft {
   data: OnboardingDraftData;
 }
 
-function toStored(row: {
+async function toStored(row: {
   id: string;
   userId: string | null;
   orderId: string | null;
   data: Prisma.JsonValue;
-}): StoredDraft {
+}): Promise<StoredDraft> {
   return {
     id: row.id,
     userId: row.userId,
     orderId: row.orderId,
-    data: sanitizeDraft(row.data),
+    data: sanitizeDraft(row.data, await loadBusinessTypes()),
   };
 }
 
@@ -78,10 +79,10 @@ export async function writeDraft(
   userId: string | null,
 ): Promise<StoredDraft> {
   const existing = await readDraft(userId);
-  const merged = sanitizeDraft({
-    ...(existing?.data ?? EMPTY_DRAFT),
-    ...data,
-  });
+  const merged = sanitizeDraft(
+    { ...(existing?.data ?? EMPTY_DRAFT), ...data },
+    await loadBusinessTypes(),
+  );
   const json = merged as unknown as Prisma.InputJsonObject;
   const row = existing
     ? await prisma.onboardingDraft.update({
