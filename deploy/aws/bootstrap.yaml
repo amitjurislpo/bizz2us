@@ -1,0 +1,116 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  bizz2us on AWS Lightsail - one-time setup, run by an account administrator.
+  Creates the scoped deploy role (MFA required, 1-hour sessions) and a monthly
+  cost budget with email alerts. Deploy in ap-south-1.
+
+Parameters:
+  DeployerPrincipalArn:
+    Type: String
+    Description: >
+      ARN of the IAM user or role allowed to assume the deploy role
+      (for example arn:aws:iam::123456789012:user/amit). Its sign-in must use your YubiKey.
+  RequireMfa:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "true"
+    Description: >
+      "true" for an IAM user that signs in with a YubiKey MFA device (the role can only be
+      assumed with a fresh MFA session). Use "false" only when DeployerPrincipalArn is an IAM
+      Identity Center role whose sign-in already enforces the YubiKey.
+  BudgetAlertEmail:
+    Type: String
+    Description: Email address that receives the budget alerts.
+  MonthlyBudgetUsd:
+    Type: Number
+    Default: 20
+    Description: Monthly cost budget in USD.
+
+Conditions:
+  MfaRequired: !Equals [!Ref RequireMfa, "true"]
+
+Resources:
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: bizz2us-deploy
+      Description: Deploys bizz2us web and admin to Lightsail container services in ap-south-1.
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Ref DeployerPrincipalArn
+            Action: sts:AssumeRole
+            Condition: !If
+              - MfaRequired
+              - Bool:
+                  aws:MultiFactorAuthPresent: "true"
+                NumericLessThan:
+                  aws:MultiFactorAuthAge: "3600"
+              - !Ref AWS::NoValue
+      Policies:
+        - PolicyName: lightsail-containers-ap-south-1
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ContainerServicesInMumbaiOnly
+                Effect: Allow
+                Action:
+                  - lightsail:CreateContainerService
+                  - lightsail:UpdateContainerService
+                  - lightsail:CreateContainerServiceDeployment
+                  - lightsail:CreateContainerServiceRegistryLogin
+                  - lightsail:RegisterContainerImage
+                  - lightsail:DeleteContainerImage
+                  - lightsail:GetContainerServices
+                  - lightsail:GetContainerServiceDeployments
+                  - lightsail:GetContainerImages
+                  - lightsail:GetContainerLog
+                  - lightsail:GetContainerServiceMetricData
+                  - lightsail:GetContainerServicePowers
+                  - lightsail:GetContainerAPIMetadata
+                  - lightsail:TagResource
+                Resource: "*"
+                Condition:
+                  StringEquals:
+                    aws:RequestedRegion: ap-south-1
+              # Deleting a whole container service (and its URL) stays an administrator task.
+              - Sid: NoServiceDeletion
+                Effect: Deny
+                Action: lightsail:DeleteContainerService
+                Resource: "*"
+
+  MonthlyBudget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: bizz2us-monthly
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit:
+          Amount: !Ref MonthlyBudgetUsd
+          Unit: USD
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 80
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref BudgetAlertEmail
+        - Notification:
+            NotificationType: FORECASTED
+            ComparisonOperator: GREATER_THAN
+            Threshold: 100
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref BudgetAlertEmail
+
+Outputs:
+  DeployRoleArn:
+    Description: Put this in the deploy profile of ~/.aws/config (see deploy/aws/README.md).
+    Value: !GetAtt DeployRole.Arn

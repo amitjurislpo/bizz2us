@@ -1,0 +1,19 @@
+# Keep secrets, local state and build output out of the Docker build context.
+.env
+.env.*
+!.env.example
+**/.env*.local
+.git
+**/node_modules
+**/.next
+**/.turbo
+**/dist
+**/coverage
+.local-uploads
+tmp
+docs
+references
+e2e
+playwright-report
+test-results
+*.log
