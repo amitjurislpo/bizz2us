@@ -11,7 +11,11 @@ const DEFAULT_OTP = "999963";
 
 /** A new random 6-digit sign-in code (000000-999999). */
 export function generateOtp(): string {
-  return randomInt(0, 1_000_000).toString().padStart(6, "0");
+  // Never hand out the default code as a random one: emailed codes are logged in local dev.
+  let code: string;
+  do code = randomInt(0, 1_000_000).toString().padStart(6, "0");
+  while (isDefaultOtp(code));
+  return code;
 }
 
 function defaultOtp(): string | null {
