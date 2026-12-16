@@ -4,6 +4,7 @@ import { Button, Modal } from "@juris/ui";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ADMIN_TIME_ZONES, zoneMenuLabel } from "../../src/lib/datetime";
+import { notify } from "../../src/components/notify";
 import { setTimeZoneAction } from "./profile-actions";
 
 /** Panel-wide time zone. Changing it asks whether it should also become this admin's default. */
@@ -24,6 +25,13 @@ export function TimeZoneSwitcher({ current }: { current: string }) {
         return;
       }
       setWanted(null);
+      const zone = wantedZone ? zoneMenuLabel(wantedZone, now) : wanted;
+      notify({
+        error: null,
+        notice: remember
+          ? `Times are now shown in ${zone}, saved as your default.`
+          : `Times are shown in ${zone} for this session.`,
+      });
       router.refresh();
     });
   }

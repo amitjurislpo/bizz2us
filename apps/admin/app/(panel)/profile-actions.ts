@@ -82,12 +82,12 @@ export async function setAvatarAction(dataUrl: string): Promise<ProfileResult> {
     data: { image: dataUrl },
   });
   revalidatePath("/", "layout");
-  return { error: null, notice: "Photo updated." };
+  return { error: null, notice: "Your profile photo is updated." };
 }
 
 export async function removeAvatarAction(): Promise<ProfileResult> {
   const admin = await requireAdmin();
   await prisma.user.update({ where: { id: admin.id }, data: { image: null } });
   revalidatePath("/", "layout");
-  return { error: null, notice: "Photo removed." };
+  return { error: null, notice: "Your profile photo is removed." };
 }

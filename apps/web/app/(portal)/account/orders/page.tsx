@@ -1,3 +1,5 @@
+import { requireUnlocked } from "../../../../src/lib/portal-access";
+import { LocalTable } from "@juris/ui";
 import { prisma } from "@juris/db";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -17,6 +19,7 @@ export const metadata = { title: "My Orders | Bizz2US" };
 export default async function OrdersPage() {
   const session = await auth().catch(() => null);
   if (!session?.user?.id) redirect("/login?next=/account/orders");
+  await requireUnlocked(session.user.id);
 
   const timeZone = await customerTimeZone(session.user.id);
   const orders = await prisma.order.findMany({
@@ -50,50 +53,54 @@ export default async function OrdersPage() {
           </Link>
         </div>
       ) : (
-        <div className="pt-tablewrap">
-          <table className="pt-table">
-            <thead>
-              <tr>
-                <th>Order</th>
-                <th>Service</th>
-                <th>Company</th>
-                <th>Status</th>
-                <th>Total</th>
-                <th>Date</th>
-              </tr>
-            </thead>
-            <tbody>
-              {orders.map((order) => {
-                const status = orderStatusInfo(order.status);
-                return (
-                  <tr key={order.id}>
-                    <td data-label="Order">
-                      <Link href={`/account/orders/${order.id}`}>
-                        {orderRef(order.id)}
-                      </Link>
-                    </td>
-                    <td data-label="Service">{orderKindLabel(order.kind)}</td>
-                    <td data-label="Company">{order.company?.name ?? "—"}</td>
-                    <td data-label="Status">
-                      <span className="pt-badge" data-tone={status.tone}>
-                        {status.label}
-                      </span>
-                      {order.status === "DRAFT" ? (
-                        <PayButton label="Pay now" orderId={order.id} small />
-                      ) : null}
-                    </td>
-                    <td data-label="Total">
-                      {formatMoney(order.totalUsd, order.currency)}
-                    </td>
-                    <td data-label="Date">
-                      {formatDate(order.createdAt, timeZone)}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <LocalTable
+          columns={[
+            { label: "Order" },
+            { label: "Service" },
+            { label: "Company" },
+            { label: "Status" },
+            { label: "Total" },
+            { label: "Date" },
+          ]}
+          empty="No orders yet."
+          rows={orders.map((order) => {
+            const status = orderStatusInfo(order.status);
+            const date = formatDate(order.createdAt, timeZone);
+            const total = formatMoney(order.totalUsd, order.currency);
+            return {
+              id: order.id,
+              cells: [
+                <Link href={`/account/orders/${order.id}`} key="order">
+                  {orderRef(order.id)}
+                </Link>,
+                orderKindLabel(order.kind),
+                order.company?.name ?? "—",
+                <span key="status">
+                  <span className="pt-badge" data-tone={status.tone}>
+                    {status.label}
+                  </span>
+                  {order.status === "DRAFT" ? (
+                    <PayButton label="Pay now" orderId={order.id} small />
+                  ) : null}
+                </span>,
+                total,
+                date,
+              ],
+              values: [
+                orderRef(order.id),
+                orderKindLabel(order.kind),
+                order.company?.name,
+                status.label,
+                Number(order.totalUsd),
+                order.createdAt,
+              ],
+              search: `${total} ${date}`,
+            };
+          })}
+          searchLabel="Search orders"
+          tableClass="pt-table"
+          wrapClass="pt-tablewrap"
+        />
       )}
     </div>
   );

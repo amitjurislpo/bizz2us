@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useTransition } from "react";
+import { notify } from "../../src/components/notify";
 import { Avatar } from "./avatar";
 import { removeAvatarAction, setAvatarAction } from "./profile-actions";
 
@@ -47,23 +48,21 @@ export function EditableAvatar({
 }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
-  const [message, setMessage] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
   function choose(file: File | undefined) {
     if (!file) return;
     if (!file.type.startsWith("image/") || file.size > 10 * 1024 * 1024) {
-      setMessage("Choose a JPG, PNG or WebP picture under 10 MB.");
+      notify({ error: "Choose a JPG, PNG or WebP picture under 10 MB." });
       return;
     }
-    setMessage(null);
     start(async () => {
       try {
         const result = await setAvatarAction(await toSmallJpeg(file));
-        setMessage(result.error);
+        notify(result);
         router.refresh();
       } catch {
-        setMessage("We could not read that picture.");
+        notify({ error: "We could not read that picture." });
       }
     });
   }
@@ -118,7 +117,7 @@ export function EditableAvatar({
           disabled={pending}
           onClick={() =>
             start(async () => {
-              await removeAvatarAction();
+              notify(await removeAvatarAction());
               router.refresh();
             })
           }
@@ -126,11 +125,6 @@ export function EditableAvatar({
         >
           Remove photo
         </button>
-      ) : null}
-      {message ? (
-        <p aria-live="polite" className="form-error">
-          {message}
-        </p>
       ) : null}
     </div>
   );

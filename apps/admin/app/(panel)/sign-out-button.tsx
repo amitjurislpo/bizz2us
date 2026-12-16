@@ -66,7 +66,7 @@ export function SignOutButton({
       >
         <p className="tz-question">Are you sure you want to sign out?</p>
         <p className="muted tz-hint">
-          You will need your password and an email code to sign in again.
+          We will miss you. Your dashboard will wait right here. 👋
         </p>
       </Modal>
     </>

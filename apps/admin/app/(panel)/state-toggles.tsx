@@ -2,6 +2,7 @@
 
 import { Button, Modal } from "@juris/ui";
 import { useState, useTransition } from "react";
+import { notify } from "../../src/components/notify";
 import { setStateActiveAction } from "./state-actions";
 
 export interface StateToggleRow {
@@ -26,18 +27,24 @@ export function StateToggles({
     () => new Map(rows.map((r) => [r.code, r.active])),
   );
   const [confirm, setConfirm] = useState<StateToggleRow | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
   function apply(row: StateToggleRow, next: boolean) {
-    setError(null);
     setConfirm(null);
     // The switch moves at once; it moves back if the server refuses.
     setActive((prev) => new Map(prev).set(row.code, next));
     start(async () => {
       const result = await setStateActiveAction(row.code, next);
-      if (!result.error) return;
-      setError(result.error);
+      if (!result.error) {
+        notify({
+          error: null,
+          notice: next
+            ? `${row.label} is now shown on the website.`
+            : `${row.label} is now hidden from the website.`,
+        });
+        return;
+      }
+      notify(result);
       setActive((prev) => new Map(prev).set(row.code, !next));
     });
   }
@@ -75,11 +82,6 @@ export function StateToggles({
           );
         })}
       </div>
-      {error ? (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      ) : null}
       <Modal
         footer={
           <>

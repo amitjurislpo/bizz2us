@@ -1,3 +1,5 @@
+import { requireUnlocked } from "../../../../src/lib/portal-access";
+import { LocalTable } from "@juris/ui";
 import { prisma } from "@juris/db";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -15,6 +17,7 @@ export const metadata = { title: "Payments | Bizz2US" };
 export default async function PaymentsPage() {
   const session = await auth().catch(() => null);
   if (!session?.user?.id) redirect("/login?next=/account/payments");
+  await requireUnlocked(session.user.id);
 
   const timeZone = await customerTimeZone(session.user.id);
   const payments = await prisma.payment.findMany({
@@ -51,47 +54,49 @@ export default async function PaymentsPage() {
             <span className="pt-muted">Total paid</span>
             <strong>{formatMoney(paidTotal)}</strong>
           </div>
-          <div className="pt-tablewrap">
-            <table className="pt-table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Order</th>
-                  <th>Reference</th>
-                  <th>Amount</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {payments.map((payment) => {
-                  const info = paymentStatusInfo(payment.status);
-                  return (
-                    <tr key={payment.id}>
-                      <td data-label="Date">
-                        {formatDate(payment.createdAt, timeZone)}
-                      </td>
-                      <td data-label="Order">
-                        <Link href={`/account/orders/${payment.orderId}`}>
-                          {orderRef(payment.orderId)}
-                        </Link>
-                      </td>
-                      <td data-label="Reference">
-                        {payment.providerRef ?? "—"}
-                      </td>
-                      <td data-label="Amount">
-                        {formatMoney(payment.amount, payment.order.currency)}
-                      </td>
-                      <td data-label="Status">
-                        <span className="pt-badge" data-tone={info.tone}>
-                          {info.label}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <LocalTable
+            columns={[
+              { label: "Date" },
+              { label: "Order" },
+              { label: "Reference" },
+              { label: "Amount" },
+              { label: "Status" },
+            ]}
+            empty="No payments yet."
+            rows={payments.map((payment) => {
+              const info = paymentStatusInfo(payment.status);
+              const date = formatDate(payment.createdAt, timeZone);
+              const amount = formatMoney(
+                payment.amount,
+                payment.order.currency,
+              );
+              return {
+                id: payment.id,
+                cells: [
+                  date,
+                  <Link href={`/account/orders/${payment.orderId}`} key="order">
+                    {orderRef(payment.orderId)}
+                  </Link>,
+                  payment.providerRef ?? "—",
+                  amount,
+                  <span className="pt-badge" data-tone={info.tone} key="status">
+                    {info.label}
+                  </span>,
+                ],
+                values: [
+                  payment.createdAt,
+                  orderRef(payment.orderId),
+                  payment.providerRef,
+                  Number(payment.amount),
+                  info.label,
+                ],
+                search: `${date} ${amount}`,
+              };
+            })}
+            searchLabel="Search payments"
+            tableClass="pt-table"
+            wrapClass="pt-tablewrap"
+          />
         </>
       )}
     </div>

@@ -4,7 +4,7 @@ import {
   missingKycTypes,
 } from "@juris/core";
 import { prisma } from "@juris/db";
-import { Badge, Card } from "@juris/ui";
+import { Badge, Card, LocalTable } from "@juris/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePermission } from "../../../../src/lib/guard";
@@ -22,7 +22,6 @@ import {
   statusTone,
 } from "../../../../src/lib/orders-status";
 import { requiredKycDocuments } from "../../../../src/lib/orders-kyc";
-import { LocalTable } from "../../../../src/components/LocalTable";
 import { DeliverableUpload } from "../../../../src/components/DeliverableUpload";
 import {
   orderMissingAgent,
