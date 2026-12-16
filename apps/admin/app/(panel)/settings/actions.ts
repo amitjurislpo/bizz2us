@@ -29,6 +29,7 @@ import {
 export interface SettingsFormState {
   error: string | null;
   saved: boolean;
+  notice?: string | null;
 }
 
 interface Existing {
@@ -50,6 +51,14 @@ interface SaveSpec<T extends Record<string, unknown>> {
     record: FormRecord,
   ) => string | null | Promise<string | null>;
   write: (data: T, existingId: string | null) => Promise<string>;
+  /** What was saved and what it changes, for the message on screen. */
+  describe: (data: T) => string;
+}
+
+/** "NEW_YORK" as "New york", the way the settings page writes it. */
+function stateName(code: string): string {
+  const text = code.replace(/_/g, " ").toLowerCase();
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 function fail(error: string): SettingsFormState {
@@ -107,7 +116,11 @@ async function save<T extends Record<string, unknown>>(
   const changed = changedFields(before, parsed.data);
   // Pressing Save without changing anything is not a change: keep the log readable.
   if (existing && Object.keys(changed.after).length === 0) {
-    return { error: null, saved: true };
+    return {
+      error: null,
+      saved: true,
+      notice: "Nothing to save: no field was changed.",
+    };
   }
   await writeAudit({
     actorId: admin.id,
@@ -118,7 +131,7 @@ async function save<T extends Record<string, unknown>>(
     meta: changed.after as Prisma.InputJsonObject,
   });
   revalidatePath("/settings");
-  return { error: null, saved: true };
+  return { error: null, saved: true, notice: spec.describe(parsed.data) };
 }
 
 /** Prices the website reads (optional ones excluded); turning one off would break the site. */
@@ -165,6 +178,10 @@ export async function saveCatalogItem(
         }
         return (await prisma.catalogItem.create({ data })).id;
       },
+      describe: (data) =>
+        WEBSITE_PRICE_SLUGS.has(data.slug)
+          ? `"${data.name}" saved. The website shows the new details within a minute.`
+          : `"${data.name}" saved.`,
     },
     formData,
   );
@@ -194,6 +211,10 @@ export async function saveStateFee(
             create: data,
           })
         ).id,
+      describe: (data) =>
+        data.active
+          ? `${stateName(data.state)} saved. It is offered on the website.`
+          : `${stateName(data.state)} saved. It is hidden from the website.`,
     },
     formData,
   );
@@ -222,6 +243,10 @@ export async function saveBusinessType(
         }
         return (await prisma.businessType.create({ data })).id;
       },
+      describe: (data) =>
+        data.active
+          ? `"${data.label}" saved. Start my business offers it.`
+          : `"${data.label}" saved. It is hidden from Start my business.`,
     },
     formData,
   );
@@ -263,6 +288,10 @@ export async function saveKycRequirement(
         }
         return (await prisma.kycRequirement.create({ data })).id;
       },
+      describe: (data) =>
+        data.active && data.appliesTo === "OWNER"
+          ? `"${data.label}" saved. Customers are asked for this document.`
+          : `"${data.label}" saved. Customers are not asked for it.`,
     },
     formData,
   );
@@ -291,6 +320,8 @@ export async function saveIntakeQuestion(
         }
         return (await prisma.intakeQuestion.create({ data })).id;
       },
+      describe: (data) =>
+        `"${data.label}" saved. No page asks this question yet.`,
     },
     formData,
   );
@@ -326,6 +357,10 @@ export async function saveSetting(
             create: { key: data.key, value: data.value },
           })
         ).id,
+      describe: (data) =>
+        data.key.startsWith("home.")
+          ? `Home page text "${data.key}" saved.`
+          : `"${data.key}" saved. The website does not use it yet.`,
     },
     formData,
   );

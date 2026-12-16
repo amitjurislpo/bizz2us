@@ -4,8 +4,12 @@
 .pt-shell *::after {
   box-sizing: border-box;
 }
-.jd .pt-content a {
+.jd .pt-content a:not(.d-btn, .pt-btn) {
   color: var(--color-primary-light);
+}
+.jd .pt-content a.d-btn:not(.d-gh) {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #fff;
 }
 .jd .pt-content {
   color: var(--color-body);
@@ -958,4 +962,36 @@
     overflow-wrap: anywhere;
     white-space: normal;
   }
+}
+
+/* contact page */
+.pt-contact-form {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.pt-contact-form textarea {
+  width: 100%;
+}
+
+/* unpaid orders on the dashboard */
+.pt-unpaid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+}
+.pt-unpaid span:first-child {
+  display: grid;
+}
+
+.pt-count {
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-h2 + .local-table {
+  margin-top: 12px;
 }

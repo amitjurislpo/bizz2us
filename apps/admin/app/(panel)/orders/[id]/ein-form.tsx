@@ -2,6 +2,7 @@
 
 import { Button } from "@juris/ui";
 import { useActionState } from "react";
+import { notifying } from "../../../../src/components/notify";
 import { saveEinAction, type OrderFormState } from "./actions";
 
 const initial: OrderFormState = { error: null, done: false };
@@ -10,7 +11,10 @@ export function EinForm({
   orderId,
   ein,
 }: Readonly<{ orderId: string; ein: string | null }>) {
-  const [state, action, pending] = useActionState(saveEinAction, initial);
+  const [state, action, pending] = useActionState(
+    notifying(saveEinAction),
+    initial,
+  );
 
   return (
     <form action={action} className="stack">
@@ -31,12 +35,6 @@ export function EinForm({
           autoComplete="off"
         />
       </div>
-      {state.error ? (
-        <p role="alert" className="form-error">
-          {state.error}
-        </p>
-      ) : null}
-      {state.done ? <p role="status">EIN saved.</p> : null}
       <Button type="submit" variant="secondary" disabled={pending}>
         {pending ? "Saving..." : "Save EIN"}
       </Button>

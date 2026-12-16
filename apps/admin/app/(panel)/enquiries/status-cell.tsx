@@ -2,6 +2,7 @@
 
 import { Badge, Button } from "@juris/ui";
 import { useOptimistic } from "react";
+import { notify } from "../../../src/components/notify";
 import { setEnquiryStatusAction } from "./actions";
 
 /** Status and its button. The badge changes on click, while the save runs behind it. */
@@ -33,7 +34,7 @@ export function EnquiryStatus({
         <form
           action={async (formData) => {
             setShown(next);
-            await setEnquiryStatusAction(formData);
+            notify(await setEnquiryStatusAction(formData));
           }}
         >
           <input type="hidden" name="id" value={id} />

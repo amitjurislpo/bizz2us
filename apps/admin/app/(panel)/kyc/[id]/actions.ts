@@ -3,7 +3,6 @@
 import { canTransition } from "@juris/core";
 import { prisma } from "@juris/db";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { writeAudit } from "../../../../src/lib/audit";
 import { requirePermission } from "../../../../src/lib/guard";
 import {
@@ -15,9 +14,18 @@ import { sendCustomerEmail } from "../../../../src/lib/kyc-services";
 
 export interface ReviewState {
   error: string | null;
+  notice?: string | null;
 }
 
 const ALREADY_REVIEWED = "This document has already been reviewed.";
+
+async function docLabel(docType: string): Promise<string> {
+  const requirement = await prisma.kycRequirement.findFirst({
+    where: { docType },
+    select: { label: true },
+  });
+  return requirement?.label ?? docType;
+}
 
 export async function approveKycAction(
   _previous: ReviewState,
@@ -44,8 +52,20 @@ export async function approveKycAction(
     entity: "KycDocument",
     entityId: parsed.data.id,
   });
+  const approved = await prisma.kycDocument.findUnique({
+    where: { id: parsed.data.id },
+    select: {
+      docType: true,
+      order: { select: { user: { select: { email: true } } } },
+    },
+  });
   revalidatePath("/kyc");
-  redirect("/kyc");
+  return {
+    error: null,
+    notice: approved
+      ? `${await docLabel(approved.docType)} approved for ${approved.order.user.email}.`
+      : "Document approved.",
+  };
 }
 
 export async function rejectKycAction(
@@ -132,17 +152,14 @@ export async function rejectKycAction(
     meta: { orderId: order.id, reason, orderStatusChanged: backToDetails },
   });
 
-  const requirement = await prisma.kycRequirement.findFirst({
-    where: { docType: document.docType },
-    select: { label: true },
-  });
-  await sendCustomerEmail({
+  const label = await docLabel(document.docType);
+  const emailed = await sendCustomerEmail({
     to: order.user.email,
     template: "kyc_rejected",
     orderId: order.id,
     ...rejectionEmail({
       name: order.user.name,
-      docLabel: requirement?.label ?? document.docType,
+      docLabel: label,
       orderId: order.id,
       reason,
     }),
@@ -150,5 +167,10 @@ export async function rejectKycAction(
 
   revalidatePath("/kyc");
   revalidatePath(`/orders/${order.id}`);
-  redirect("/kyc");
+  return {
+    error: null,
+    notice: emailed
+      ? `${label} rejected. ${order.user.email} was emailed the reason.`
+      : `${label} rejected. The email to ${order.user.email} could not be sent.`,
+  };
 }

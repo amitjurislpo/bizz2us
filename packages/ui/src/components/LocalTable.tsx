@@ -1,8 +1,8 @@
 "use client";
 
-import { TableContainer } from "@juris/ui";
 import { useMemo, useState, type ReactNode } from "react";
-import { sortRows, type SortDir, type SortValue } from "../lib/sort";
+import { sortRows, type SortDir, type SortValue } from "../sort";
+import { TableContainer } from "./Table";
 
 export interface LocalColumn {
   label: string;
@@ -14,6 +14,8 @@ export interface LocalRow {
   cells: ReactNode[];
   /** One plain value per column, used to search and sort. */
   values: SortValue[];
+  /** Extra words the search finds, for example a date as it is written on screen. */
+  search?: string;
 }
 
 const PAGE = 10;
@@ -29,6 +31,7 @@ export function LocalTable({
   empty,
   footer,
   tableClass = "ui-table",
+  wrapClass,
 }: Readonly<{
   columns: LocalColumn[];
   rows: LocalRow[];
@@ -36,6 +39,8 @@ export function LocalTable({
   empty: string;
   footer?: ReactNode;
   tableClass?: string;
+  /** A page's own box around the table, in place of the shared one. */
+  wrapClass?: string;
 }>) {
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
@@ -47,8 +52,9 @@ export function LocalTable({
     const term = q.trim().toLowerCase();
     const found = term
       ? rows.filter((row) =>
-          row.values.some((value) =>
-            String(value ?? "")
+          [...row.values, row.search].some((value) =>
+            // A raw date reads nothing like the one on screen; pages pass that text in `search`.
+            String(value instanceof Date ? "" : (value ?? ""))
               .toLowerCase()
               .includes(term),
           ),
@@ -62,6 +68,56 @@ export function LocalTable({
   if (rows.length === 0) return <p className="muted">{empty}</p>;
   const pages = Math.max(1, Math.ceil(shown.length / PAGE));
   const current = Math.min(page, pages);
+
+  const table = (
+    <table className={tableClass}>
+      <thead>
+        <tr>
+          {columns.map((column, index) => {
+            const active = sort?.index === index;
+            const order = sort?.dir === "asc" ? "ascending" : "descending";
+            return (
+              <th
+                key={column.label}
+                className={column.right ? "text-right" : undefined}
+                aria-sort={active ? order : "none"}
+              >
+                <button
+                  type="button"
+                  className="sort-link"
+                  onClick={() =>
+                    setSort({
+                      index,
+                      dir: active && sort?.dir === "asc" ? "desc" : "asc",
+                    })
+                  }
+                >
+                  {column.label}
+                </button>
+              </th>
+            );
+          })}
+        </tr>
+      </thead>
+      <tbody>
+        {shown.slice((current - 1) * PAGE, current * PAGE).map((row) => (
+          <tr key={row.id}>
+            {row.cells.map((cell, index) => (
+              <td
+                key={columns[index]?.label ?? index}
+                data-l={columns[index]?.label}
+                data-label={columns[index]?.label}
+                className={columns[index]?.right ? "text-right" : undefined}
+              >
+                {cell}
+              </td>
+            ))}
+          </tr>
+        ))}
+        {footer}
+      </tbody>
+    </table>
+  );
 
   return (
     <div className="local-table">
@@ -77,54 +133,11 @@ export function LocalTable({
           setPage(1);
         }}
       />
-      <TableContainer>
-        <table className={tableClass}>
-          <thead>
-            <tr>
-              {columns.map((column, index) => {
-                const active = sort?.index === index;
-                const order = sort?.dir === "asc" ? "ascending" : "descending";
-                return (
-                  <th
-                    key={column.label}
-                    className={column.right ? "text-right" : undefined}
-                    aria-sort={active ? order : "none"}
-                  >
-                    <button
-                      type="button"
-                      className="sort-link"
-                      onClick={() =>
-                        setSort({
-                          index,
-                          dir: active && sort?.dir === "asc" ? "desc" : "asc",
-                        })
-                      }
-                    >
-                      {column.label}
-                    </button>
-                  </th>
-                );
-              })}
-            </tr>
-          </thead>
-          <tbody>
-            {shown.slice((current - 1) * PAGE, current * PAGE).map((row) => (
-              <tr key={row.id}>
-                {row.cells.map((cell, index) => (
-                  <td
-                    key={columns[index]?.label ?? index}
-                    data-l={columns[index]?.label}
-                    className={columns[index]?.right ? "text-right" : undefined}
-                  >
-                    {cell}
-                  </td>
-                ))}
-              </tr>
-            ))}
-            {footer}
-          </tbody>
-        </table>
-      </TableContainer>
+      {wrapClass ? (
+        <div className={wrapClass}>{table}</div>
+      ) : (
+        <TableContainer>{table}</TableContainer>
+      )}
       <nav className="pager" aria-label="Pages">
         <span>
           Page {current} of {pages} ({shown.length}{" "}

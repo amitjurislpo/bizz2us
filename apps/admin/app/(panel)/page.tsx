@@ -15,7 +15,7 @@ import {
   GradKpi,
 } from "@juris/ui/dashboard";
 import Link from "next/link";
-import { LocalTable } from "../../src/components/LocalTable";
+import { LocalTable } from "@juris/ui";
 import {
   RANGE_OPTIONS,
   STATUS_ORDER,

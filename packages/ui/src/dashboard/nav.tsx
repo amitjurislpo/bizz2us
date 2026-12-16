@@ -14,6 +14,8 @@ export interface DashNavItem {
   warn?: boolean;
   /** Only highlight on this exact path (for the Dashboard item). */
   exact?: boolean;
+  /** Shown with a lock and cannot be opened yet. */
+  locked?: boolean;
 }
 
 export interface DashNavGroup {
@@ -39,6 +41,20 @@ export function DashNav({ groups }: { groups: DashNavGroup[] }) {
             {group.label}
           </div>
           {group.items.map((item) => {
+            if (item.locked) {
+              return (
+                <span
+                  aria-disabled="true"
+                  className="d-locked"
+                  key={item.label}
+                >
+                  <span className="d-it">
+                    <DashIcon name="lock" />
+                  </span>
+                  <span>{item.label}</span>
+                </span>
+              );
+            }
             const on = isActive(pathname, item);
             return (
               <Link

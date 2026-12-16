@@ -23,7 +23,7 @@ export async function sendOrderEmail(
   orderId: string,
   to: string,
   email: StatusEmail,
-): Promise<void> {
+): Promise<boolean> {
   const log = await prisma.emailLog.create({
     data: { to, template: email.template, orderId, status: "QUEUED" },
   });
@@ -38,4 +38,5 @@ export async function sendOrderEmail(
     status = "FAILED";
   }
   await prisma.emailLog.update({ where: { id: log.id }, data: { status } });
+  return status === "SENT";
 }

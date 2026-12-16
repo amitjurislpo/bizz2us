@@ -54,6 +54,7 @@ export const PORTAL_CRUMBS: PathBreadcrumbsProps = {
     "/account/documents": "Documents",
     "/account/payments": "Payments",
     "/account/profile": "Profile",
+    "/account/contact": "Contact us",
     "/account/coming-soon": "Coming soon",
   },
 };

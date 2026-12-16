@@ -3,6 +3,20 @@
 Every agent: update this file when you finish or stop. Move items to "Done" with the date and PR link.
 For active public website progress and handoff details, see [WORK_MEMORY.md](./WORK_MEMORY.md).
 
+## 2026-12-17 — admin messages, portal tables and payment lock (branch `feat/admin-toasts`)
+
+Done:
+
+- Every admin action reports in the floating message, worded for its page; it disappears by itself.
+- Portal tables have search, sort and pages (`LocalTable`, now in `packages/ui`). The dashboard scroll box keeps room for its scrollbar, so pages no longer jump sideways.
+- Until the first paid order a customer has only the dashboard (with "Pay now" for a draft) and a locked "My account"; every other `/account` page redirects there, and there is no Contact us.
+- New `/account/contact` (details and a 100-character message, saved as an enquiry). Portal buttons that are links have white text again.
+
+Open:
+
+- The phone numbers and email on the new page are a copy of the website's (`apps/web/content/contact.ts`), not yet editable in admin.
+- An unpaid customer has no way to reach the team from the portal (asked for by Amit); the website Contact page still works.
+
 ## 2026-12-17 — customer log in, same as admin (branch `feat/customer-lockout`)
 
 Done:

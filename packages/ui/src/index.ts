@@ -14,4 +14,5 @@ export * from "./components/OtpInput";
 export * from "./components/ResendCodeButton";
 export * from "./components/LockNotice";
 export * from "./components/ShieldBadge";
+export * from "./components/LocalTable";
 export * from "./breadcrumbs/path-breadcrumbs";

@@ -9,6 +9,7 @@ import {
   useRef,
   type FormEvent,
 } from "react";
+import { notifying } from "../../../src/components/notify";
 import type { SettingsFormState } from "./actions";
 
 export interface FieldDef {
@@ -35,7 +36,10 @@ interface Props {
 const initial: SettingsFormState = { error: null, saved: false };
 
 export function EntityForm({ action, fields, values, submitLabel }: Props) {
-  const [state, formAction, pending] = useActionState(action, initial);
+  const [state, formAction, pending] = useActionState(
+    notifying(action),
+    initial,
+  );
   const uid = useId();
   const form = useRef<HTMLFormElement>(null);
   const adds = submitLabel === "Add";
@@ -131,16 +135,6 @@ export function EntityForm({ action, fields, values, submitLabel }: Props) {
         <Button type="submit" size="sm" disabled={pending}>
           {pending ? "Saving..." : submitLabel}
         </Button>
-        {state.error ? (
-          <p role="alert" className="form-error">
-            {state.error}
-          </p>
-        ) : null}
-        {state.saved && !state.error ? (
-          <p role="status" className="muted">
-            Saved.
-          </p>
-        ) : null}
       </div>
     </form>
   );

@@ -186,7 +186,8 @@
   background: var(--sc, #8b5cf6);
   box-shadow: 0 0 8px var(--sc, #8b5cf6);
 }
-.jd .d-nav a {
+.jd .d-nav a,
+.jd .d-nav .d-locked {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -199,7 +200,8 @@
   transition: 0.2s;
   position: relative;
 }
-.jd .d-nav a .d-it {
+.jd .d-nav a .d-it,
+.jd .d-nav .d-locked .d-it {
   width: 34px;
   height: 34px;
   flex: none;
@@ -210,12 +212,17 @@
   border: 1px solid rgba(255, 255, 255, 0.07);
   transition: 0.25s;
 }
-.jd .d-nav a .d-it svg {
+.jd .d-nav a .d-it svg,
+.jd .d-nav .d-locked .d-it svg {
   width: 17px;
   height: 17px;
 }
 .jd .d-nav a > span:not(.d-it) {
   transition: transform 0.25s;
+}
+.jd .d-nav .d-locked {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 .jd .d-nav a:hover {
   background: rgba(255, 255, 255, 0.04);
@@ -328,7 +335,8 @@
   margin-top: 12px;
   padding: 8px 12px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.18);
+  background: #fff;
+  color: #1e3a8a;
   font-weight: 600;
   font-size: 12.5px;
   backdrop-filter: blur(6px);
@@ -1117,14 +1125,16 @@
     justify-content: space-around;
     min-width: 0;
   }
-  .jd .d-nav a {
+  .jd .d-nav a,
+  .jd .d-nav .d-locked {
     flex-direction: column;
     gap: 2px;
     padding: 6px;
     font-size: 11px;
     min-width: 0;
   }
-  .jd .d-nav a .d-it {
+  .jd .d-nav a .d-it,
+  .jd .d-nav .d-locked .d-it {
     width: 28px;
     height: 28px;
   }
@@ -1176,7 +1186,8 @@
   }
 }
 @media (max-width: 520px) {
-  .jd .d-nav a > span:not(.d-it) {
+  .jd .d-nav a > span:not(.d-it),
+  .jd .d-nav .d-locked > span:not(.d-it) {
     font-size: 10px;
     max-width: 62px;
     overflow: hidden;
@@ -1257,6 +1268,8 @@ html:has(.jd) body {
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
+  /* Keeps the scrollbar's room on short pages too, so the screen does not jump sideways. */
+  scrollbar-gutter: stable;
   direction: rtl;
   scrollbar-width: thin;
   scrollbar-color: rgba(139, 92, 246, 0.55) transparent;

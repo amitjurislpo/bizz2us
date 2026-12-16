@@ -1,18 +1,30 @@
 "use client";
 
 import { Button } from "@juris/ui";
+import { useRouter } from "next/navigation";
 import { useActionState } from "react";
+import { notifying } from "../../../../src/components/notify";
 import { approveKycAction, rejectKycAction, type ReviewState } from "./actions";
 
 const initial: ReviewState = { error: null };
 
+type Review = typeof approveKycAction;
+
 export function ReviewForms({ id }: Readonly<{ id: string }>) {
-  const [approveState, approve, approving] = useActionState(
-    approveKycAction,
+  const router = useRouter();
+  /** A reviewed document goes back to the queue; the message follows it there. */
+  const review = (action: Review) =>
+    notifying(async (previous: ReviewState, data: FormData) => {
+      const result = await action(previous, data);
+      if (!result.error) router.push("/kyc");
+      return result;
+    });
+  const [, approve, approving] = useActionState(
+    review(approveKycAction),
     initial,
   );
-  const [rejectState, reject, rejecting] = useActionState(
-    rejectKycAction,
+  const [, reject, rejecting] = useActionState(
+    review(rejectKycAction),
     initial,
   );
   const busy = approving || rejecting;
@@ -21,11 +33,6 @@ export function ReviewForms({ id }: Readonly<{ id: string }>) {
     <div className="kyc-actions">
       <form action={approve} className="stack">
         <input type="hidden" name="id" value={id} />
-        {approveState.error ? (
-          <p role="alert" className="form-error">
-            {approveState.error}
-          </p>
-        ) : null}
         <Button type="submit" disabled={busy}>
           {approving ? "Approving..." : "Approve document"}
         </Button>
@@ -48,11 +55,6 @@ export function ReviewForms({ id }: Readonly<{ id: string }>) {
             The customer receives this reason by email and must upload again.
           </span>
         </div>
-        {rejectState.error ? (
-          <p role="alert" className="form-error">
-            {rejectState.error}
-          </p>
-        ) : null}
         <Button type="submit" variant="danger" disabled={busy}>
           {rejecting ? "Rejecting..." : "Reject and email customer"}
         </Button>

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { auth } from "../../../auth";
 import { loadShellInfo } from "../../../src/lib/dashboard-data";
+import { portalUnlocked } from "../../../src/lib/portal-access";
 import { displayName } from "../../../src/lib/portal";
 import { logOutAction } from "./actions";
 import { LogoutButton } from "./logout-button";
@@ -19,15 +20,6 @@ export const metadata: Metadata = {
 };
 export const dynamic = "force-dynamic";
 
-/** "Contact us": WhatsApp when a number is configured, otherwise the contact page. */
-function expertHref(): string {
-  const digits = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(
-    /\D/g,
-    "",
-  );
-  return digits ? `https://wa.me/${digits}` : "/contacts";
-}
-
 /**
  * The customer portal frame. Standard customer-dashboard approach: it lives in the website app
  * (customers never touch the admin panel), needs a signed-in CUSTOMER, and every page below only
@@ -41,7 +33,7 @@ export default async function PortalLayout({
     redirect("/login?next=/account/dashboard");
   }
 
-  const [user, info] = await Promise.all([
+  const [user, info, unlocked] = await Promise.all([
     prisma.user.findUnique({
       where: { id: session.user.id },
       select: {
@@ -56,11 +48,12 @@ export default async function PortalLayout({
       },
     }),
     loadShellInfo(session.user.id),
+    portalUnlocked(session.user.id),
   ]);
   if (!user) redirect("/login?next=/account/dashboard");
 
   const name = displayName(user.name, user.email);
-  const groups: DashNavGroup[] = [
+  const allGroups: DashNavGroup[] = [
     {
       label: "Overview",
       color: "#8B5CF6",
@@ -97,9 +90,23 @@ export default async function PortalLayout({
     {
       label: "Help",
       color: "#34D399",
-      items: [{ href: expertHref(), icon: "chat", label: "Contact us" }],
+      items: [{ href: "/account/contact", icon: "chat", label: "Contact us" }],
     },
   ];
+
+  // Until the first payment there is only the dashboard, and the account shown as locked.
+  const groups: DashNavGroup[] = unlocked
+    ? allGroups
+    : [
+        ...allGroups.slice(0, 1),
+        {
+          label: "My account",
+          color: "#22D3EE",
+          items: [
+            { href: "", icon: "lock", label: "My account", locked: true },
+          ],
+        },
+      ];
 
   return (
     <CrumbLabelProvider>
@@ -121,6 +128,7 @@ export default async function PortalLayout({
           <TopUser
             business={user.companies[0]?.name ?? null}
             image={user.image}
+            locked={!unlocked}
             logOut={<LogoutButton action={logOutAction} />}
             name={name}
           />
