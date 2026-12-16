@@ -18,8 +18,9 @@ export default function RefundPage() {
           body: (
             <>
               <p>
-                If your company is not formed because of a mistake made by Bizz2US, we refund the service fee you paid us for that
-                order in full.
+                If your company is not formed because of a mistake made by
+                Bizz2US, we refund the service fee you paid us for that order in
+                full.
               </p>
               <p>
                 The guarantee covers our own service fee only. It applies when

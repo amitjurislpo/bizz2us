@@ -14,6 +14,7 @@ import { formatDate, formatDateTime } from "../../../../../src/lib/datetime";
 import { customerTimeZone } from "../../../../../src/lib/portal-server";
 import { PayButton } from "../../pay-button";
 import { CrumbLabel } from "@juris/ui";
+import { TAG_RA_ADDON } from "../../../../../src/lib/onboarding-server";
 
 export const metadata = { title: "Order | Bizz2US" };
 
@@ -32,6 +33,7 @@ export default async function OrderPage({
       id: true,
       kind: true,
       status: true,
+      tags: true,
       totalUsd: true,
       currency: true,
       createdAt: true,
@@ -98,7 +100,13 @@ export default async function OrderPage({
 
       <section className="pt-card">
         <h2 className="pt-h2">Where it stands</h2>
-        <p>{status.hint}</p>
+        <p>
+          {order.tags.includes(TAG_RA_ADDON) && order.status !== "DRAFT"
+            ? order.status === "COMPLETED"
+              ? "Your registered agent is in place."
+              : "Payment received. Our team is appointing your registered agent."
+            : status.hint}
+        </p>
         {isFormation ? (
           <ol className="pt-steps">
             {FORMATION_STEPS.map((step, index) => {

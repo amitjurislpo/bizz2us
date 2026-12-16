@@ -20,9 +20,16 @@ export interface StatusContext {
   readonly kind: OrderKind;
   readonly detailsComplete?: boolean;
   readonly kycDocuments?: readonly { readonly status: KycDocumentStatus }[];
+  /** A required document has no approved upload yet. */
+  readonly requiredKycMissing?: boolean;
   readonly einOrdered?: boolean;
   /** Start plan without a paid registered agent: the state filing must not start. */
   readonly registeredAgentMissing?: boolean;
+  /**
+   * The order only adds a registered agent to a company. Details and KYC belong to the formation
+   * order, so the team just completes it once the agent is appointed.
+   */
+  readonly agentAddon?: boolean;
 }
 
 export interface StatusTransition {
@@ -53,7 +60,23 @@ export function currentKycStatuses<S extends string>(
     .map((document) => document.status);
 }
 
+/** Required document types that have no approved upload. */
+export function missingKycTypes(
+  documents: readonly { docType: string; status: KycDocumentStatus }[],
+  requiredTypes: readonly string[],
+): string[] {
+  return requiredTypes.filter(
+    (type) =>
+      !documents.some(
+        (document) =>
+          document.status === "APPROVED" &&
+          document.docType.toLowerCase() === type.toLowerCase(),
+      ),
+  );
+}
+
 function hasApprovedKyc(context: StatusContext): boolean {
+  if (context.requiredKycMissing === true) return false;
   const documents = context.kycDocuments;
   return (
     documents !== undefined &&
@@ -78,6 +101,13 @@ export function canTransition(
     ];
     return allowed.some(
       ([allowedFrom, allowedTo]) => allowedFrom === from && allowedTo === to,
+    );
+  }
+
+  if (context.agentAddon === true) {
+    if (from === "DRAFT") return to === "PAID";
+    return (
+      (from === "PAID" || from === "DETAILS_PENDING") && to === "COMPLETED"
     );
   }
 

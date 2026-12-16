@@ -3,9 +3,25 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 
-/** Copies each column heading onto its cells so a table can become stacked cards on a phone. */
-function labelTables(root: ParentNode) {
+/**
+ * React marks a node once it has hydrated (or created) it. Changing attributes before that, on a
+ * page that is still streaming in, causes a hydration mismatch.
+ */
+function isHydrated(node: Element): boolean {
+  return Object.keys(node).some((key) => key.startsWith("__reactFiber$"));
+}
+
+/**
+ * Copies each column heading onto its cells so a table can become stacked cards on a phone.
+ * Returns false while a table is still waiting for hydration.
+ */
+function labelTables(root: ParentNode): boolean {
+  let done = true;
   root.querySelectorAll<HTMLTableElement>("table.ui-table").forEach((table) => {
+    if (!isHydrated(table)) {
+      done = false;
+      return;
+    }
     const heads = Array.from(table.querySelectorAll("thead th")).map(
       (th) => th.textContent?.trim() ?? "",
     );
@@ -23,6 +39,7 @@ function labelTables(root: ParentNode) {
       });
     });
   });
+  return done;
 }
 
 /** Wraps the page content and keeps its tables labelled, so they stack nicely on phones. */
@@ -32,10 +49,18 @@ export function TableLabels({ children }: { children: ReactNode }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    labelTables(el);
-    const observer = new MutationObserver(() => labelTables(el));
+    let timer = 0;
+    const run = () => {
+      window.clearTimeout(timer);
+      if (!labelTables(el)) timer = window.setTimeout(run, 100);
+    };
+    run();
+    const observer = new MutationObserver(run);
     observer.observe(el, { childList: true, subtree: true });
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timer);
+    };
   }, [pathname]);
   return <div ref={ref}>{children}</div>;
 }

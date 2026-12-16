@@ -38,7 +38,10 @@ export const HERO_BUSINESS_TYPES: readonly HeroBusinessType[] = [
  * Chips that glide across the bridge in the photo hero, one at a time, in this order. Each icon is a 24x24 line icon (stroke only),
  * drawn in the brand cyan instead of emoji, so it matches the site's own icon style.
  */
-export const HERO_PHOTO_CHIPS: readonly { icon: readonly string[]; label: string }[] = [
+export const HERO_PHOTO_CHIPS: readonly {
+  icon: readonly string[];
+  label: string;
+}[] = [
   {
     label: "E-commerce",
     icon: [

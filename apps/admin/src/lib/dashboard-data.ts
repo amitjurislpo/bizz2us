@@ -3,8 +3,9 @@ import {
   ordersByService,
   ordersByState,
   periodFor,
+  DETAILS_STALE_DAYS,
+  STATE_STALE_DAYS,
   revenueBuckets,
-  staleCounts,
   type Period,
   type RangeDays,
 } from "./dashboard";
@@ -31,7 +32,8 @@ export async function loadDashboard(days: RangeDays, now = new Date()) {
     payments,
     prevRevenue,
     detailsPending,
-    filingSubmitted,
+    detailsOverdue,
+    stateOverdue,
     kycPending,
     kycOldest,
     failedPayments,
@@ -63,27 +65,12 @@ export async function loadDashboard(days: RangeDays, now = new Date()) {
       },
       _sum: { amount: true },
     }),
-    prisma.order.findMany({
-      where: { status: "DETAILS_PENDING" },
-      select: {
-        updatedAt: true,
-        statusChanges: {
-          orderBy: { at: "desc" },
-          take: 1,
-          select: { at: true },
-        },
-      },
+    prisma.order.count({ where: { status: "DETAILS_PENDING" } }),
+    prisma.order.count({
+      where: staleWhere("DETAILS_PENDING", now, DETAILS_STALE_DAYS),
     }),
-    prisma.order.findMany({
-      where: { status: "FILING_SUBMITTED" },
-      select: {
-        updatedAt: true,
-        statusChanges: {
-          orderBy: { at: "desc" },
-          take: 1,
-          select: { at: true },
-        },
-      },
+    prisma.order.count({
+      where: staleWhere("FILING_SUBMITTED", now, STATE_STALE_DAYS),
     }),
     prisma.kycDocument.count({ where: { status: "PENDING" } }),
     prisma.kycDocument.aggregate({
@@ -139,14 +126,10 @@ export async function loadDashboard(days: RangeDays, now = new Date()) {
     ),
     paidOrders: paidInPeriod.length,
     paidCompleted: paidInPeriod.filter((o) => o.status === "COMPLETED").length,
-    detailsPending: detailsPending.length,
+    detailsPending,
     kycPending,
     kycOldest: kycOldest._min.createdAt,
-    stale: staleCounts({
-      now,
-      detailsPending: detailsPending.map(sinceStatusChange),
-      filingSubmitted: filingSubmitted.map(sinceStatusChange),
-    }),
+    stale: { detailsOverdue, stateOverdue },
     failedPayments,
     byState: ordersByState(stateRows),
     byService: ordersByService(
@@ -182,12 +165,26 @@ export async function loadDashboard(days: RangeDays, now = new Date()) {
   };
 }
 
-/** Date the order entered its current status (falls back to last update for older orders). */
-function sinceStatusChange(order: {
-  updatedAt: Date;
-  statusChanges: { at: Date }[];
-}): { updatedAt: Date } {
-  return { updatedAt: order.statusChanges[0]?.at ?? order.updatedAt };
+/**
+ * Orders in this status for more than `days`: the last status change is older than the cutoff
+ * (orders with no recorded change fall back to their last-updated time).
+ */
+function staleWhere(
+  status: "DETAILS_PENDING" | "FILING_SUBMITTED",
+  now: Date,
+  days: number,
+) {
+  const cutoff = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+  return {
+    status,
+    OR: [
+      {
+        statusChanges: { some: {} },
+        NOT: { statusChanges: { some: { at: { gte: cutoff } } } },
+      },
+      { statusChanges: { none: {} }, updatedAt: { lt: cutoff } },
+    ],
+  };
 }
 
 export type DashboardData = Awaited<ReturnType<typeof loadDashboard>>;

@@ -9,7 +9,8 @@ import {
   isEmailLockedOut,
   lockMessageFor,
   recordAttempt,
-  registerFailure,
+  releaseAttempt,
+  reserveAttempt,
   verifyPassword,
 } from "../../src/lib/credentials";
 import { lockMessage } from "../../src/lib/lockout";
@@ -57,10 +58,15 @@ export async function requestLoginCodeAction(
   if (await isEmailLockedOut(email)) {
     return { error: (await lockMessageFor(email)) ?? LOGIN_ERROR };
   }
+  const attempt = await reserveAttempt(email);
+  if (!attempt) {
+    return { error: (await lockMessageFor(email)) ?? LOGIN_ERROR };
+  }
   if (!(await verifyPassword(user, password))) {
     await recordAttempt(email, null, false);
-    return { error: lockMessage(await registerFailure(email), new Date()) };
+    return { error: lockMessage(attempt, new Date()) };
   }
+  await releaseAttempt(email);
   await issueAdminOtp("login", email);
   return {
     error: null,

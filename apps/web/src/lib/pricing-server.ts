@@ -5,6 +5,7 @@ import {
   type PricingCatalog,
 } from "@juris/core";
 import { prisma } from "@juris/db";
+import { unstable_cache } from "next/cache";
 import { connection } from "next/server";
 import { cache } from "react";
 
@@ -53,17 +54,37 @@ const FALLBACK_ROWS: PriceRow[] = [
   { slug: PRICE_SLUGS.taxCcorp, priceCents: 169_900, listCents: null },
 ];
 
-async function readPriceRows(): Promise<PriceRow[]> {
+async function queryPriceRows(): Promise<PriceRow[]> {
+  const rows = await prisma.catalogItem.findMany({
+    where: { active: true, slug: { in: Object.values(PRICE_SLUGS) } },
+    select: { slug: true, priceUsd: true, listPriceUsd: true },
+  });
+  return rows.map((r) => ({
+    slug: r.slug,
+    priceCents: toCents(r.priceUsd) ?? 0,
+    listCents: toCents(r.listPriceUsd),
+  }));
+}
+
+/**
+ * Database rows only, shared between requests for 60 seconds. A failed or empty read throws, so
+ * neither an error nor the fallback prices are ever cached.
+ */
+const cachedPriceRows = unstable_cache(
+  async () => {
+    const rows = await queryPriceRows();
+    if (rows.length === 0) throw new Error("No prices in the database");
+    return rows;
+  },
+  ["price-rows"],
+  { revalidate: 60 },
+);
+
+async function readPriceRows(
+  query: () => Promise<PriceRow[]>,
+): Promise<PriceRow[]> {
   try {
-    const rows = await prisma.catalogItem.findMany({
-      where: { active: true, slug: { in: Object.values(PRICE_SLUGS) } },
-      select: { slug: true, priceUsd: true, listPriceUsd: true },
-    });
-    return rows.map((r) => ({
-      slug: r.slug,
-      priceCents: toCents(r.priceUsd) ?? 0,
-      listCents: toCents(r.listPriceUsd),
-    }));
+    return await query();
   } catch (error) {
     console.error(
       "[pricing] could not read prices from the database; using the fallback prices. Run `prisma migrate deploy`.",
@@ -73,15 +94,12 @@ async function readPriceRows(): Promise<PriceRow[]> {
   }
 }
 
-/**
- * The website's prices, read from the database (CatalogItem rows edited in admin Settings).
- * Read on every request, so an admin change shows at once; cached for the rest of the request.
- * A price missing from the database falls back to FALLBACK_ROWS (logged), so pages still render.
- */
-export const loadPricingCatalog = cache(async (): Promise<PricingCatalog> => {
+async function buildCatalog(
+  query: () => Promise<PriceRow[]>,
+): Promise<PricingCatalog> {
   // Prices change in admin at any time: never bake them into a static page at build time.
   await connection();
-  const fromDb = await readPriceRows();
+  const fromDb = await readPriceRows(query);
   const have = new Set(fromDb.map((r) => r.slug));
   const missing = FALLBACK_ROWS.filter((r) => !have.has(r.slug));
   if (missing.length > 0 && fromDb.length > 0) {
@@ -90,7 +108,19 @@ export const loadPricingCatalog = cache(async (): Promise<PricingCatalog> => {
     );
   }
   return buildPricingCatalog([...fromDb, ...missing]);
-});
+}
+
+/**
+ * Prices for pages that only show them (CatalogItem rows edited in admin Settings). An admin
+ * change shows within 60 seconds. A price missing from the database falls back to FALLBACK_ROWS
+ * (logged), so pages still render.
+ */
+export const loadPricingCatalog = cache(() => buildCatalog(cachedPriceRows));
+
+/** Prices read from the database now: use wherever an amount is charged or confirmed. */
+export const loadFreshPricingCatalog = cache(() =>
+  buildCatalog(queryPriceRows),
+);
 
 /** Id of an active catalog row, for an order line. Throws if it was removed in admin. */
 export async function catalogItemIdFor(slug: string): Promise<string> {

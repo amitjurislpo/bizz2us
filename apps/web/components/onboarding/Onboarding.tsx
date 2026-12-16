@@ -662,7 +662,8 @@ export function Onboarding({
             Finish your account setup
           </h1>
           <p className="po-lead">
-            Confirm your email address and set a password for your new Bizz2US account.
+            Confirm your email address and set a password for your new Bizz2US
+            account.
           </p>
         </div>
         {google || signedInOther ? (

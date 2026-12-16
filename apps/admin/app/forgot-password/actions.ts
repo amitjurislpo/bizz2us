@@ -9,7 +9,7 @@ import {
   clearFailures,
   isEmailLockedOut,
   lockMessageFor,
-  registerFailure,
+  reserveAttempt,
 } from "../../src/lib/credentials";
 import { lockMessage } from "../../src/lib/lockout";
 import type { FormState } from "../login/actions";
@@ -78,8 +78,12 @@ export async function resetPasswordAction(
   if (await isEmailLockedOut(email)) {
     return { error: (await lockMessageFor(email)) ?? RESET_ERROR };
   }
+  const attempt = await reserveAttempt(email);
+  if (!attempt) {
+    return { error: (await lockMessageFor(email)) ?? RESET_ERROR };
+  }
   if (!(await consumeAdminOtp("reset", email, otpCode))) {
-    return { error: lockMessage(await registerFailure(email), new Date()) };
+    return { error: lockMessage(attempt, new Date()) };
   }
   await clearFailures(email);
 

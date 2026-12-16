@@ -17,12 +17,12 @@ export default function TermsPage() {
           heading: "Who we are and what we do",
           body: (
             <p>
-              Bizz2US (“we”, “us”) helps founders around the world
-              form and run companies in the United States. Our services include
-              company formation, EIN and tax registration support, registered
-              agent, virtual address and mailbox, bank account assistance,
-              bookkeeping, compliance support and expert consultations. Our team
-              works from India.
+              Bizz2US (“we”, “us”) helps founders around the world form and run
+              companies in the United States. Our services include company
+              formation, EIN and tax registration support, registered agent,
+              virtual address and mailbox, bank account assistance, bookkeeping,
+              compliance support and expert consultations. Our team works from
+              India.
             </p>
           ),
         },

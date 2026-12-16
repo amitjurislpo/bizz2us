@@ -18,8 +18,11 @@ COPY . .
 RUN pnpm install --frozen-lockfile
 # Non-secret values that Next.js bakes into the build.
 ARG SITE_URL=""
+# "true" lets search engines index the website; anything else keeps them out.
+ARG ALLOW_INDEXING=""
 ARG NEXT_PUBLIC_WHATSAPP_NUMBER=""
 ENV SITE_URL=${SITE_URL} \
+    ALLOW_INDEXING=${ALLOW_INDEXING} \
     NEXT_PUBLIC_WHATSAPP_NUMBER=${NEXT_PUBLIC_WHATSAPP_NUMBER}
 RUN pnpm exec turbo run build --filter=@juris/${APP}
 # Standalone server + the static files it does not copy itself.

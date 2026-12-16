@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   canTransition,
   currentKycStatuses,
+  missingKycTypes,
   getAllowedTransitions,
   transitionStatus,
 } from "./status.js";
@@ -143,5 +144,61 @@ describe("currentKycStatuses", () => {
         doc("ADDRESS_PROOF", "REJECTED", 2),
       ]),
     ).toEqual(["APPROVED", "REJECTED"]);
+  });
+});
+
+describe("required KYC documents", () => {
+  const required = ["PASSPORT", "ADDRESS_PROOF"];
+
+  it("lists the types without an approved upload", () => {
+    expect(
+      missingKycTypes(
+        [
+          { docType: "passport", status: "APPROVED" },
+          { docType: "ADDRESS_PROOF", status: "PENDING" },
+        ],
+        required,
+      ),
+    ).toEqual(["ADDRESS_PROOF"]);
+  });
+
+  it("blocks review while a required document is missing", () => {
+    const context = {
+      kind: "FORMATION" as const,
+      detailsComplete: true,
+      kycDocuments: [{ status: "APPROVED" as const }],
+    };
+    expect(
+      canTransition("DETAILS_PENDING", "READY_FOR_REVIEW", {
+        ...context,
+        requiredKycMissing: true,
+      }),
+    ).toBe(false);
+    expect(canTransition("DETAILS_PENDING", "READY_FOR_REVIEW", context)).toBe(
+      true,
+    );
+  });
+});
+
+describe("registered agent add-on", () => {
+  const context = { kind: "SERVICES" as const, agentAddon: true };
+
+  it("is completed directly, without details or KYC", () => {
+    expect(getAllowedTransitions("PAID", context)).toEqual(["COMPLETED"]);
+    expect(getAllowedTransitions("DETAILS_PENDING", context)).toEqual([
+      "COMPLETED",
+    ]);
+  });
+
+  it("has no filing steps and still needs payment first", () => {
+    expect(canTransition("DRAFT", "COMPLETED", context)).toBe(false);
+    expect(canTransition("DRAFT", "PAID", context)).toBe(true);
+    expect(canTransition("PAID", "DETAILS_PENDING", context)).toBe(false);
+  });
+
+  it("does not change other service orders", () => {
+    expect(canTransition("PAID", "COMPLETED", { kind: "SERVICES" })).toBe(
+      false,
+    );
   });
 });

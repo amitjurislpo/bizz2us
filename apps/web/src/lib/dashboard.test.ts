@@ -357,3 +357,16 @@ describe("bankHelpUnlocked", () => {
     expect(bankHelpUnlocked([])).toBe(false);
   });
 });
+
+describe("registered agent add-on", () => {
+  const addon = {
+    kind: "SERVICES" as const,
+    agentAddon: true,
+  };
+
+  it("goes from paid to completed", () => {
+    expect(progressPercent({ ...addon, status: "PAID" })).toBe(0);
+    expect(progressPercent({ ...addon, status: "DETAILS_PENDING" })).toBe(0);
+    expect(progressPercent({ ...addon, status: "COMPLETED" })).toBe(100);
+  });
+});

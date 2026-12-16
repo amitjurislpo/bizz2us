@@ -8,6 +8,8 @@ import { prisma } from "@juris/db";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { hashEmailOtp } from "../../../../src/lib/otp";
+import { withinLimit } from "../../../../src/lib/rate-limit";
+import { clientIp } from "../../../../src/lib/rate-limit-rules";
 
 const requestSchema = z.object({
   email: z
@@ -18,9 +20,22 @@ const requestSchema = z.object({
 
 const codeLifetimeMs = 10 * 60 * 1000;
 const resendCooldownMs = 30 * 1000;
+/** Code requests allowed from one address, so it cannot be used to mail many people. */
+const ipMax = 60;
+const ipWindowMs = 10 * 60 * 1000;
 
 export async function POST(request: Request) {
-  const parsed = requestSchema.safeParse(await request.json());
+  const ip = clientIp(request.headers, Boolean(process.env.VERCEL));
+  if (!(await withinLimit(`otp-ip:${ip}`, ipMax, ipWindowMs))) {
+    return NextResponse.json(
+      { error: "Too many code requests. Try again in a few minutes." },
+      { status: 429 },
+    );
+  }
+
+  const parsed = requestSchema.safeParse(
+    await request.json().catch(() => null),
+  );
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Enter a valid email address." },
@@ -47,15 +62,35 @@ export async function POST(request: Request) {
     );
   }
 
-  const recentToken = await prisma.verificationToken.findFirst({
-    where: {
-      identifier: email,
-      expires: { gt: now },
-      createdAt: { gt: new Date(now.getTime() - resendCooldownMs) },
-    },
-    select: { identifier: true },
+  const authSecret = process.env.AUTH_SECRET;
+  if (!authSecret)
+    throw new Error("AUTH_SECRET is required to issue email sign-in codes");
+
+  const code = generateOtp();
+  const token = hashEmailOtp(email, code, authSecret);
+  // The lock makes parallel requests take turns, so the resend cooldown cannot be skipped.
+  const issued = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`otp:${email}`}))`;
+    const recentToken = await tx.verificationToken.findFirst({
+      where: {
+        identifier: email,
+        expires: { gt: now },
+        createdAt: { gt: new Date(Date.now() - resendCooldownMs) },
+      },
+      select: { identifier: true },
+    });
+    if (recentToken) return false;
+    await tx.verificationToken.deleteMany({ where: { identifier: email } });
+    await tx.verificationToken.create({
+      data: {
+        identifier: email,
+        token,
+        expires: new Date(now.getTime() + codeLifetimeMs),
+      },
+    });
+    return true;
   });
-  if (recentToken) {
+  if (!issued) {
     return NextResponse.json(
       {
         message:
@@ -64,21 +99,6 @@ export async function POST(request: Request) {
       { status: 202 },
     );
   }
-
-  const authSecret = process.env.AUTH_SECRET;
-  if (!authSecret)
-    throw new Error("AUTH_SECRET is required to issue email sign-in codes");
-
-  const code = generateOtp();
-  const token = hashEmailOtp(email, code, authSecret);
-  await prisma.verificationToken.deleteMany({ where: { identifier: email } });
-  await prisma.verificationToken.create({
-    data: {
-      identifier: email,
-      token,
-      expires: new Date(now.getTime() + codeLifetimeMs),
-    },
-  });
 
   const message = {
     to: email,

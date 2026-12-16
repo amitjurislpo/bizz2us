@@ -38,7 +38,7 @@ function toastHtml(u: (typeof UPDATES)[number], k: number): string {
   return (
     `<div class="ec-toast" style="top:${s.top}px;opacity:${s.opacity};transform:scale(${s.scale})">` +
     `<div class="ec-ti">${u.icon}</div>` +
-    `<div class="ec-tx"><b>${esc(u.title)}</b><span>${esc(u.service)} · just now</span></div>` +
+    `<div class="ec-tx"><b>${esc(u.title)}</b><span>${esc(u.service)} · example</span></div>` +
     `<span class="ec-ok">✓</span></div>`
   );
 }
@@ -61,6 +61,7 @@ export function existingCompanyMarkup(href = "/start"): string {
     `<p class="ec-sub">Bring it to one dashboard for compliance, bookkeeping and taxes.</p>` +
     `<div class="ec-chips">${chips}</div></div>` +
     `<div class="ec-col"><div class="ec-feed" id="ecFeed" aria-hidden="true">${first.map(toastHtml).join("")}</div>` +
+    `<p class="ec-note">Illustrative examples, not real client activity.</p>` +
     `<a class="ec-cta" href="${esc(href)}">Onboard your own business <span class="ec-ar" aria-hidden="true">→</span></a></div>` +
     `</section>`
   );

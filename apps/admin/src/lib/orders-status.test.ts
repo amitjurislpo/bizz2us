@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildStatusContext,
   buildStatusEmail,
+  includesEin,
   needsReason,
   orderRef,
   selectableStatuses,
@@ -90,5 +91,19 @@ describe("buildStatusEmail", () => {
 describe("orderRef", () => {
   it("uses the last 8 characters in upper case", () => {
     expect(orderRef("cmabc12345678xyz")).toBe("#45678XYZ");
+  });
+});
+
+describe("includesEin", () => {
+  it("is true for plan formations and for a bought EIN item", () => {
+    const base = { kind: "FORMATION" as const, itemSlugs: ["start-plan"] };
+    expect(includesEin({ ...base, tags: ["plan:start"] })).toBe(true);
+    expect(includesEin({ ...base, tags: [] })).toBe(false);
+    expect(
+      includesEin({ kind: "SERVICES", tags: [], itemSlugs: ["ein"] }),
+    ).toBe(true);
+    expect(
+      includesEin({ kind: "SERVICES", tags: ["ra:addon"], itemSlugs: [] }),
+    ).toBe(false);
   });
 });

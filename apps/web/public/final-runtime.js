@@ -30,13 +30,13 @@ const LAYOUTS_OLD = [
 const SERVICES = {
   llc:{name:'US LLC Formation',group:'Start',price:'',unit:'+ state fee',time:'~7 business days',desc:'LLC in Delaware, Wyoming, Texas and 6 more states. The simplest way to own a US company from anywhere in the world.',who:'E-commerce sellers, IT services, freelancers and consultants billing US clients.',incl:['Name availability check (LLC)','Articles of organization','Basic operating agreement','State filing','Email support'],good:['You don’t need to be a US citizen or visit the US','Owners can live anywhere','EIN is a separate step ($80)','Not sure LLC is right? Compare it with a C-Corp'],plan:'starter'},
   ccorp:{name:'US C-Corp Formation',group:'Start',price:'',unit:'+ state fee',time:'~7 business days',desc:'C-Corporation for startups that plan to raise money from investors.',who:'Startups and founders planning to raise investment or issue shares.',incl:['Name availability check for C-Corp','C-Corp formation','Bylaws & certificates','Articles of incorporation','Registered agent (1 year)','EIN included','State filing'],good:['Investors usually prefer a Delaware C-Corp','You can issue shares to co-founders','Owners can live anywhere'],plan:'premium'},
-  ein:{name:'EIN & Tax Registration',group:'Start',price:'',unit:'one-time',time:'[timeline to confirm]',desc:'Your US tax ID from the IRS — needed for a bank account, payments and taxes.',who:'Every new US company, and existing companies without an EIN.',incl:['Preparation of IRS Form SS-4','Filing with the IRS','EIN letter shared in your dashboard'],good:['No SSN needed','Required to open a US bank account']},
+  ein:{name:'EIN & Tax Registration',group:'Start',price:'',unit:'one-time',time:'',desc:'Your US tax ID from the IRS — needed for a bank account, payments and taxes.',who:'Every new US company, and existing companies without an EIN.',incl:['Preparation of IRS Form SS-4','Filing with the IRS','EIN letter shared in your dashboard'],good:['No SSN needed','Required to open a US bank account']},
   agent:{name:'Registered Agent',group:'Start',price:'',unit:'per year',time:'Yearly',desc:'The official address in your state where legal notices are received.',who:'Every US company (required in each state).',incl:['Registered address in your state','Legal notices scanned & forwarded','Compliance reminders'],good:['Included for 1 year in the Premium plan']},
   bank:{name:'Bank Account Assistance',group:'Run',price:'',unit:'one-time',time:'After formation',desc:'Unlocks in your dashboard once your company is formed with us.',who:'Companies we have formed, once the state has approved them.',incl:['Document checklist','Application support','Follow-up until approved'],good:['Needs your EIN first']},
-  mailbox:{name:'Virtual Address & Mailbox',group:'Run',price:'',unit:'per month',time:'Monthly',desc:'A US mailing address with scanned mail in your dashboard.',who:'Founders who need a US address for mail and websites.',incl:['US mailing address','Mail scanned and uploaded','Forwarding on request'],good:['Cancel any time <span class="ph">[confirm terms]</span>']},
+  mailbox:{name:'Virtual Address & Mailbox',group:'Run',price:'',unit:'per month',time:'Monthly',desc:'A US mailing address with scanned mail in your dashboard.',who:'Founders who need a US address for mail and websites.',incl:['US mailing address','Mail scanned and uploaded','Forwarding on request'],good:['Cancel any time']},
   office:{name:'Physical Office Address',group:'Run',price:'',unit:'per month',time:'Monthly',desc:'A real office address for bank and platform verifications.',who:'Sellers and companies that need a verifiable physical address.',incl:['Physical US office address','Usable for verifications'],good:['Useful for marketplace and bank checks']},
   books:{name:'Accounting & Bookkeeping',group:'Run',price:'',unit:'per month',time:'Monthly',desc:'Monthly books kept by our accounting team.',who:'Companies with regular US income and expenses.',incl:['Monthly bookkeeping','Reports in your dashboard','Year-end ready books'],good:['Makes tax filing simple']},
-  warehouse:{name:'Warehousing & Fulfilment',group:'Grow',price:'',unit:'one-time',time:'[timeline to confirm]',desc:'Store and ship your products from New York, Texas or California.',who:'E-commerce and import-export sellers shipping to US customers.',incl:['Warehousing in NY, TX or CA','Order processing & fulfilment','Consultation call to plan your setup'],good:['Only warehousing questions are asked — no company-formation form'],plan:'warehouse'},
+  warehouse:{name:'Warehousing & Fulfilment',group:'Grow',price:'',unit:'one-time',time:'',desc:'Store and ship your products from New York, Texas or California.',who:'E-commerce and import-export sellers shipping to US customers.',incl:['Warehousing in NY, TX or CA','Order processing & fulfilment','Consultation call to plan your setup'],good:['Only warehousing questions are asked — no company-formation form'],plan:'warehouse'},
   compliance:{name:'Compliance & Annual Filings',group:'Grow',price:'',unit:'per year',time:'Yearly',desc:'Annual reports and state filings, done on time.',who:'Every active US company.',incl:['Annual report filing','Deadline reminders'],good:['Avoid state penalties']},
   tax:{name:'US Tax Filing',group:'Grow',price:'',unit:'per year',time:'Yearly',desc:'Federal and state tax returns for your US company.',who:'Every US company with an EIN.',incl:['Federal return','State return where needed'],good:['Prepared with your bookkeeping data']}
 };
@@ -109,7 +109,7 @@ const HEROES=[
   </div>
   <div class="mini-track"><div style="font-family:var(--head);font-weight:700;font-size:19px">Your company in 4 steps</div>
     <div class="mt-row"><div class="mt-dot" style="background:var(--green);color:#fff">✓</div><div style="flex:1"><b>Company formed (LLC / C-Corp)</b><div class="muted" style="font-size:13px">~7 business days</div></div><span class="st done">Done</span></div>
-    <div class="mt-row"><div class="mt-dot pulse" style="background:var(--blue);color:var(--btn-fg)">2</div><div style="flex:1"><b>EIN (US tax ID)</b><div class="muted" style="font-size:13px"><span class="ph">[timeline to confirm]</span></div></div><span class="st now">In progress</span></div>
+    <div class="mt-row"><div class="mt-dot pulse" style="background:var(--blue);color:var(--btn-fg)">2</div><div style="flex:1"><b>EIN (US tax ID)</b><div class="muted" style="font-size:13px"></div></div><span class="st now">In progress</span></div>
     <div class="mt-row"><div class="mt-dot" style="background:var(--blue-100);color:var(--text)">3</div><div style="flex:1"><b>US bank account help</b><div class="muted" style="font-size:13px">After EIN</div></div><span class="st next">Up next</span></div>
     <div class="mt-row"><div class="mt-dot" style="background:var(--blue-100);color:var(--text)">4</div><div style="flex:1"><b>Registered agent, address &amp; compliance</b><div class="muted" style="font-size:13px">Ongoing</div></div></div>
   </div></div></section>`],
@@ -123,12 +123,11 @@ const HEROES=[
     <a class="door" href="#/start" style="background:#fff;color:#0B1B3F"><span style="width:46px;height:46px;border-radius:12px;background:var(--blue-50);color:var(--blue);display:flex;align-items:center;justify-content:center">${ICON.plus}</span><h3 style="font-size:22px">Start a new business</h3><p style="font-size:15px;color:#475569">Register a new company, choose your structure, and get everything set up from scratch.</p><b style="color:var(--blue)">Launch your company →</b></a>
     <a class="door" href="#/services" style="background:var(--navy2);color:#fff;border:1.5px solid var(--dark-line)"><span style="width:46px;height:46px;border-radius:12px;background:var(--blue);display:flex;align-items:center;justify-content:center">${ICON.chart}</span><h3 style="font-size:22px">Manage an existing business</h3><p style="font-size:15px;color:#CBD5E1">Compliance, taxes, bookkeeping, or legal support for your current company.</p><b style="color:var(--on-dark-accent)">See services →</b></a>
   </div>
-  <div style="display:flex;gap:20px;flex-wrap:wrap;justify-content:center;font-size:14px;color:#CBD5E1"><span class="ph">[X] companies formed</span><span>·</span><span class="ph">[Rating] on Google</span><span>·</span><span>Indian CA / CS team</span></div>
+  <div style="display:flex;gap:20px;flex-wrap:wrap;justify-content:center;font-size:14px;color:#CBD5E1"><span>Indian CA / CS team</span></div>
  </div></section>`],
  ['Price & proof up front','Reviews, two help paths and plan prices on first screen',(id)=>`
  <section class="hero" ${id} data-chg="2" style="background:var(--soft)"><div class="container hero-grid">
   <div style="display:flex;flex-direction:column;gap:20px">
-    <div style="font-size:14px"><span class="stars">★★★★★</span> <b class="ph">[Rating]</b> from <span class="ph">[N]</span> verified reviews</div>
     <h1>Start your US company from India, with experts beside you</h1>
     <p class="lead">Pick how much help you want. Same fast filing either way.</p>
     <label class="radio-card sel rc"><input type="radio" name="path${Math.random()}" checked data-go="#/start"><span><b>I know what I need</b><br><span class="muted" style="font-size:14px">Choose a plan and pay online in 5 minutes.</span></span></label>
@@ -143,7 +142,7 @@ const HEROES=[
   </div></div></section>`],
  ['Spotlight + instant quote','Big centred promise with a live “state → total” quote bar',(id)=>`
  <section class="hero h4" ${id} data-chg="2"><div class="container" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:22px">
-  <span class="pill">Trusted by founders worldwide · <span class="ph">[X]</span> companies formed</span>
+  <span class="pill">Trusted by founders worldwide</span>
   <h1 style="max-width:980px">Your US company, launched from anywhere in <span style="background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent">~7 business days</span></h1>
   <p class="lead" style="margin:0 auto;text-align:center">LLC or C-Corp, EIN, bank account and compliance — handled by CA/CS experts who work in your time zone.</p>
   <div class="quote-bar q4">
@@ -201,7 +200,7 @@ const HEROES=[
    <div style="display:flex;flex-direction:column;gap:18px"><p class="lead" style="font-size:18px">US company formation, EIN, banking and compliance for founders worldwide — by the Bizz2US team.</p>
    <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-primary btn-lg" href="#/start">Launch Your Company</a><a class="btn btn-outline btn-lg" href="#/pricing">Pricing</a></div></div>
   </div>
-  <div class="h8-stats"><div><b>$249</b><span class="muted">LLC + state fee</span></div><div><b>~7 days</b><span class="muted">to form your company</span></div><div><b>9</b><span class="muted">US states</span></div><div><b class="ph">[X]+</b><span class="muted">companies formed</span></div></div>
+  <div class="h8-stats"><div><b>$249</b><span class="muted">LLC + state fee</span></div><div><b>~7 days</b><span class="muted">to form your company</span></div><div><b>9</b><span class="muted">US states</span></div></div>
  </div></section>`],
  ['Company name search','“Is my company name available?” search box — instant engagement',(id)=>`
  <section class="hero h9" ${id} data-chg="2"><div class="container" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:22px">
@@ -292,8 +291,7 @@ HEROES.push(
   <div class="glass" style="padding:18px 26px;display:flex;gap:34px;flex-wrap:wrap;justify-content:center">
    <div><b style="font-size:28px;font-family:var(--head)">$249</b><div style="font-size:13px;color:#CBD5E1">LLC + state fee</div></div>
    <div><b style="font-size:28px;font-family:var(--head)">~7 days</b><div style="font-size:13px;color:#CBD5E1">to form</div></div>
-   <div><b style="font-size:28px;font-family:var(--head)">9</b><div style="font-size:13px;color:#CBD5E1">US states</div></div>
-   <div><b style="font-size:28px;font-family:var(--head)" class="ph">[X]+</b><div style="font-size:13px;color:#CBD5E1">companies formed</div></div></div>
+   <div><b style="font-size:28px;font-family:var(--head)">9</b><div style="font-size:13px;color:#CBD5E1">US states</div></div></div>
   ${CTA2(1)}</div></section>`],
  ['Futuristic globe','Rotating dotted globe with a live India → USA flight arc',(id)=>`
  <section class="hero on-dark" ${id} data-chg="2" style="background:radial-gradient(800px 520px at 75% 45%,color-mix(in srgb,var(--blue) 32%,transparent),transparent 70%),var(--navy);padding:70px 0"><div class="container hero-grid">
@@ -358,7 +356,7 @@ HEROES.push(
    <div class="glass p" style="grid-row:span 2"><div style="display:flex;justify-content:space-between;align-items:center"><b>Sharma Tech LLC</b><span class="live">LIVE</span></div><span style="font-size:13px;color:#94A3B8">Wyoming · sample order</span>
     ${[['done','Payment received'],['done','Expert review'],['now','Filed with the state'],['next','EIN application'],['next','Bank account']].map(r=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px"><span>${r[1]}</span><span class="st ${r[0]}">${r[0]==='done'?'Done':r[0]==='now'?'In progress':'Up next'}</span></div>`).join('')}</div>
    <div class="glass p"><span style="font-size:13px;color:#94A3B8">Formation progress</span><b style="font-family:var(--head);font-size:36px">72%</b><div class="bars">${[30,45,38,60,72,58,84].map((h,i)=>`<i style="height:${h}%;animation-delay:${i*.08}s"></i>`).join('')}</div></div>
-   <div class="glass p"><span style="font-size:13px;color:#94A3B8">Next step</span><b>EIN application</b><span style="font-size:13px;color:#CBD5E1">Your expert: <span class="ph">[Name]</span> · on WhatsApp</span></div>
+   <div class="glass p"><span style="font-size:13px;color:#94A3B8">Next step</span><b>EIN application</b><span style="font-size:13px;color:#CBD5E1">Your expert · on WhatsApp</span></div>
   </div></div></section>`]
 );
 
@@ -426,7 +424,7 @@ function startNet(cv){if(cv.dataset.on)return;cv.dataset.on=1;const ctx=cv.getCo
   for(let i=0;i<ps.length;i++){const a=ps[i];for(let j=i+1;j<ps.length;j++){const b=ps[j],d=(a.x-b.x)**2+(a.y-b.y)**2;if(d<16900){ctx.globalAlpha=(1-d/16900)*.4;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}
    const d=(a.x-m.x)**2+(a.y-m.y)**2;if(d<40000){ctx.globalAlpha=(1-d/40000)*.9;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(m.x,m.y);ctx.stroke();}}
   ctx.globalAlpha=.9;for(const p of ps){ctx.beginPath();ctx.arc(p.x,p.y,1.8,0,7);ctx.fill();}ctx.globalAlpha=1;})();}
-function startTyper(pre){if(pre.dataset.on)return;pre.dataset.on=1;const L=[['cm','$ bizz2us launch --name "Sharma Tech" --type LLC --state WY'],['dim','› Checking name availability…'],['ok','  ✓ Name looks available'],['dim','› Preparing articles of organization…'],['ok','  ✓ Ready for filing'],['dim','› Filing with the State of Wyoming…'],['ok','  ✓ Filed · ~7 business days'],['dim','› EIN application with the IRS… [timeline to confirm]'],['cm','  Total: $249 + $103.75 state fee = $352.75'],['ok','✓ Your US company is on its way 🚀']];
+function startTyper(pre){if(pre.dataset.on)return;pre.dataset.on=1;const L=[['cm','$ bizz2us launch --name "Sharma Tech" --type LLC --state WY'],['dim','› Checking name availability…'],['ok','  ✓ Name looks available'],['dim','› Preparing articles of organization…'],['ok','  ✓ Ready for filing'],['dim','› Filing with the State of Wyoming…'],['ok','  ✓ Filed · ~7 business days'],['dim','› EIN application with the IRS…'],['cm','  Total: $249 + $103.75 state fee = $352.75'],['ok','✓ Your US company is on its way 🚀']];
  let li=0,ci=0,html='';const caret='<span class="caret"></span>';
  (function step(){if(!pre.isConnected)return;if(li>=L.length){setTimeout(()=>{li=0;ci=0;html='';step();},3500);return;}const [c,t]=L[li];ci++;pre.innerHTML=html+`<span class="${c}">${esc(t.slice(0,ci))}</span>`+caret;
   if(ci>=t.length){html+=`<span class="${c}">${esc(t)}</span>\n`;li++;ci=0;setTimeout(step,c==='dim'?450:200);}else setTimeout(step,c==='cm'?26:12);})();}
@@ -690,24 +688,24 @@ const LB_ST=['CHECK-IN','BOARDING','IN FLIGHT','LANDED ✓'];
 const lbPick=a=>a[Math.floor(Math.random()*a.length)];
 let lbSeq=100+Math.floor(Math.random()*400);
 const lbNew=(st)=>{const f=lbPick(LB_FROM),co=lbPick(LB_CO);return {fl:'B2-'+(lbSeq++),from:f[0]+' · '+f[1],to:lbPick(LB_TO),co:co+(Math.random()<.7?' LLC':' Inc.'),st:st};};
-function liveBoardHTML(){return `<section class="lboard-sec" id="lboard" data-ghost="LIVE"><div class="container">
- <div class="sec-head" style="margin-bottom:26px"><span class="eyebrow">Live from around the world</span><h2>Founders everywhere are landing in the USA</h2></div>
+function liveBoardHTML(){return `<section class="lboard-sec" id="lboard" data-ghost="EXAMPLE"><div class="container">
+ <div class="sec-head" style="margin-bottom:26px"><span class="eyebrow">Illustrative example</span><h2>Founders everywhere are landing in the USA</h2></div>
  <div class="fboard lboard"><div class="fb-head"><span>✈ DEPARTURES · WORLD → USA</span><span id="lbClock">--:-- ET</span></div>
  <div class="fb-row fb-th"><span>FLIGHT</span><span>FROM</span><span>TO</span><span>COMPANY</span><span>STATUS</span></div>
  ${Array.from({length:6},(_,i)=>`<div class="fb-row" data-r="${i}"><span data-k="fl"></span><span data-k="from"></span><span data-k="to"></span><span data-k="co"></span><span data-k="st" class="fb-st"></span></div>`).join('')}
- <div class="lb-foot"><small>LANDED ✓ = company formed · Illustrative example names, not real clients</small><small id="lbCount"></small></div></div></div></section>`;}
+ <div class="lb-foot"><small>LANDED ✓ = company formed · Illustrative animation: not real clients or live activity</small><small id="lbCount"></small></div></div></div></section>`;}
 const FLAP_CH='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-·';
 function flapTo(el,text,fast){if(el._t)clearInterval(el._t);const from=el.textContent||'',L=Math.max(from.length,text.length);let step=0;const maxStep=fast?6:14;
  el._t=setInterval(()=>{step++;let out='';for(let i=0;i<L;i++){const settle=Math.floor(maxStep*.4)+i*.6;const t=text[i]||' ';if(step>=settle||t===' '||t==='·'||t==='✓')out+=t;else out+=FLAP_CH[Math.floor(Math.random()*FLAP_CH.length)];}
   el.textContent=out.replace(/\s+$/,'');if(step>=maxStep*.4+L*.6+1){el.textContent=text;clearInterval(el._t);el._t=null;}},38);}
-function startLiveBoard(sec){if(sec.dataset.on)return;sec.dataset.on=1;const rows=$$('.fb-row[data-r]',sec);const data=rows.map(()=>lbNew(Math.floor(Math.random()*4)));let landed=0;
- const paint=(i,keys)=>{const r=rows[i],d=data[i];(keys||['fl','from','to','co','st']).forEach(k=>{const el=$(`[data-k="${k}"]`,r);flapTo(el,k==='st'?LB_ST[d.st]:d[k],!keys);if(k==='st'){el.classList.toggle('ok',d.st===3);el.classList.toggle('st-fly',d.st===2);el.classList.toggle('st-brd',d.st===1);}});};
+function startLiveBoard(sec){if(sec.dataset.on)return;sec.dataset.on=1;const rows=$$('.fb-row[data-r]',sec);const data=rows.map(()=>lbNew(Math.floor(Math.random()*4)));const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const paint=(i,keys)=>{const r=rows[i],d=data[i];(keys||['fl','from','to','co','st']).forEach(k=>{const el=$(`[data-k="${k}"]`,r);const v=k==='st'?LB_ST[d.st]:d[k];if(still)el.textContent=v;else flapTo(el,v,!keys);if(k==='st'){el.classList.toggle('ok',d.st===3);el.classList.toggle('st-fly',d.st===2);el.classList.toggle('st-brd',d.st===1);}});};
  rows.forEach((_,i)=>paint(i));
- const clock=()=>{const c=$('#lbClock',sec);if(c)c.textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' '+(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',timeZoneName:'short'}).formatToParts(new Date()).find(x=>x.type==='timeZoneName')||{value:'ET'}).value;const n=$('#lbCount',sec);if(n)n.textContent=landed?`${landed} landed while you were here`:'';};
+ const clock=()=>{const c=$('#lbClock',sec);if(c)c.textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' '+(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',timeZoneName:'short'}).formatToParts(new Date()).find(x=>x.type==='timeZoneName')||{value:'ET'}).value;};
  const tick=()=>{if(!sec.isConnected)return;const r=sec.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight){const i=Math.floor(Math.random()*rows.length),d=data[i];
-   if(d.st===3){data[i]=lbNew(0);paint(i,['fl','from','to','co','st']);}else{d.st++;if(d.st===3)landed++;paint(i,['st']);}}
+   if(d.st===3){data[i]=lbNew(0);paint(i,['fl','from','to','co','st']);}else{d.st++;paint(i,['st']);}}
   setTimeout(tick,1333+Math.random()*1500);};
- clock();const ci=setInterval(()=>{if(!sec.isConnected)return clearInterval(ci);clock();},1000);setTimeout(tick,1200);}
+ clock();if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const ci=setInterval(()=>{if(!sec.isConnected)return clearInterval(ci);clock();},1000);setTimeout(tick,1200);}
 
 /* ================= MEGA ================= */
 function buildMega(){
@@ -727,7 +725,7 @@ function servicesBlock(id){return `<section class="sec" id="${id}" data-chg="7" 
 function faqBlock(id,plain){const f=[
  ['Do I need to be a U.S. citizen to start a business?','No. Founders living anywhere in the world can own a US LLC or C-Corp. You don’t need to visit the US.'],
  ['Which state should I choose from India?','Most founders pick Wyoming or Delaware. Our experts help you choose based on your business and plans to raise money.'],
- ['How long does it take?','Company formation takes about 7 business days. The EIN usually takes longer for founders without an SSN — <span class="ph">[timeline to confirm]</span>.'],
+ ['How long does it take?','Company formation takes about 7 business days. The EIN usually takes longer for founders without an SSN.'],
  ['Do you help with EIN and bank account setup?','Yes. EIN and bank account assistance are available as add-ons; see the pricing page.'],
  ['What is your money-back guarantee?','If your company isn’t formed because of our mistake, we refund our service fee in full. State fees are paid to the government and are not refundable. See our <a href="/refund">refund policy</a>.'],
  ['Can I talk to someone before paying?','Yes — message us or book a paid 30-minute expert call.']];

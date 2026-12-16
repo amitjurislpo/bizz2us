@@ -1,4 +1,8 @@
-import { currentKycStatuses, hasPermission } from "@juris/core";
+import {
+  currentKycStatuses,
+  hasPermission,
+  missingKycTypes,
+} from "@juris/core";
 import { prisma } from "@juris/db";
 import { Badge, Card, Table, TableContainer } from "@juris/ui";
 import Link from "next/link";
@@ -10,16 +14,23 @@ import {
   PAYMENT_LABELS,
   STATUS_LABELS,
   buildStatusContext,
+  includesEin,
   needsReason,
   orderRef,
   paymentTone,
   selectableStatuses,
   statusTone,
 } from "../../../../src/lib/orders-status";
-import { orderMissingAgent } from "../../../../src/lib/registered-agent";
+import { requiredKycDocuments } from "../../../../src/lib/orders-kyc";
+import { DeliverableUpload } from "../../../../src/components/DeliverableUpload";
+import {
+  orderMissingAgent,
+  TAG_RA_ADDON,
+} from "../../../../src/lib/registered-agent";
 import { buildTimeline } from "../../../../src/lib/orders-timeline";
 import { NoteForm } from "./note-form";
 import { AssignForm } from "./assign-form";
+import { EinForm } from "./ein-form";
 import { StatusForm } from "./status-form";
 import { formatDateTime } from "../../../../src/lib/datetime";
 import { getAdminTimeZone } from "../../../../src/lib/timezone";
@@ -93,12 +104,29 @@ export default async function OrderDetailPage({
   });
 
   const agentMissing = await orderMissingAgent(order);
+  const isAgentAddon = order.tags.includes(TAG_RA_ADDON);
+  const required = await requiredKycDocuments();
+  const missing = missingKycTypes(
+    order.kycDocuments,
+    required.map((item) => item.docType),
+  );
+  const missingLabels = required
+    .filter((item) => missing.includes(item.docType))
+    .map((item) => item.label);
+  const canUpload =
+    order.status !== "DRAFT" && hasPermission(user.role, "UPLOAD_DOCUMENTS");
   const context = buildStatusContext({
     kind: order.kind,
     detailsSubmitted: order.detailsSubmittedAt !== null,
     kycStatuses: currentKycStatuses(order.kycDocuments),
-    einOrdered: order.items.some((item) => item.catalogItem?.slug === "ein"),
+    einOrdered: includesEin({
+      kind: order.kind,
+      tags: order.tags,
+      itemSlugs: order.items.map((item) => item.catalogItem?.slug),
+    }),
+    requiredKycMissing: missing.length > 0,
     registeredAgentMissing: agentMissing,
+    agentAddon: isAgentAddon,
   });
   const statusOptions = hasPermission(user.role, "CHANGE_ORDER_STATUS")
     ? selectableStatuses(order.status, context).map((value) => ({
@@ -108,6 +136,8 @@ export default async function OrderDetailPage({
       }))
     : null;
   const canNote = hasPermission(user.role, "MANAGE_NOTES");
+  const canEditEin =
+    order.status !== "DRAFT" && hasPermission(user.role, "CHANGE_ORDER_STATUS");
   const canAssign = hasPermission(user.role, "CHANGE_ORDER_STATUS");
   const staff = canAssign
     ? (
@@ -305,8 +335,12 @@ export default async function OrderDetailPage({
               <dd>{order.company.entityType}</dd>
               <dt>Existing company</dt>
               <dd>{order.company.isExisting ? "Yes" : "No"}</dd>
-              <dt>EIN</dt>
-              <dd>{order.company.ein ?? "Not received"}</dd>
+              {canEditEin ? null : (
+                <>
+                  <dt>EIN</dt>
+                  <dd>{order.company.ein ?? "Not received"}</dd>
+                </>
+              )}
               {address.map(([key, value]) => (
                 <div key={key} className="kv-row">
                   <dt>{key}</dt>
@@ -314,6 +348,9 @@ export default async function OrderDetailPage({
                 </div>
               ))}
             </dl>
+            {canEditEin ? (
+              <EinForm orderId={order.id} ein={order.company.ein} />
+            ) : null}
             <h3 className="card-title">Members</h3>
             {order.company.members.length === 0 ? (
               <p className="muted">No members added yet.</p>
@@ -368,6 +405,16 @@ export default async function OrderDetailPage({
               ))}
             </ul>
           )}
+          {isAgentAddon ? (
+            <p className="muted">
+              Registered agent add-on: no documents needed here. Mark it
+              completed once the agent is appointed.
+            </p>
+          ) : missingLabels.length > 0 ? (
+            <p className="muted">
+              Still needed before review: {missingLabels.join(", ")}.
+            </p>
+          ) : null}
           {hasPermission(user.role, "REVIEW_KYC") ? (
             <p>
               <Link href="/kyc">Open KYC review</Link>
@@ -392,6 +439,13 @@ export default async function OrderDetailPage({
             </ul>
           )}
         </Card>
+
+        {canUpload ? (
+          <Card solid>
+            <h2 className="card-title">Upload a finished document</h2>
+            <DeliverableUpload orderId={order.id} />
+          </Card>
+        ) : null}
 
         {canNote ? (
           <Card solid>

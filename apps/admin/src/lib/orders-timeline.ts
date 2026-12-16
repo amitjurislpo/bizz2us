@@ -23,6 +23,7 @@ export interface TimelineEntry {
 const ACTION_TITLES: Record<string, string> = {
   "order.status_changed": "Status changed",
   "order.note_added": "Internal note added",
+  "company.ein_saved": "EIN saved",
 };
 
 function statusName(value: unknown): string {

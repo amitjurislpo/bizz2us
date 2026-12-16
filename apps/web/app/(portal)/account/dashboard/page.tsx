@@ -281,7 +281,7 @@ export default async function DashboardPage({
   const buckets = statusBuckets(orders, tasks);
   const paid = totalPaid(payments);
   const main = pickMainOrder(orders);
-  const mainPath = main ? pathFor(main.kind) : [];
+  const mainPath = main ? pathFor(main.kind, main.agentAddon) : [];
   const mainStep = main ? Math.max(stepIndex(main), 0) : 0;
   const mainDates = main ? stepDates(main, events) : [];
   const spend = cumulativeSpend(payments, timeZone, (d) =>
@@ -608,7 +608,7 @@ export default async function DashboardPage({
                       <small className="d-sm">
                         {o.status === "DRAFT"
                           ? "Not paid yet"
-                          : `Step ${Math.min(stepIndex(o) + 1, pathFor(o.kind).length)} of ${pathFor(o.kind).length}`}
+                          : `Step ${Math.min(stepIndex(o) + 1, pathFor(o.kind, o.agentAddon).length)} of ${pathFor(o.kind, o.agentAddon).length}`}
                       </small>
                     </td>
                     <td data-l="Total" style={{ textAlign: "right" }}>

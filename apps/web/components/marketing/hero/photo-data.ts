@@ -9,8 +9,15 @@ export const PHOTO_W = 1199;
 export const PHOTO_H = 736;
 
 /** Lit windows: cx, cy, r, fill, animation delay (s), duration (s). */
-export const TWINKLES: readonly (readonly [number, number, number, string, number, number])[] = [
-  [736, 368, 2, "#FFF7D6", 0.00, 3.0],
+export const TWINKLES: readonly (readonly [
+  number,
+  number,
+  number,
+  string,
+  number,
+  number,
+])[] = [
+  [736, 368, 2, "#FFF7D6", 0.0, 3.0],
   [847, 359, 1.4, "#FDE68A", 0.37, 3.7],
   [937, 336, 1.4, "#E0F2FE", 0.74, 4.4],
   [699, 361, 2, "#FFF7D6", 1.11, 5.1],
@@ -20,7 +27,7 @@ export const TWINKLES: readonly (readonly [number, number, number, string, numbe
   [772, 397, 1.4, "#FDE68A", 2.59, 4.4],
   [923, 288, 1.4, "#E0F2FE", 2.96, 5.1],
   [1032, 349, 2, "#FFF7D6", 3.33, 5.8],
-  [473, 400, 1.4, "#FDE68A", 3.70, 3.0],
+  [473, 400, 1.4, "#FDE68A", 3.7, 3.0],
   [504, 320, 1.4, "#E0F2FE", 4.07, 3.7],
   [818, 327, 2, "#FFF7D6", 4.44, 4.4],
   [532, 380, 1.4, "#FDE68A", 4.81, 5.1],
@@ -30,7 +37,7 @@ export const TWINKLES: readonly (readonly [number, number, number, string, numbe
   [411, 401, 1.4, "#E0F2FE", 1.29, 4.4],
   [925, 217, 2, "#FFF7D6", 1.66, 5.1],
   [775, 342, 1.4, "#FDE68A", 2.03, 5.8],
-  [505, 358, 1.4, "#E0F2FE", 2.40, 3.0],
+  [505, 358, 1.4, "#E0F2FE", 2.4, 3.0],
   [707, 345, 2, "#FFF7D6", 2.77, 3.7],
   [620, 404, 1.4, "#FDE68A", 3.14, 4.4],
   [680, 280, 1.4, "#E0F2FE", 3.51, 5.1],
@@ -40,7 +47,7 @@ export const TWINKLES: readonly (readonly [number, number, number, string, numbe
   [861, 361, 2, "#FFF7D6", 4.99, 4.4],
   [580, 351, 1.4, "#FDE68A", 0.36, 5.1],
   [903, 258, 1.4, "#E0F2FE", 0.73, 5.8],
-  [517, 331, 2, "#FFF7D6", 1.10, 3.0],
+  [517, 331, 2, "#FFF7D6", 1.1, 3.0],
   [695, 312, 1.4, "#FDE68A", 1.47, 3.7],
   [985, 357, 1.4, "#E0F2FE", 1.84, 4.4],
   [579, 264, 2, "#FFF7D6", 2.21, 5.1],
@@ -50,7 +57,7 @@ export const TWINKLES: readonly (readonly [number, number, number, string, numbe
   [909, 300, 1.4, "#FDE68A", 3.69, 4.4],
   [414, 384, 1.4, "#E0F2FE", 4.06, 5.1],
   [996, 267, 2, "#FFF7D6", 4.43, 5.8],
-  [922, 329, 1.4, "#FDE68A", 4.80, 3.0],
+  [922, 329, 1.4, "#FDE68A", 4.8, 3.0],
   [1033, 326, 1.4, "#E0F2FE", 0.17, 3.7],
   [621, 294, 2, "#FFF7D6", 0.54, 4.4],
   [529, 407, 1.4, "#FDE68A", 0.91, 5.1],
@@ -60,7 +67,7 @@ export const TWINKLES: readonly (readonly [number, number, number, string, numbe
   [837, 263, 1.4, "#E0F2FE", 2.39, 4.4],
   [1014, 239, 2, "#FFF7D6", 2.76, 5.1],
   [908, 319, 1.4, "#FDE68A", 3.13, 5.8],
-  [600, 380, 1.4, "#E0F2FE", 3.50, 3.0],
+  [600, 380, 1.4, "#E0F2FE", 3.5, 3.0],
   [797, 292, 2, "#FFF7D6", 3.87, 3.7],
   [838, 331, 1.4, "#FDE68A", 4.24, 4.4],
   [904, 278, 1.4, "#E0F2FE", 4.61, 5.1],
@@ -70,7 +77,7 @@ export const TWINKLES: readonly (readonly [number, number, number, string, numbe
   [920, 254, 2, "#FFF7D6", 1.09, 4.4],
   [687, 368, 1.4, "#FDE68A", 1.46, 5.1],
   [755, 384, 1.4, "#E0F2FE", 1.83, 5.8],
-  [491, 344, 2, "#FFF7D6", 2.20, 3.0],
+  [491, 344, 2, "#FFF7D6", 2.2, 3.0],
   [482, 353, 1.4, "#FDE68A", 2.57, 3.7],
   [662, 408, 1.4, "#E0F2FE", 2.94, 4.4],
   [668, 354, 2, "#FFF7D6", 3.31, 5.1],
@@ -80,7 +87,7 @@ export const TWINKLES: readonly (readonly [number, number, number, string, numbe
   [991, 307, 1.4, "#FDE68A", 4.79, 4.4],
   [763, 323, 1.4, "#E0F2FE", 0.16, 5.1],
   [782, 381, 2, "#FFF7D6", 0.53, 5.8],
-  [649, 404, 1.4, "#FDE68A", 0.90, 3.0],
+  [649, 404, 1.4, "#FDE68A", 0.9, 3.0],
   [591, 263, 1.4, "#E0F2FE", 1.27, 3.7],
   [1019, 277, 2, "#FFF7D6", 1.64, 4.4],
   [920, 313, 1.4, "#FDE68A", 2.01, 5.1],
@@ -90,7 +97,7 @@ export const TWINKLES: readonly (readonly [number, number, number, string, numbe
   [913, 210, 1.4, "#E0F2FE", 3.49, 4.4],
   [495, 302, 2, "#FFF7D6", 3.86, 5.1],
   [480, 325, 1.4, "#FDE68A", 4.23, 5.8],
-  [1020, 253, 1.4, "#E0F2FE", 4.60, 3.0],
+  [1020, 253, 1.4, "#E0F2FE", 4.6, 3.0],
   [473, 362, 2, "#FFF7D6", 4.97, 3.7],
   [512, 398, 1.4, "#FDE68A", 0.34, 4.4],
   [558, 380, 1.4, "#E0F2FE", 0.71, 5.1],
@@ -103,8 +110,16 @@ export const TWINKLES: readonly (readonly [number, number, number, string, numbe
 ];
 
 /** Light glints on the river: cx, cy, rx, ry, fill, animation delay (s), duration (s). */
-export const GLINTS: readonly (readonly [number, number, number, number, string, number, number])[] = [
-  [538, 552, 5, 1.2, "rgb(255,215,176)", 0.00, 2.2],
+export const GLINTS: readonly (readonly [
+  number,
+  number,
+  number,
+  number,
+  string,
+  number,
+  number,
+])[] = [
+  [538, 552, 5, 1.2, "rgb(255,215,176)", 0.0, 2.2],
   [433, 546, 7, 1.2, "rgb(206,165,123)", 0.53, 2.8],
   [1012, 636, 9, 1.2, "rgb(156,120,84)", 1.06, 3.4],
   [604, 540, 11, 1.2, "rgb(176,175,169)", 1.59, 4.0],
@@ -114,7 +129,7 @@ export const GLINTS: readonly (readonly [number, number, number, number, string,
   [724, 669, 11, 1.2, "rgb(156,135,98)", 3.71, 3.4],
   [739, 654, 5, 1.2, "rgb(162,110,73)", 0.24, 4.0],
   [517, 615, 7, 1.2, "rgb(166,125,91)", 0.77, 4.6],
-  [823, 696, 9, 1.2, "rgb(158,137,112)", 1.30, 2.2],
+  [823, 696, 9, 1.2, "rgb(158,137,112)", 1.3, 2.2],
   [526, 588, 11, 1.2, "rgb(172,123,85)", 1.83, 2.8],
   [829, 534, 5, 1.2, "rgb(244,233,199)", 2.36, 3.4],
   [841, 615, 7, 1.2, "rgb(175,147,120)", 2.89, 4.0],
@@ -124,7 +139,7 @@ export const GLINTS: readonly (readonly [number, number, number, number, string,
   [775, 531, 7, 1.2, "rgb(195,180,144)", 1.01, 3.4],
   [799, 531, 9, 1.2, "rgb(217,206,180)", 1.54, 4.0],
   [802, 702, 11, 1.2, "rgb(175,155,127)", 2.07, 4.6],
-  [862, 627, 5, 1.2, "rgb(167,135,109)", 2.60, 2.2],
+  [862, 627, 5, 1.2, "rgb(167,135,109)", 2.6, 2.2],
   [817, 639, 7, 1.2, "rgb(150,130,105)", 3.13, 2.8],
   [496, 669, 9, 1.2, "rgb(211,183,146)", 3.66, 3.4],
   [796, 720, 11, 1.2, "rgb(176,161,135)", 0.19, 4.0],
@@ -134,7 +149,7 @@ export const GLINTS: readonly (readonly [number, number, number, number, string,
   [607, 687, 11, 1.2, "rgb(144,116,87)", 2.31, 3.4],
   [532, 690, 5, 1.2, "rgb(163,125,92)", 2.84, 4.0],
   [832, 687, 7, 1.2, "rgb(159,143,115)", 3.37, 4.6],
-  [649, 564, 9, 1.2, "rgb(170,142,105)", 3.90, 2.2],
+  [649, 564, 9, 1.2, "rgb(170,142,105)", 3.9, 2.2],
   [811, 552, 11, 1.2, "rgb(255,233,198)", 0.43, 2.8],
   [682, 531, 5, 1.2, "rgb(205,175,124)", 0.96, 3.4],
   [799, 570, 7, 1.2, "rgb(198,181,146)", 1.49, 4.0],
@@ -163,7 +178,13 @@ export const WATER_POLYGONS = [
 /** Framing: desktop shows the whole photo zoomed out; mobile crops to bridge + skyline. */
 /* Desktop zoomed in 7% on the bridge (Amit, 2026-12-08): was "0 -110 1060 960";
    same right edge and vertical centre, size / 1.07. */
-export const VIEWBOX_DESKTOP = { box: "69.4 -78.6 990.6 897.2", par: "xMaxYMid meet" } as const;
-export const VIEWBOX_MOBILE = { box: "60 50 992 680", par: "xMidYMid slice" } as const;
+export const VIEWBOX_DESKTOP = {
+  box: "69.4 -78.6 990.6 897.2",
+  par: "xMaxYMid meet",
+} as const;
+export const VIEWBOX_MOBILE = {
+  box: "60 50 992 680",
+  par: "xMidYMid slice",
+} as const;
 /** Visible photo area (hides the Gemini mark at the bottom-right). */
 export const PHOTO_CLIP = { x: 0, y: 0, w: 1052, h: 736 } as const;
