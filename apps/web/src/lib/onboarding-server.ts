@@ -2,7 +2,7 @@ import {
   ConsoleEmailAdapter,
   EMPTY_DRAFT,
   MockPaymentProvider,
-  ResendEmailAdapter,
+  configuredEmailAdapter,
   formationOption,
   sanitizeDraft,
   type EmailAdapter,
@@ -122,9 +122,8 @@ export async function attachDraftToUser(userId: string): Promise<void> {
  */
 /** Resend when configured, the console in local development, otherwise nothing. */
 export function emailAdapter(): EmailAdapter | null {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.AUTH_EMAIL_FROM;
-  if (apiKey && from) return new ResendEmailAdapter({ apiKey, from });
+  const configured = configuredEmailAdapter();
+  if (configured) return configured;
   if (process.env.NODE_ENV !== "production") return new ConsoleEmailAdapter();
   return null;
 }

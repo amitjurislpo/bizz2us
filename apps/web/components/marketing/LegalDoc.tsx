@@ -31,11 +31,7 @@ export function LegalDoc({
             </section>
           ))}
           <p className="small-note">
-            Questions? Write to{" "}
-            <a href="mailto:contact@jurisconsultantsusa.com">
-              contact@jurisconsultantsusa.com
-            </a>
-            .
+            Questions? Send us a message from the <a href="/contacts">Contact</a> page.
           </p>
         </article>
       </div>

@@ -85,12 +85,6 @@ export async function FinalShell({ children }: { children: ReactNode }) {
             </a>
           </nav>
           <div className="nav-cta">
-            <span
-              className="nav-phone muted"
-              style={{ fontSize: 14, whiteSpace: "nowrap" }}
-            >
-              +91 99996 30777
-            </span>
             <AuthNav initialUser={user} />
             <button aria-label="Open menu" className="burger" type="button">
               <svg
@@ -177,14 +171,6 @@ export async function FinalShell({ children }: { children: ReactNode }) {
               <a href={BLOG_URL}>Blogs</a>
               <a href="/how-it-works">How it works</a>
               <a href="/contacts">Contact</a>
-            </div>
-            <div>
-              <h5>Talk to us</h5>
-              <a href="tel:+919999630777">India: +91 99996 30777</a>
-              <a href="tel:+16462338454">USA: +1 (646) 233-8454</a>
-              <a href="mailto:contact@jurisconsultantsusa.com">
-                contact@jurisconsultantsusa.com
-              </a>
             </div>
           </div>
           <div className="foot-bottom">

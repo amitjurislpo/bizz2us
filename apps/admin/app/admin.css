@@ -38,6 +38,8 @@ iframe {
 }
 .stack {
   display: grid;
+  /* One column that may shrink, so a wide table scrolls inside its box instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   min-width: 0;
 }
@@ -1301,4 +1303,46 @@ iframe.kyc-preview {
 
 .nowrap {
   white-space: nowrap;
+}
+
+/* ---------- staff page ---------- */
+.page-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.page-head-row h1 {
+  margin: 0;
+}
+/* Row buttons wrap inside the Actions cell, which always keeps room for two buttons per line. */
+.staff-table td:last-child {
+  min-width: 380px;
+}
+.staff-table .mg-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+}
+.staff-table td:nth-child(4) {
+  white-space: nowrap;
+}
+
+@media (max-width: 1280px) {
+  .staff-table th,
+  .staff-table td {
+    padding-inline: 8px;
+  }
+  .staff-table td:last-child {
+    min-width: 0;
+  }
+  .staff-table td:nth-child(4) {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 720px) {
+  .page-head-row .ui-button {
+    width: 100%;
+  }
 }

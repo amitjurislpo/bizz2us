@@ -217,7 +217,7 @@ const HEROES=[
     <span class="pill" style="background:#E7F8EE;color:#166534">${ICON.chat} Real experts, not a chatbot</span>
     <h1>Questions? Ask a real CA on WhatsApp.</h1>
     <p class="lead">Indian experts guide you on structure, state, EIN and banking — in Hindi or English, during your day.</p>
-    <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-primary btn-lg" href="#/start">Launch Your Company</a><a class="btn btn-outline btn-lg" href="https://wa.me/919999630777" target="_blank" rel="noopener">Chat on WhatsApp</a></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-primary btn-lg" href="#/start">Launch Your Company</a></div>
   </div>
   <div class="phone"><div class="top"><span class="av">B2</span><div><b style="font-size:15px">Bizz2US</b><div style="font-size:12px;color:#8696A0">Expert · online</div></div></div>
    <div class="msgs">

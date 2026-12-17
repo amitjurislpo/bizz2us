@@ -3,10 +3,12 @@
 import { prisma, Prisma } from "@juris/db";
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { z } from "zod";
 import { writeAudit } from "../../../src/lib/audit";
 import { clearFailures } from "../../../src/lib/credentials";
 import { requirePermission, requireRecentAuth } from "../../../src/lib/guard";
+import { sendStaffInvite } from "../../../src/lib/staff-invite";
 import { firstIssue } from "../../../src/lib/settings-schemas";
 import {
   generateTemporaryPassword,
@@ -87,14 +89,23 @@ export async function createStaffAction(
   });
   // Wrong tries made against this address before it was an account must not block it.
   await clearFailures(email);
+  const requestHeaders = await headers();
+  const host =
+    requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
+  const proto =
+    requestHeaders.get("x-forwarded-proto") ??
+    (host?.startsWith("localhost") ? "http" : "https");
+  const baseUrl = host
+    ? `${proto}://${host}`
+    : (process.env.NEXT_PUBLIC_ADMIN_URL ?? process.env.AUTH_URL ?? "");
+  const emailed = await sendStaffInvite(email, name, baseUrl);
   revalidatePath("/staff");
   return {
     error: null,
-    notice: `Account created for ${email}. Share the temporary password once; it cannot be shown again. Sign-in codes are emailed to this address.`,
-    credentials: {
-      email,
-      password,
-    },
+    notice: emailed
+      ? `Account created for ${email}. We emailed them the login link and told them to reset their password first.`
+      : `Account created for ${email}, but the invite email could not be sent. Ask them to open the login page and use "Forgot password".`,
+    credentials: null,
   };
 }
 
