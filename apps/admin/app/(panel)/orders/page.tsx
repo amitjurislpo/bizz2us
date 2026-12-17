@@ -2,6 +2,7 @@ import { prisma, type Prisma } from "@juris/db";
 import { Badge, Button, Input, Select, Table, TableContainer } from "@juris/ui";
 import Link from "next/link";
 import { SortFields, SortHeader } from "../../../src/components/SortHeader";
+import { withDefaultDates } from "../../../src/lib/default-dates";
 import { parseSort, sortQuery } from "../../../src/lib/sort";
 import { requirePermission } from "../../../src/lib/guard";
 import { maskEmail, maskPhone } from "../../../src/lib/mask";
@@ -54,12 +55,17 @@ export default async function OrdersPage({
 }>) {
   await requirePermission("VIEW_ORDERS");
   const timeZone = await getAdminTimeZone();
-  const params = await searchParams;
+  const params = withDefaultDates(await searchParams, timeZone);
   const { q, page, skip, take } = parseListParams(params);
   const filters = parseOrderFilters(params);
   const where = buildOrderWhere(filters, q, timeZone);
   const sort = parseSort(params, COLUMNS, { key: "created", dir: "desc" });
-  const values = { q, ...filters, ...sortQuery(sort) };
+  const values = {
+    q,
+    ...filters,
+    ...sortQuery(sort),
+    dates: params.dates === "all" ? "all" : "",
+  };
   const th = { sort, values, basePath: "/orders" };
 
   const [orders, total] = await Promise.all([

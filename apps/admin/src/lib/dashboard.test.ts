@@ -23,11 +23,11 @@ const NOW = new Date("2026-11-25T12:00:00Z");
 const DAY = 86_400_000;
 
 describe("parseRange / periodFor", () => {
-  it("accepts 7, 30 and 90 and falls back to 30", () => {
+  it("accepts 7, 30 and 90 and falls back to 7", () => {
     expect(parseRange("7")).toBe(7);
     expect(parseRange(["90", "7"])).toBe(90);
-    expect(parseRange("15")).toBe(30);
-    expect(parseRange(undefined)).toBe(30);
+    expect(parseRange("15")).toBe(7);
+    expect(parseRange(undefined)).toBe(7);
   });
   it("previous period is the same length right before", () => {
     const p = periodFor(NOW, 30);
