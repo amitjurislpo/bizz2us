@@ -1,7 +1,7 @@
 "use client";
 
-import { Badge, Button, Input } from "@juris/ui";
-import { useActionState, useOptimistic } from "react";
+import { Badge, Button, Input, Modal } from "@juris/ui";
+import { useActionState, useOptimistic, useState } from "react";
 import { Toast } from "../../../src/components/Toast";
 import {
   changeStaffAction,
@@ -43,26 +43,69 @@ function Result({ state }: { state: StaffFormState }) {
 }
 
 export function CreateStaffForm() {
-  const [state, action, pending] = useActionState(createStaffAction, initial);
+  const [open, setOpen] = useState(false);
+  const [state, action, pending] = useActionState(
+    async (previous: StaffFormState, formData: FormData) => {
+      const next = await createStaffAction(previous, formData);
+      if (!next.error) setOpen(false);
+      return next;
+    },
+    initial,
+  );
   return (
-    <form action={action} className="mg-form" noValidate>
-      <div className="mg-fields">
-        <Input label="Name" name="name" autoComplete="off" required />
-        <Input
-          label="Email"
-          name="email"
-          type="email"
-          autoComplete="off"
-          required
-        />
-      </div>
-      <div className="mg-actions">
-        <Button type="submit" size="sm" disabled={pending}>
-          {pending ? "Creating..." : "Create staff user"}
-        </Button>
-      </div>
-      <Result state={state} />
-    </form>
+    <>
+      <Button type="button" onClick={() => setOpen(true)}>
+        Add staff user
+      </Button>
+      <Modal
+        open={open}
+        onClose={() => {
+          if (!pending) setOpen(false);
+        }}
+        title="Add a staff user"
+      >
+        <form action={action} className="mg-form" noValidate>
+          <p className="muted">
+            We email the login link to the new person. The first time, they
+            reset their password with "Forgot password", then sign in with
+            email, password and a code we email to them.
+          </p>
+          <div className="mg-fields">
+            <Input label="Name" name="name" autoComplete="off" required />
+            <Input
+              label="Email"
+              name="email"
+              type="email"
+              autoComplete="off"
+              required
+            />
+          </div>
+          {state.error ? (
+            <p className="form-error" role="alert">
+              {state.error}
+            </p>
+          ) : null}
+          <div className="mg-actions">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={pending}
+              onClick={() => setOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" disabled={pending}>
+              {pending ? "Creating..." : "Create staff user"}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+      {state.notice ? (
+        <Toast signal={state} tone="success" seconds={8}>
+          {state.notice}
+        </Toast>
+      ) : null}
+    </>
   );
 }
 
@@ -129,12 +172,12 @@ export function StaffRowCells({
 
   return (
     <>
-      <td>
+      <td data-label="Role">
         <Badge variant="info">
           {row.role === "SUPER_ADMIN" ? "Super admin" : "Staff"}
         </Badge>
       </td>
-      <td>
+      <td data-label="Status">
         <div className="status-cell">
           <Badge variant={row.active ? "success" : "danger"}>
             {row.active ? "Active" : "Disabled"}
@@ -142,8 +185,8 @@ export function StaffRowCells({
           {row.locked ? <Badge variant="danger">Sign-in blocked</Badge> : null}
         </div>
       </td>
-      <td>{created}</td>
-      <td>
+      <td data-label="Created">{created}</td>
+      <td data-label="Actions">
         <form action={action} className="mg-form">
           <input type="hidden" name="userId" value={userId} />
           <div className="mg-row-actions">

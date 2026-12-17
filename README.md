@@ -1,4 +1,4 @@
-# juris-consultants-usa
+# Bizz2US
 
 ## Project docs
 - `CLAUDE.md` — project memory and rules for Claude Code (read first)
