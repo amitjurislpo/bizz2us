@@ -5,6 +5,7 @@ import {
   DETAILS_STALE_DAYS,
   STATE_STALE_DAYS,
   revenueBuckets,
+  DEFAULT_RANGE,
   type Period,
 } from "./dashboard";
 
@@ -21,7 +22,7 @@ function createdIn(period: Period) {
 
 /** Counts shown as badges in the sidebar. Cheap, runs for every page. */
 export async function loadNavBadges(now = new Date()) {
-  const since = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+  const since = new Date(now.getTime() - DEFAULT_RANGE * 24 * 60 * 60 * 1000);
   const [paidOrders, kycWaiting] = await Promise.all([
     prisma.order.count({ where: { paidAt: { gte: since } } }),
     prisma.kycDocument.count({ where: { status: "PENDING" } }),
