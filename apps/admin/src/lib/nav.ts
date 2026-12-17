@@ -135,7 +135,7 @@ const NAV_GROUPS: NavGroup[] = [
       },
       {
         href: "/staff",
-        label: "Staff & roles",
+        label: "Manage staff",
         icon: "team",
         permission: "MANAGE_ADMIN_USERS",
       },
