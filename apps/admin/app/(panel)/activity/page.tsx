@@ -7,6 +7,7 @@ import {
   parseActivityFilters,
 } from "../../../src/lib/activity-filters";
 import { SortFields, SortHeader } from "../../../src/components/SortHeader";
+import { withDefaultDates } from "../../../src/lib/default-dates";
 import { parseSort, sortQuery } from "../../../src/lib/sort";
 import { Pagination } from "../orders/pagination";
 import { requirePermission } from "../../../src/lib/guard";
@@ -50,7 +51,7 @@ export default async function ActivityPage({
 }) {
   await requirePermission("MANAGE_ADMIN_USERS");
   const timeZone = await getAdminTimeZone();
-  const params = await searchParams;
+  const params = withDefaultDates(await searchParams, timeZone);
   const filters = parseActivityFilters(params, timeZone);
   const { q } = parseListParams(params);
   const where: Prisma.AuditLogWhereInput = activityWhere(filters);
@@ -72,6 +73,7 @@ export default async function ActivityPage({
     from: param(params.from),
     to: param(params.to),
     ...sortQuery(sort),
+    dates: params.dates === "all" ? "all" : "",
   };
   const th = { sort, values, basePath: "/activity" };
 

@@ -5,7 +5,7 @@ import { nextDayString, startOfDayInZone } from "./datetime";
 
 export const RANGE_OPTIONS = [7, 30, 90] as const;
 export type RangeDays = (typeof RANGE_OPTIONS)[number];
-export const DEFAULT_RANGE: RangeDays = 30;
+export const DEFAULT_RANGE: RangeDays = 7;
 
 const DAY = 24 * 60 * 60 * 1000;
 
