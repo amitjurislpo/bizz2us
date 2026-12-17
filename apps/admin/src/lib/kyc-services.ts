@@ -1,6 +1,6 @@
 import {
   ConsoleEmailAdapter,
-  ResendEmailAdapter,
+  configuredEmailAdapter,
   storageFromEnv,
   type EmailAdapter,
   type StorageAdapter,
@@ -18,11 +18,12 @@ export function getStorage(): StorageAdapter {
 }
 
 function getEmail(): EmailAdapter {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.AUTH_EMAIL_FROM;
-  if (apiKey && from) return new ResendEmailAdapter({ apiKey, from });
+  const configured = configuredEmailAdapter();
+  if (configured) return configured;
   if (process.env.NODE_ENV === "development") return new ConsoleEmailAdapter();
-  throw new Error("RESEND_API_KEY and AUTH_EMAIL_FROM are not set");
+  throw new Error(
+    "Email is not set up: set SMTP_* or RESEND_API_KEY, and AUTH_EMAIL_FROM",
+  );
 }
 
 /** Sends one customer email and records it in EmailLog. A failed send is logged, never thrown. */
