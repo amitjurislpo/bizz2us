@@ -2,7 +2,7 @@ import {
   ConsoleEmailAdapter,
   generateOtp,
   isDefaultOtpEnabled,
-  ResendEmailAdapter,
+  configuredEmailAdapter,
 } from "@juris/core";
 import { prisma } from "@juris/db";
 import { NextResponse } from "next/server";
@@ -105,19 +105,14 @@ export async function POST(request: Request) {
     subject: "Your Bizz2US sign-in code",
     text: `Your sign-in code is ${code}. It expires in 10 minutes.`,
   };
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.AUTH_EMAIL_FROM;
   const emailAdapter =
-    apiKey && from
-      ? new ResendEmailAdapter({ apiKey, from })
-      : process.env.NODE_ENV === "development"
-        ? new ConsoleEmailAdapter()
-        : null;
+    configuredEmailAdapter() ??
+    (process.env.NODE_ENV === "development" ? new ConsoleEmailAdapter() : null);
 
   try {
     if (!emailAdapter) {
       throw new Error(
-        "RESEND_API_KEY and AUTH_EMAIL_FROM are required to send sign-in codes",
+        "Email is not set up (SMTP_* or RESEND_API_KEY, and AUTH_EMAIL_FROM) to send sign-in codes",
       );
     }
     await emailAdapter.send(message);

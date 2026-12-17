@@ -3,7 +3,7 @@ import {
   generateOtp,
   isDefaultOtp,
   isDefaultOtpEnabled,
-  ResendEmailAdapter,
+  configuredEmailAdapter,
 } from "@juris/core";
 import type { EmailAdapter } from "@juris/core";
 import { prisma } from "@juris/db";
@@ -43,12 +43,11 @@ export function hashAdminOtp(
 }
 
 function emailAdapter(): EmailAdapter {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.AUTH_EMAIL_FROM;
-  if (apiKey && from) return new ResendEmailAdapter({ apiKey, from });
+  const configured = configuredEmailAdapter();
+  if (configured) return configured;
   if (process.env.NODE_ENV === "development") return new ConsoleEmailAdapter();
   throw new Error(
-    "RESEND_API_KEY and AUTH_EMAIL_FROM are required to send admin codes",
+    "Email is not set up: set SMTP_* or RESEND_API_KEY, and AUTH_EMAIL_FROM",
   );
 }
 

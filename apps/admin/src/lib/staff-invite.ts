@@ -1,6 +1,6 @@
 import {
   ConsoleEmailAdapter,
-  ResendEmailAdapter,
+  configuredEmailAdapter,
   type EmailAdapter,
 } from "@juris/core";
 
@@ -28,11 +28,12 @@ export function buildStaffInvite(input: { name: string; baseUrl: string }): {
 }
 
 function emailAdapter(): EmailAdapter {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.AUTH_EMAIL_FROM;
-  if (apiKey && from) return new ResendEmailAdapter({ apiKey, from });
+  const configured = configuredEmailAdapter();
+  if (configured) return configured;
   if (process.env.NODE_ENV === "development") return new ConsoleEmailAdapter();
-  throw new Error("RESEND_API_KEY and AUTH_EMAIL_FROM are required");
+  throw new Error(
+    "Email is not set up: set SMTP_* or RESEND_API_KEY, and AUTH_EMAIL_FROM",
+  );
 }
 
 /** Sends the invite. Never throws: the account exists either way. Returns whether it was sent. */
