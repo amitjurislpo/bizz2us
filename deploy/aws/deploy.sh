@@ -197,7 +197,7 @@ revoke_tokens() {
         | select(if $mode == "only" then .name == $keep else .name != $keep end)
         | .slug' \
     | while read -r slug; do
-        doppler configs tokens revoke "$slug" --project "$DOPPLER_PROJECT" --config "$cfg" --yes >/dev/null \
+        doppler configs tokens revoke "$slug" --project "$DOPPLER_PROJECT" --config "$cfg" >/dev/null \
           || echo "    warning: could not revoke Doppler token $slug; revoke it in the Doppler dashboard"
       done
 }
