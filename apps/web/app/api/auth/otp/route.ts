@@ -3,8 +3,8 @@ import {
   generateOtp,
   isDefaultOtpEnabled,
   configuredEmailAdapter,
-} from "@juris/core";
-import { prisma } from "@juris/db";
+} from "@bizz2us/core";
+import { prisma } from "@bizz2us/db";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { hashEmailOtp } from "../../../../src/lib/otp";

@@ -1,4 +1,4 @@
-import { prisma } from "@juris/db";
+import { prisma } from "@bizz2us/db";
 import { redirect } from "next/navigation";
 
 /** The rest of the portal opens with the first paid order. A draft order is not paid. */

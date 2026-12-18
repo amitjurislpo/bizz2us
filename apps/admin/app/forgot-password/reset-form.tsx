@@ -7,7 +7,7 @@ import {
   OtpInput,
   ResendCodeButton,
   useLock,
-} from "@juris/ui";
+} from "@bizz2us/ui";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { PasswordInput } from "../../src/components/PasswordInput";

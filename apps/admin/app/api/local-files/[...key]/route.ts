@@ -1,4 +1,4 @@
-import { serveLocalFile } from "@juris/core";
+import { serveLocalFile } from "@bizz2us/core";
 
 export const dynamic = "force-dynamic";
 

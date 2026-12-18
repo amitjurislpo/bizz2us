@@ -1,5 +1,5 @@
-import { hasPermission, type Permission, type UserRole } from "@juris/core";
-import { prisma } from "@juris/db";
+import { hasPermission, type Permission, type UserRole } from "@bizz2us/core";
+import { prisma } from "@bizz2us/db";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { auth } from "../../auth";

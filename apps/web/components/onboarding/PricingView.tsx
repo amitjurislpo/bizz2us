@@ -1,6 +1,6 @@
 "use client";
 
-import { formatUsd as usd, type PricingCatalog } from "@juris/core/client";
+import { formatUsd as usd, type PricingCatalog } from "@bizz2us/core/client";
 import { useState, type ReactNode } from "react";
 import { track } from "./fx";
 import { Icon } from "./icons";

@@ -2,8 +2,8 @@ import {
   ConsoleEmailAdapter,
   configuredEmailAdapter,
   type EmailAdapter,
-} from "@juris/core";
-import { prisma } from "@juris/db";
+} from "@bizz2us/core";
+import { prisma } from "@bizz2us/db";
 import type { StatusEmail } from "./orders-status";
 
 function emailAdapter(): EmailAdapter {

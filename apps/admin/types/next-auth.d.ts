@@ -1,4 +1,4 @@
-import type { UserRole } from "@juris/core";
+import type { UserRole } from "@bizz2us/core";
 import type { DefaultSession } from "next-auth";
 
 declare module "next-auth" {

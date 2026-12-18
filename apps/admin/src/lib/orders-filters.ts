@@ -1,4 +1,4 @@
-import type { Prisma } from "@juris/db";
+import type { Prisma } from "@bizz2us/db";
 import { nextDayString, startOfDayInZone } from "./datetime";
 import { PAGE_SIZE } from "./page";
 import { isOrderKind, isOrderStatus } from "./orders-status";

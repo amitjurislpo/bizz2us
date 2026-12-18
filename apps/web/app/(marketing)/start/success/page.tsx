@@ -1,5 +1,5 @@
-import { ENTITY_ENDINGS, FORMATION_OPTIONS } from "@juris/core";
-import { prisma } from "@juris/db";
+import { ENTITY_ENDINGS, FORMATION_OPTIONS } from "@bizz2us/core";
+import { prisma } from "@bizz2us/db";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "../../../../auth";

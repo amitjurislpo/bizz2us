@@ -1,5 +1,5 @@
-import { prisma } from "@juris/db";
-import { Badge, Card } from "@juris/ui";
+import { prisma } from "@bizz2us/db";
+import { Badge, Card } from "@bizz2us/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePermission } from "../../../../../src/lib/guard";
@@ -9,7 +9,7 @@ import {
   STATUS_LABELS,
   statusTone,
 } from "../../../../../src/lib/orders-status";
-import { CrumbLabel } from "@juris/ui";
+import { CrumbLabel } from "@bizz2us/ui";
 
 /** Read-only copy of what the customer's dashboard shows, built from the shared database. No sign-in as the customer. */
 export default async function CustomerPreviewPage({

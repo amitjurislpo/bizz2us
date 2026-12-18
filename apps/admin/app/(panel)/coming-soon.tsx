@@ -1,4 +1,4 @@
-import { DEmpty } from "@juris/ui/dashboard";
+import { DEmpty } from "@bizz2us/ui/dashboard";
 import Link from "next/link";
 
 /** Simple placeholder for menu items whose page is not built yet. */

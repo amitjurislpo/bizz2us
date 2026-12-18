@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Modal } from "@juris/ui";
+import { Button, Modal } from "@bizz2us/ui";
 import { useState, useTransition } from "react";
 import { notify } from "../../src/components/notify";
 import { setStateActiveAction } from "./state-actions";

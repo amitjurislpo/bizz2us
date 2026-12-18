@@ -1,4 +1,4 @@
-import { Card, ShieldBadge } from "@juris/ui";
+import { Card, ShieldBadge } from "@bizz2us/ui";
 import { redirect } from "next/navigation";
 import { auth } from "../../auth";
 import { LoginForm } from "./login-form";

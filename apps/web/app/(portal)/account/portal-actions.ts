@@ -1,7 +1,7 @@
 "use server";
 
-import { MockPaymentProvider, storageFromEnv } from "@juris/core";
-import { Prisma, prisma } from "@juris/db";
+import { MockPaymentProvider, storageFromEnv } from "@bizz2us/core";
+import { Prisma, prisma } from "@bizz2us/db";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth } from "../../../auth";

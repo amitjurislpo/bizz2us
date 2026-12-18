@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Input, Select } from "@juris/ui";
+import { Button, Input, Select } from "@bizz2us/ui";
 import {
   startTransition,
   useActionState,

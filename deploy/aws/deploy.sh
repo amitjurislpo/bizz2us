@@ -91,7 +91,7 @@ if [ "$MIGRATE" -eq 1 ]; then
   say "Applying Prisma migrations with DATABASE_URL from $cfg"
   read -r -p "    Run 'prisma migrate deploy' against that database now? [y/N] " answer
   [ "$answer" = "y" ] || die "migration cancelled"
-  doppler run --project "$DOPPLER_PROJECT" --config "$cfg" -- corepack pnpm --filter @juris/db db:migrate:deploy
+  doppler run --project "$DOPPLER_PROJECT" --config "$cfg" -- corepack pnpm --filter @bizz2us/db db:migrate:deploy
 fi
 
 service_json() {
@@ -126,12 +126,10 @@ deploy_app() {
 
   # 2. Image (linux/amd64, values baked in at build time come from Doppler).
   site_url="$(dget "$DOPPLER_PROJECT" "$cfg" SITE_URL)"; site_url="${site_url:-$url}"
-  wa="$(dget "$DOPPLER_PROJECT" "$cfg" NEXT_PUBLIC_WHATSAPP_NUMBER)"
   indexing="$(dget "$DOPPLER_PROJECT" "$cfg" ALLOW_INDEXING)"
   say "Building $app image ($SHA)"
   docker buildx build --platform linux/amd64 --load \
     --build-arg APP="$app" --build-arg SITE_URL="$site_url" \
-    --build-arg NEXT_PUBLIC_WHATSAPP_NUMBER="$wa" \
     --build-arg ALLOW_INDEXING="$indexing" \
     -t "bizz2us-${app}:${SHA}" .
 

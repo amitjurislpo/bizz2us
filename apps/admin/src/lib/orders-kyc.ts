@@ -1,4 +1,4 @@
-import { prisma } from "@juris/db";
+import { prisma } from "@bizz2us/db";
 
 /** The documents customers must upload (admin settings, "KYC documents"). */
 export function requiredKycDocuments(): Promise<

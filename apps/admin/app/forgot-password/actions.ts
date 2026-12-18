@@ -1,6 +1,6 @@
 "use server";
 
-import { prisma } from "@juris/db";
+import { prisma } from "@bizz2us/db";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { writeAudit } from "../../src/lib/audit";

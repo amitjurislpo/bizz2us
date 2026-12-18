@@ -10,8 +10,8 @@ import {
   quoteRegisteredAgent,
   validateCompanyName,
   type OnboardingDraftData,
-} from "@juris/core";
-import { Prisma, prisma } from "@juris/db";
+} from "@bizz2us/core";
+import { Prisma, prisma } from "@bizz2us/db";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { createHash, randomBytes } from "node:crypto";

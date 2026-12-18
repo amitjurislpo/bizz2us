@@ -8,7 +8,7 @@ Written 2026-11-24. Owner: Amit. Do the steps in this order. Items marked (Claud
 | `DATABASE_URL` | Neon Postgres connection string |
 | `AUTH_SECRET` | random 32+ character secret (generate with `openssl rand -base64 32`) |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | from Google Cloud (section 2) |
-| `RESEND_API_KEY`, `AUTH_EMAIL_FROM` | from Resend (section 3), e.g. `Juris Consultants USA <no-reply@jurisconsultantsusa.com>` |
+| `RESEND_API_KEY`, `AUTH_EMAIL_FROM` | from Resend (section 3), e.g. `Bizz2US <no-reply@jurisconsultantsusa.com>` |
 | `CALENDLY_EXPERT_URL` | your Calendly event link for the expert call |
 | `BLOG_ORIGIN` | live site only: address of the OLD site that keeps serving /blogs (section 1b) |
 | `ALLOW_INDEXING` | `true` only on the live site; leave unset on the test link |
@@ -16,8 +16,8 @@ Written 2026-11-24. Owner: Amit. Do the steps in this order. Items marked (Claud
 
 ## 1. Vercel + GoDaddy
 ### 1a. Test link (no DNS needed)
-1. Vercel > Add New > Project > import the GitHub repo `juris-consultants-usa`.
-2. Root Directory: `apps/web`. Framework: Next.js. Install command: `corepack pnpm install`. Build command: `corepack pnpm turbo run build --filter=@juris/web`.
+1. Vercel > Add New > Project > import the GitHub repo `bizz2us`.
+2. Root Directory: `apps/web`. Framework: Next.js. Install command: `corepack pnpm install`. Build command: `corepack pnpm turbo run build --filter=@bizz2us/web`.
 3. Add the environment variables above (except `ALLOW_INDEXING`).
 4. Settings > Git > Ignored Build Step: `npx turbo-ignore` (a change that only touches apps/admin will not redeploy the website).
 5. Neon: Vercel > Storage > Marketplace > Neon, then run once from your computer: `corepack pnpm db:push` and `corepack pnpm db:seed` with that `DATABASE_URL`.
@@ -35,7 +35,7 @@ The old website is currently served from this domain. When DNS moves to Vercel, 
 Old URLs kept the same on the new site: `/about`, `/services`, `/pricing`, `/contacts`, `/privacy`, `/terms`, `/signup` (shows login), `/blogs` and all `/blogs/...`.
 
 ## 2. Google login
-1. Open https://console.cloud.google.com and create a project, for example "Juris Consultants USA".
+1. Open https://console.cloud.google.com and create a project, for example "Bizz2US".
 2. APIs & Services > OAuth consent screen > User type External > fill: app name, support email, app logo, authorized domain `jurisconsultantsusa.com`, developer email. Scopes: only `openid`, `email`, `profile` (these need no Google review). Click "Publish app" so any Google user can sign in (otherwise only listed test users can).
 3. APIs & Services > Credentials > Create credentials > OAuth client ID > Web application.
    - Authorized JavaScript origins: `https://www.jurisconsultantsusa.com`, your test link `https://<project>.vercel.app`, `http://localhost:3000`.
@@ -72,7 +72,7 @@ Keep a small staging copy of the admin (same steps, smaller) before you point th
    `postgresql://USER:PASSWORD@HOST:5432/bizz_to_us` (the database does not have to exist).
 2. First deploy only, also set `SEED_SUPER_ADMINS` (JSON list of `{email, name, password}`) so the first super admins are created.
 3. Run once per deploy (container start command or CI step):
-   `pnpm --filter @juris/db db:bootstrap`
+   `pnpm --filter @bizz2us/db db:bootstrap`
    - creates the database if it is missing (the DB user needs the CREATEDB privilege; if RDS does not allow it, create the empty database once by hand, the script skips that step when it exists),
    - applies every migration in `packages/db/prisma/migrations`,
    - seeds plans, add-ons, states and the super admins only when the User table is empty (`BOOTSTRAP_SEED=always|never` overrides).

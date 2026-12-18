@@ -12,7 +12,7 @@ not include login, dashboard, admin, email, or payment features.
 ## Current branch and PR
 
 - Branch: `fix/web-marketing-final-design`
-- Existing PR: [#5](https://github.com/amitjurislpo/juris-consultants-usa/pull/5)
+- Existing PR: [#5](https://github.com/amitjurislpo/bizz2us/pull/5)
 - Color follow-up committed and pushed as `97a8238`; PR #5 summary is updated.
 - Hero, folder, and departures-board follow-up committed and pushed as `9b8c931`.
 - Handoff note committed and pushed as `6a64fb6`.
@@ -78,7 +78,7 @@ not include login, dashboard, admin, email, or payment features.
   `fix/web-marketing-final-design`. Continue from the existing worktree in
   Claude Code; preserve the unrelated untracked files. Do not stage or commit
   anything unless Amit asks.
-- The detached `pnpm --filter @juris/web dev` process on port 3000 has since
+- The detached `pnpm --filter @bizz2us/web dev` process on port 3000 has since
   exited. Restart it from the repo when continuing if localhost is needed.
 
 ## Pending

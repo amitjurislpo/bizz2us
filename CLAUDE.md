@@ -1,4 +1,4 @@
-# Juris Consultants USA — project memory for Claude Code
+# Bizz2US — project memory for Claude Code
 
 Read this file first in every session. It is the source of truth for decisions.
 Also read `docs/DECISIONS.md`, `docs/PENDING.md` and `docs/SPEC.md` before starting any task.
@@ -6,7 +6,7 @@ When resuming public website work, also read `docs/WORK_MEMORY.md`.
 
 ## What we are building
 
-A brand-new system for Juris Consultants USA (US company formation for founders worldwide, team in India):
+A brand-new system for Bizz2US (US company formation for founders worldwide, team in India):
 
 1. **Public website** (marketing pages + order flows) — design choices are in `docs/DECISIONS.md` #25; the latest user-provided final design supersedes the older `docs/design/demo-v3.4.html` reference (visual reference only, NOT production code).
 2. **Customer dashboard** — order status, company details, KYC uploads, documents, payments.

@@ -1,4 +1,4 @@
-import { buildPathCrumbs } from "@juris/ui";
+import { buildPathCrumbs } from "@bizz2us/ui";
 import { describe, expect, it } from "vitest";
 import { PORTAL_CRUMBS, SITE_CRUMBS } from "./breadcrumbs";
 

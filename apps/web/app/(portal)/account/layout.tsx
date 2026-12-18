@@ -1,5 +1,5 @@
-import { prisma } from "@juris/db";
-import { DashPromo, DashShell, type DashNavGroup } from "@juris/ui/dashboard";
+import { prisma } from "@bizz2us/db";
+import { DashPromo, DashShell, type DashNavGroup } from "@bizz2us/ui/dashboard";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
@@ -10,7 +10,7 @@ import { displayName } from "../../../src/lib/portal";
 import { logOutAction } from "./actions";
 import { LogoutButton } from "./logout-button";
 import "./portal.css";
-import { CrumbLabelProvider, PathBreadcrumbs } from "@juris/ui";
+import { CrumbLabelProvider, PathBreadcrumbs } from "@bizz2us/ui";
 import { PORTAL_CRUMBS } from "../../../content/breadcrumbs";
 import { TopUser } from "./portal-chrome";
 

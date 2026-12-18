@@ -1,7 +1,7 @@
-import { hasPermission } from "@juris/core";
+import { hasPermission } from "@bizz2us/core";
 import { ActionForm } from "../../../../src/components/notify";
-import { prisma } from "@juris/db";
-import { Badge, Button, Card, Input, LocalTable } from "@juris/ui";
+import { prisma } from "@bizz2us/db";
+import { Badge, Button, Card, Input, LocalTable } from "@bizz2us/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { addressLine } from "../../../../src/lib/customers";
@@ -17,7 +17,7 @@ import {
   orderRef,
   statusTone,
 } from "../../../../src/lib/orders-status";
-import { CrumbLabel } from "@juris/ui";
+import { CrumbLabel } from "@bizz2us/ui";
 
 export default async function CustomerPage({
   params,

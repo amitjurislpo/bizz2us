@@ -1,5 +1,5 @@
 {
-  "name": "@juris/web",
+  "name": "@bizz2us/web",
   "private": true,
   "scripts": {
     "build": "next build",
@@ -10,9 +10,9 @@
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",
-    "@juris/core": "workspace:*",
-    "@juris/db": "workspace:*",
-    "@juris/ui": "workspace:*",
+    "@bizz2us/core": "workspace:*",
+    "@bizz2us/db": "workspace:*",
+    "@bizz2us/ui": "workspace:*",
     "bcryptjs": "^3.0.3",
     "next": "^16.4.6",
     "next-auth": "5.0.0-beta.32",

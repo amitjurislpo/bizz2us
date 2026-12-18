@@ -1,6 +1,6 @@
 "use client";
 
-import { formationOption, type OnboardingDraftData } from "@juris/core/client";
+import { formationOption, type OnboardingDraftData } from "@bizz2us/core/client";
 
 const FLOORS = 5;
 

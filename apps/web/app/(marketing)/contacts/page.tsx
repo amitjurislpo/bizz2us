@@ -4,7 +4,7 @@ import { FINAL_PAGES } from "../../../components/marketing/final/generated";
 
 export const metadata: Metadata = {
   title: "Contact | Bizz2US",
-  description: "Contact our US formation team by phone, WhatsApp or email.",
+  description: "Send a message to our US formation team. We reply within our working hours.",
 };
 
 export default function Page() {

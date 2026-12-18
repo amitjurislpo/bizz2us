@@ -1,6 +1,6 @@
 "use server";
 
-import { prisma } from "@juris/db";
+import { prisma } from "@bizz2us/db";
 import { AuthError } from "next-auth";
 import { z } from "zod";
 import { signIn } from "../../auth";

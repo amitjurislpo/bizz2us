@@ -1,4 +1,4 @@
-import { Button, Card } from "@juris/ui";
+import { Button, Card } from "@bizz2us/ui";
 import { requirePermission, requireRecentAuth } from "../../../src/lib/guard";
 import { EXPORT_ROW_LIMIT } from "./limits";
 

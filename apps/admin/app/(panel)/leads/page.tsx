@@ -1,7 +1,7 @@
-import { hasPermission } from "@juris/core";
+import { hasPermission } from "@bizz2us/core";
 import { ActionForm } from "../../../src/components/notify";
-import { prisma, type Prisma } from "@juris/db";
-import { Badge, Button, Input, Select, Table, TableContainer } from "@juris/ui";
+import { prisma, type Prisma } from "@bizz2us/db";
+import { Badge, Button, Input, Select, Table, TableContainer } from "@bizz2us/ui";
 import Link from "next/link";
 import { SortFields, SortHeader } from "../../../src/components/SortHeader";
 import {

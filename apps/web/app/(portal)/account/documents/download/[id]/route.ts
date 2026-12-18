@@ -1,5 +1,5 @@
-import { storageFromEnv } from "@juris/core";
-import { prisma } from "@juris/db";
+import { storageFromEnv } from "@bizz2us/core";
+import { prisma } from "@bizz2us/db";
 import { NextResponse } from "next/server";
 import { auth } from "../../../../../../auth";
 

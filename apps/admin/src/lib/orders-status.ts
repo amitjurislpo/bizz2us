@@ -4,7 +4,7 @@ import {
   type OrderKind,
   type OrderStatus,
   type StatusContext,
-} from "@juris/core";
+} from "@bizz2us/core";
 
 export const STATUS_LABELS: Record<OrderStatus, string> = {
   DRAFT: "Draft",

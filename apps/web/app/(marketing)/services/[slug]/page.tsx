@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { prisma } from "@juris/db";
+import { prisma } from "@bizz2us/db";
 import { notFound } from "next/navigation";
 import { auth } from "../../../../auth";
 import { FinalPage } from "../../../../components/marketing/final/Shell";

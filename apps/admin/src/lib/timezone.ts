@@ -1,4 +1,4 @@
-import { prisma } from "@juris/db";
+import { prisma } from "@bizz2us/db";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { DEFAULT_TIME_ZONE, isSupportedTimeZone } from "./datetime";

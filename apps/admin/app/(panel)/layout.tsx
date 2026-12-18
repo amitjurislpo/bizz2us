@@ -1,10 +1,10 @@
-import { prisma } from "@juris/db";
-import { CrumbLabelProvider, PathBreadcrumbs } from "@juris/ui";
+import { prisma } from "@bizz2us/db";
+import { CrumbLabelProvider, PathBreadcrumbs } from "@bizz2us/ui";
 import {
   DashShell,
   DashSystemOk,
   type DashNavGroup,
-} from "@juris/ui/dashboard";
+} from "@bizz2us/ui/dashboard";
 import type { ReactNode } from "react";
 import { requireAdmin } from "../../src/lib/guard";
 import { Toaster } from "../../src/components/notify";

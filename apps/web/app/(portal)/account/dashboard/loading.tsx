@@ -1,4 +1,4 @@
-import { DSkeleton } from "@juris/ui/dashboard";
+import { DSkeleton } from "@bizz2us/ui/dashboard";
 
 /** Same card shapes as the dashboard, so nothing jumps when the data arrives. */
 export default function Loading() {

@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Button } from "@juris/ui";
+import { Badge, Button } from "@bizz2us/ui";
 import { useOptimistic } from "react";
 import { notify } from "../../../src/components/notify";
 import { setEnquiryStatusAction } from "./actions";

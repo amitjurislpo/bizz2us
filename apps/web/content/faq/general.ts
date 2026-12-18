@@ -1,4 +1,4 @@
-import type { FaqItem } from "@juris/ui/faq";
+import type { FaqItem } from "@bizz2us/ui/faq";
 
 /**
  * FAQ content used on Home, pricing, the services pages and /faq.
@@ -44,8 +44,8 @@ export const generalFaqs: FaqItem[] = [
   },
   {
     question: "Can I talk to someone before paying?",
-    short: "Message us or call",
-    answer: "Yes. Message us on WhatsApp, call or email us before you pay.",
+    short: "Send us a message",
+    answer: "Yes. Send us a message from the Contact page before you pay, and we will reply within our working hours.",
     draft: true,
   },
 ];

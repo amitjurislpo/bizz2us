@@ -1,5 +1,5 @@
-import { prisma } from "@juris/db";
-import { Card } from "@juris/ui";
+import { prisma } from "@bizz2us/db";
+import { Card } from "@bizz2us/ui";
 import {
   DEFAULT_TIME_ZONE,
   isSupportedTimeZone,

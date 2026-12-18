@@ -1,5 +1,5 @@
-import { PRICE_SLUGS } from "@juris/core";
-import { prisma } from "@juris/db";
+import { PRICE_SLUGS } from "@bizz2us/core";
+import { prisma } from "@bizz2us/db";
 
 /**
  * Services an existing company can order on /start?flow=manage: website id -> catalog slug.

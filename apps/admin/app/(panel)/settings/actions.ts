@@ -1,7 +1,7 @@
 "use server";
 
-import { PRICE_SLUGS } from "@juris/core";
-import { Prisma, prisma } from "@juris/db";
+import { PRICE_SLUGS } from "@bizz2us/core";
+import { Prisma, prisma } from "@bizz2us/db";
 import { revalidatePath } from "next/cache";
 import type { z } from "zod";
 import { writeAudit } from "../../../src/lib/audit";

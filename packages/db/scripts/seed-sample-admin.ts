@@ -4,7 +4,7 @@
  * Never part of db:bootstrap or the production seed. Refuses to run when NODE_ENV=production.
  * Safe to run again: it removes its own earlier rows first (emails sample-admin-*@example.com).
  *
- *   pnpm --filter @juris/db db:seed-sample-admin
+ *   pnpm --filter @bizz2us/db db:seed-sample-admin
  */
 import { PrismaClient, type Prisma } from "@prisma/client";
 

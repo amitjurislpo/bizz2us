@@ -1,4 +1,4 @@
-import { faqFlipCardsHtml, faqJsonLd, type FaqItem } from "@juris/ui/faq";
+import { faqFlipCardsHtml, faqJsonLd, type FaqItem } from "@bizz2us/ui/faq";
 import { describe, expect, it } from "vitest";
 import { faqPageItems, generalFaqs } from "./index";
 
