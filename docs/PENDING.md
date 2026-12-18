@@ -303,7 +303,7 @@ Open questions:
 
 ## 2026-12-07 · New Pricing + "Start my business" onboarding + checkout (branch `feat/pricing-onboarding-checkout`, NOT committed)
 
-Built from `docs/design/final/pricing-onboarding/Juris_USA_Pricing_Onboarding_Checkout_Prototype.html` (decisions #52–#54).
+Built from `docs/design/final/pricing-onboarding/Bizz2US_Pricing_Onboarding_Checkout_Prototype.html` (decisions #52–#54).
 
 **Done:** `/pricing` (new page), `/start` (6 steps, URL `?step=`, browser Back works, live certificate, confetti/toast, focus to heading, reduced motion = no confetti/animation), `/start/checkout` (USD/INR display, card/Amazon Pay/Cash App Pay via MockPaymentProvider, promo message, server-side summary), `/start/success` (receipt, registered agent add-on or "included"), `/api/auth/verify-email`, dashboard "Action needed" card, admin flags + filing gate, migration `20261207000000_onboarding_drafts` (`OnboardingDraft`, `Company.industry`, `Company.nameEnding`), `@bizz2us/core/client` (browser-safe entry), funnel events (`window.dataLayer` + `juris:funnel` DOM event). Tests: core unit tests for every total and password/name rules; Playwright `e2e/start-flow.spec.ts` (3 flows, pass).
 
@@ -493,7 +493,7 @@ Notes:
 
 **Done:** all visible "Juris Consultants USA / India", "JC" and "Juris One" text in apps, packages and e2e is now "Bizz2US" / "Bizz2US One" (header wordmark "Bizz2" + accent "US"). Migration `20261211000000_rename_to_bizz2us` renames existing CatalogItem names in the database.
 
-**Kept on purpose:** email `contact@jurisconsultantsusa.com` (Amit will give the new one), internal ids (slugs `juris-one`, cookie names, `juris:funnel` event), design file names in code comments, `docs/`.
+**Kept on purpose:** email `contact@jurisconsultantsusa.com` (Amit will give the new one), `docs/`. (Plan slugs, cookie names and the funnel event were already renamed to `bizz2us`.)
 
 **Still to do:** new logo (Amit will provide; `apps/web/public/logo-mark.png` and the "B2" placeholders in BuildPanel / dashboard shell are temporary); new domain bizz2us.com (URLs, metadata base, email sender); new contact emails; copy to confirm: A1 intro now says "the experience of our core team", stats label "of experience in corporate & secretarial work", footer "by the Bizz2US team".
 
@@ -509,4 +509,4 @@ Notes:
 - `expert-call` price, `boir.enabled`, catalog description / warnings / mandatory: no place on the website.
 - Start my business offers Delaware and Wyoming only; marketing text ("9 US states", "Delaware or Wyoming") is typed in the pages and does not follow States on/off.
 
-- 2026-12-19 · Naming: workspace packages renamed `@juris/*` to `@bizz2us/*`; CLAUDE.md, KICKOFF_PROMPTS and docs now say Bizz2US (the old design files in `docs/design` and `references` keep their original names). Phone numbers, WhatsApp copy and the WhatsApp build variable are removed. Still open: rename the local folder `juris-consultant-usa` (needs the editor closed) and the slug `juris-one` / cookie names (internal, left as is).
+- 2026-12-19 · Naming: workspace packages renamed `@juris/*` to `@bizz2us/*`; CLAUDE.md, KICKOFF_PROMPTS and docs now say Bizz2US (design files in `docs/design` and `references` are renamed `Bizz2US_*` and their HTML text says Bizz2US; "Juris Consultants India", the legal company name, is left in them; the two PDFs cannot be edited, only renamed). Phone numbers, WhatsApp copy and the WhatsApp build variable are removed. Still open: rename the local folder `juris-consultant-usa` (needs the editor closed; `tools/port-final-design` has paths to it).

@@ -5,7 +5,7 @@ Updated: 2026-11-24
 ## Current scope
 
 Match the public marketing site to the final visual reference at
-`docs/design/final/Juris_USA_Website_Final_Design.html`, including Theme 11
+`docs/design/final/Bizz2US_Website_Final_Design.html`, including Theme 11
 colors, text contrast, hero copy, and selected animation scenes. This work does
 not include login, dashboard, admin, email, or payment features.
 
@@ -94,9 +94,9 @@ not include login, dashboard, admin, email, or payment features.
 
 ## 2026-11-24 — Exact port of the final design (supersedes the notes above)
 
-Amit asked for a 100% match with `docs/design/final/Juris_USA_Final_Design_All_Screens.pdf`
+Amit asked for a 100% match with `docs/design/final/Bizz2US_Final_Design_All_Screens.pdf`
 (colors, fonts, copy, animations, all screens). The earlier hand-built marketing components were
-replaced by a faithful port of `Juris_USA_Website_Final_Design.html`:
+replaced by a faithful port of `Bizz2US_Website_Final_Design.html`:
 
 - `apps/web/public/final.css` — the HTML's CSS verbatim + Theme 11 variables. Served as a static
   file on purpose: Next's CSS pipeline (lightningcss) silently dropped `backdrop-filter`.

@@ -1,7 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap");
 /* Dashboard design system ("Analytics Pro", approved final design).
    Everything lives under .jd and uses d- class names / --d- variables, so it never clashes with
-   other styles. Source of truth: Juris_USA_Dashboard_Final_Customer_Admin.html */
+   other styles. Source of truth: Bizz2US_Dashboard_Final_Customer_Admin.html */
 .jd {
   --d-bg: #05070d;
   --d-bg2: #0a0e1a;

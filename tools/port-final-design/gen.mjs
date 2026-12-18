@@ -2,7 +2,7 @@ import fs from "fs";
 const REPO = "C:/JurisLPO/juris-consultant-usa";
 const src = fs
   .readFileSync(
-    REPO + "/docs/design/final/Juris_USA_Website_Final_Design.html",
+    REPO + "/docs/design/final/Bizz2US_Website_Final_Design.html",
     "utf8",
   )
   .split("\n");
@@ -67,7 +67,7 @@ const conv = (html) =>
 const exp = (n, o) =>
   `export const ${n}: ${typeof o === "string" ? "string" : "Record<string, string>"} = ${JSON.stringify(o)};\n`;
 let ts =
-  "/* AUTO-GENERATED from docs/design/final/Juris_USA_Website_Final_Design.html (see docs/WORK_MEMORY.md). Do not hand-edit. */\n";
+  "/* AUTO-GENERATED from docs/design/final/Bizz2US_Website_Final_Design.html (see docs/WORK_MEMORY.md). Do not hand-edit. */\n";
 const pages = {};
 for (const [k, v] of Object.entries(d.pages)) pages[k] = conv(v);
 ts += exp("FINAL_PAGES", pages);
