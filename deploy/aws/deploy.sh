@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy bizz2us web and/or admin to AWS Lightsail container services (ap-south-1).
+# Deploy bizz2us web and/or admin to AWS Lightsail container services (us-east-1 by default).
 # Runs on your own computer, never on hosted CI. See deploy/aws/README.md.
 #
 #   deploy/aws/deploy.sh web|admin|all [--env test] [--migrate] [--allow-dirty]
@@ -8,7 +8,7 @@
 #      assumed with your YubiKey). Doppler: you are logged in with `doppler login`.
 set -euo pipefail
 
-REGION="ap-south-1"
+REGION="${BIZZ2US_REGION:-us-east-1}" # must be the region of the bizz2us-bootstrap stack
 AWS_PROFILE="${AWS_PROFILE:-bizz2us-deploy}"
 export AWS_PROFILE AWS_REGION="$REGION" AWS_DEFAULT_REGION="$REGION" AWS_PAGER=""
 DOPPLER_PROJECT="${DOPPLER_PROJECT:-bizz2us}"
