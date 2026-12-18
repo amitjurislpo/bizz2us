@@ -1,7 +1,7 @@
 "use server";
 
-import { canTransition } from "@juris/core";
-import { prisma } from "@juris/db";
+import { canTransition } from "@bizz2us/core";
+import { prisma } from "@bizz2us/db";
 import { revalidatePath } from "next/cache";
 import { writeAudit } from "../../../../src/lib/audit";
 import { requirePermission } from "../../../../src/lib/guard";

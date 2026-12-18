@@ -1,5 +1,5 @@
-import { prisma, type Prisma } from "@juris/db";
-import { Button, Card, Input, Table, TableContainer } from "@juris/ui";
+import { prisma, type Prisma } from "@bizz2us/db";
+import { Button, Card, Input, Table, TableContainer } from "@bizz2us/ui";
 import Link from "next/link";
 import {
   activitySkip,

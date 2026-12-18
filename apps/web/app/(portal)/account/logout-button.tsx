@@ -1,7 +1,7 @@
 "use client";
 
-import { Button, Modal } from "@juris/ui";
-import { DashLogoutIcon } from "@juris/ui/dashboard";
+import { Button, Modal } from "@bizz2us/ui";
+import { DashLogoutIcon } from "@bizz2us/ui/dashboard";
 import { useState, useTransition } from "react";
 
 /** Log-out button that asks "are you sure?" first, so a stray click does not end the session. */

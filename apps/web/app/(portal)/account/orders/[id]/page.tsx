@@ -1,6 +1,6 @@
 import { requireUnlocked } from "../../../../../src/lib/portal-access";
-import { LocalTable } from "@juris/ui";
-import { prisma } from "@juris/db";
+import { LocalTable } from "@bizz2us/ui";
+import { prisma } from "@bizz2us/db";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "../../../../../auth";
@@ -15,7 +15,7 @@ import {
 import { formatDate, formatDateTime } from "../../../../../src/lib/datetime";
 import { customerTimeZone } from "../../../../../src/lib/portal-server";
 import { PayButton } from "../../pay-button";
-import { CrumbLabel } from "@juris/ui";
+import { CrumbLabel } from "@bizz2us/ui";
 import { TAG_RA_ADDON } from "../../../../../src/lib/onboarding-server";
 
 export const metadata = { title: "Order | Bizz2US" };

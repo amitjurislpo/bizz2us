@@ -1,5 +1,5 @@
-import { INDUSTRIES } from "@juris/core";
-import { prisma } from "@juris/db";
+import { INDUSTRIES } from "@bizz2us/core";
+import { prisma } from "@bizz2us/db";
 import { cache } from "react";
 
 /* Website content that admins edit in Settings. Read fresh on each request, so a change shows

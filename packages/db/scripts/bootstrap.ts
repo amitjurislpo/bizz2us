@@ -11,7 +11,7 @@
  * CREATEDB privilege. If it does not have it, create the empty database once by hand and run this
  * again: step 1 is skipped when the database already exists.
  *
- * Run: pnpm --filter @juris/db db:bootstrap
+ * Run: pnpm --filter @bizz2us/db db:bootstrap
  */
 import { PrismaClient } from "@prisma/client";
 import { spawnSync } from "node:child_process";

@@ -1,5 +1,5 @@
-import { blockMillisForFailures, type LockState } from "@juris/core";
-import { prisma } from "@juris/db";
+import { blockMillisForFailures, type LockState } from "@bizz2us/core";
+import { prisma } from "@bizz2us/db";
 import { nextCounter } from "./rate-limit-rules";
 
 /**

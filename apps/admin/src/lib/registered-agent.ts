@@ -1,4 +1,4 @@
-import { prisma } from "@juris/db";
+import { prisma } from "@bizz2us/db";
 
 /* Tags written by the website's "Start my business" checkout (apps/web onboarding-server). */
 export const TAG_RA_REQUIRED = "ra:required";

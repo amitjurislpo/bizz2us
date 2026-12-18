@@ -10,7 +10,7 @@ const referencePath = path.join(
   "docs",
   "design",
   "final",
-  "Juris_USA_Website_Final_Design.html",
+  "Bizz2US_Website_Final_Design.html",
 );
 const siteUrl = process.env.NEXT_URL ?? "http://localhost:3000";
 const views = [

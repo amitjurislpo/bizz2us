@@ -1,6 +1,6 @@
-import { hasPermission } from "@juris/core";
-import { prisma } from "@juris/db";
-import { Badge, Button, Input, Select, Table, TableContainer } from "@juris/ui";
+import { hasPermission } from "@bizz2us/core";
+import { prisma } from "@bizz2us/db";
+import { Badge, Button, Input, Select, Table, TableContainer } from "@bizz2us/ui";
 import Link from "next/link";
 import { SortFields, SortHeader } from "../../../src/components/SortHeader";
 import { formatDateTime } from "../../../src/lib/datetime";

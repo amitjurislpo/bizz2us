@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Input } from "@juris/ui";
+import { Button, Input } from "@bizz2us/ui";
 import { useActionState, useState } from "react";
 import {
   uploadDeliverableAction,

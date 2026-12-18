@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Modal } from "@juris/ui";
+import { Button, Modal } from "@bizz2us/ui";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ADMIN_TIME_ZONES, zoneMenuLabel } from "../../src/lib/datetime";

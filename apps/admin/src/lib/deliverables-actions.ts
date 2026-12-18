@@ -1,6 +1,6 @@
 "use server";
 
-import { prisma } from "@juris/db";
+import { prisma } from "@bizz2us/db";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { writeAudit } from "./audit";

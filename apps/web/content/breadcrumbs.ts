@@ -1,4 +1,4 @@
-import type { PathBreadcrumbsProps } from "@juris/ui";
+import type { PathBreadcrumbsProps } from "@bizz2us/ui";
 
 /** Names for the website's pages (breadcrumbs). Service pages are listed by their full path. */
 export const SITE_CRUMBS: PathBreadcrumbsProps = {

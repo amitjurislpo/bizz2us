@@ -21,7 +21,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
       # The Prisma client is generated code; typecheck and tests need it.
-      - run: pnpm --filter @juris/db db:generate
+      - run: pnpm --filter @bizz2us/db db:generate
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test

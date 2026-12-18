@@ -108,8 +108,8 @@ They need at least `DATABASE_URL` (Neon), `AUTH_SECRET` (a different one per app
 `BLOB_READ_WRITE_TOKEN`, `RESEND_API_KEY` and `AUTH_EMAIL_FROM`.
 
 - **Optional:** `SITE_URL` (the public origin, once there is a custom domain; by default the
-  Lightsail URL is used) and `NEXT_PUBLIC_WHATSAPP_NUMBER`. `ALLOW_INDEXING=true` (live website only) lets search
-  engines index the site; without it `robots.txt` blocks them. All three are baked into the build.
+  Lightsail URL is used). `ALLOW_INDEXING=true` (live website only) lets search
+  engines index the site; without it `robots.txt` blocks them. Both are baked into the build.
 - **Refused by the script:** `STORAGE_LOCAL_DIR`, because the container disk is wiped on every
   deploy.
 - **Warned by the script:** the default sign-in code (DECISIONS #33) is on unless

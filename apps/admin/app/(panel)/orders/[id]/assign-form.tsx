@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Select } from "@juris/ui";
+import { Button, Select } from "@bizz2us/ui";
 import { useActionState } from "react";
 import { notifying } from "../../../../src/components/notify";
 import { assignOrderAction, type OrderFormState } from "./actions";

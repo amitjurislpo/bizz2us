@@ -1,5 +1,5 @@
-import { prisma } from "@juris/db";
-import { Badge, Card } from "@juris/ui";
+import { prisma } from "@bizz2us/db";
+import { Badge, Card } from "@bizz2us/ui";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { requirePermission, requireRecentAuth } from "../../../src/lib/guard";

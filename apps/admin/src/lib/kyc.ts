@@ -1,4 +1,4 @@
-import type { Prisma } from "@juris/db";
+import type { Prisma } from "@bizz2us/db";
 import { z } from "zod";
 
 export const KYC_STATUSES = ["PENDING", "APPROVED", "REJECTED"] as const;

@@ -1,5 +1,5 @@
 import { requireUnlocked } from "../../../../src/lib/portal-access";
-import { prisma } from "@juris/db";
+import { prisma } from "@bizz2us/db";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "../../../../auth";

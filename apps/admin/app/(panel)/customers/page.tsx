@@ -1,5 +1,5 @@
-import { prisma, type Prisma } from "@juris/db";
-import { Badge, Button, Input, Table, TableContainer } from "@juris/ui";
+import { prisma, type Prisma } from "@bizz2us/db";
+import { Badge, Button, Input, Table, TableContainer } from "@bizz2us/ui";
 import Link from "next/link";
 import { SortFields, SortHeader } from "../../../src/components/SortHeader";
 import { parseSort, sortQuery, sortRows } from "../../../src/lib/sort";

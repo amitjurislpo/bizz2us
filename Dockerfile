@@ -20,11 +20,9 @@ RUN pnpm install --frozen-lockfile
 ARG SITE_URL=""
 # "true" lets search engines index the website; anything else keeps them out.
 ARG ALLOW_INDEXING=""
-ARG NEXT_PUBLIC_WHATSAPP_NUMBER=""
 ENV SITE_URL=${SITE_URL} \
-    ALLOW_INDEXING=${ALLOW_INDEXING} \
-    NEXT_PUBLIC_WHATSAPP_NUMBER=${NEXT_PUBLIC_WHATSAPP_NUMBER}
-RUN pnpm exec turbo run build --filter=@juris/${APP}
+    ALLOW_INDEXING=${ALLOW_INDEXING}
+RUN pnpm exec turbo run build --filter=@bizz2us/${APP}
 # Standalone server + the static files it does not copy itself.
 RUN mkdir -p /out \
   && cp -r apps/${APP}/.next/standalone/. /out/ \

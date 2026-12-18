@@ -2,9 +2,9 @@ import {
   currentKycStatuses,
   hasPermission,
   missingKycTypes,
-} from "@juris/core";
-import { prisma } from "@juris/db";
-import { Badge, Card, LocalTable } from "@juris/ui";
+} from "@bizz2us/core";
+import { prisma } from "@bizz2us/db";
+import { Badge, Card, LocalTable } from "@bizz2us/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePermission } from "../../../../src/lib/guard";
@@ -34,7 +34,7 @@ import { EinForm } from "./ein-form";
 import { StatusForm } from "./status-form";
 import { formatDateTime } from "../../../../src/lib/datetime";
 import { getAdminTimeZone } from "../../../../src/lib/timezone";
-import { CrumbLabel } from "@juris/ui";
+import { CrumbLabel } from "@bizz2us/ui";
 
 export const metadata = { title: "Order" };
 

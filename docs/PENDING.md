@@ -125,7 +125,7 @@ Load (production build, this laptop): no errors up to 200 concurrent; home about
 - [ ] **Content** — final review/approval of the 12 service-page drafts and blog content; which old blog URLs to migrate (keep old URLs or 301).
 - [ ] **Real testimonials / client logos** with permission (section hidden until provided).
 - [ ] **Language** — English only? (assume yes)
-- [ ] **WhatsApp** — +91 99996 30777 only, or a US number too?
+- [x] **WhatsApp / phone** — decided 2026-12-18: no phone numbers, WhatsApp or contact email anywhere on the site. People contact us through the message form only (a chatbot replaces the customer messages later).
 - [ ] **Custom domains** — staging/admin subdomains later; Vercel preview URLs for now.
 - [ ] **Marketing visual sign-off** — site is now an exact port of the final design HTML (see WORK_MEMORY 2026-11-24). Amit to review; later move prices/states/copy into DB-driven admin content, replace `[bracket]` placeholders with confirmed copy, and re-generate via `tools/port-final-design`.
 
@@ -176,7 +176,7 @@ Load (production build, this laptop): no errors up to 200 concurrent; home about
 
 - Timelines used: formation ~7 business days; EIN ~7-10 days after formation; IRS EIN letter 20-25 more days; warehousing ~7 business days.
 - State filing fees used (approximate, confirm): DE $90, FL $125, NV $425 (articles + initial list + business licence), NY $200, CA $70, NM $50, WA $200; WY $103.75 and TX $310 unchanged. NY also has a newspaper publication cost and CA an $800 yearly franchise tax, not included.
-- Blog: /blog redirects (temporary) to https://www.jurisconsultantsusa.com/blogs, override with NEXT_PUBLIC_BLOG_URL. If the new site later takes over that same domain, move the blog or the redirect will loop.
+- Blog: /blog redirects (temporary) to https://www.bizz2us.com/blogs, override with NEXT_PUBLIC_BLOG_URL. If the new site later takes over that same domain, move the blog or the redirect will loop.
 - Removed until real content exists: client logos and testimonials (home), team section (about), office address (contact).
 
 ## 2026-11-24 — login, architecture, memory
@@ -221,7 +221,7 @@ Load (production build, this laptop): no errors up to 200 concurrent; home about
 - To confirm with Gopal: STAFF currently does NOT see revenue widgets (Revenue KPI, Revenue by week, Amount column). The list is one constant `STAFF_HIDDEN_WIDGETS` in `apps/admin/src/lib/dashboard.ts`.
 - "Assigned" column in Latest orders always shows "Unassigned": orders have no assigned-staff field yet (needs a schema change by Foundation).
 - "Details pending over 3 days" / "waiting on state over 7 days" use the order's last-updated time, because status changes are not stored with their own dates.
-- Local sample data: `pnpm --filter @juris/db db:seed-sample-admin` (dev only, never in production). Local staff test user: sample-staff@example.com.
+- Local sample data: `pnpm --filter @bizz2us/db db:seed-sample-admin` (dev only, never in production). Local staff test user: sample-staff@example.com.
 
 ## 2026-11-27 — website polish (web)
 
@@ -233,7 +233,7 @@ Load (production build, this laptop): no errors up to 200 concurrent; home about
 
 ## 2026-11-27 — FAQ flip cards (branch feat/faq-flip-cards)
 
-- Done: every FAQ on the website now uses the shared `@juris/ui/faq` component (Home, /faq, pricing, services, all 12 service pages). Old accordion markup/CSS and the old `faqs` list in `components/marketing/content.ts` are removed. Unit tests (`apps/web/content/faq/faq.test.ts`) and Playwright (`e2e/faq.spec.ts`: mouse and keyboard flip, one valid FAQPage JSON-LD per page, Show all) pass.
+- Done: every FAQ on the website now uses the shared `@bizz2us/ui/faq` component (Home, /faq, pricing, services, all 12 service pages). Old accordion markup/CSS and the old `faqs` list in `components/marketing/content.ts` are removed. Unit tests (`apps/web/content/faq/faq.test.ts`) and Playwright (`e2e/faq.spec.ts`: mouse and keyboard flip, one valid FAQPage JSON-LD per page, Show all) pass.
 - Changes from the brief, on purpose: (1) no "Ask on WhatsApp" button (Amit's request); (2) cards about 40% smaller than the demo file, plus hover/flip animations; (3) the "[Draft: to confirm]" text is NOT shown on the site (rule: no bracket placeholders in the live UI); items needing wording sign-off carry `draft: true` in `content/faq/general.ts`; (4) answer-face links work, so the back face is a div with a "flip back" button instead of one big button.
 - To confirm with Vansh: the new short lines (every item in `general.ts` is marked draft), the money-back guarantee wording (terms), and the two extra /faq questions. All service pages still share the same 6 questions; per-service content can be added as `content/faq/<service>.ts`.
 - Not changed: the legacy demo templates inside `public/final-runtime.js` still contain old FAQ markup but are not rendered by the site.
@@ -303,9 +303,9 @@ Open questions:
 
 ## 2026-12-07 · New Pricing + "Start my business" onboarding + checkout (branch `feat/pricing-onboarding-checkout`, NOT committed)
 
-Built from `docs/design/final/pricing-onboarding/Juris_USA_Pricing_Onboarding_Checkout_Prototype.html` (decisions #52–#54).
+Built from `docs/design/final/pricing-onboarding/Bizz2US_Pricing_Onboarding_Checkout_Prototype.html` (decisions #52–#54).
 
-**Done:** `/pricing` (new page), `/start` (6 steps, URL `?step=`, browser Back works, live certificate, confetti/toast, focus to heading, reduced motion = no confetti/animation), `/start/checkout` (USD/INR display, card/Amazon Pay/Cash App Pay via MockPaymentProvider, promo message, server-side summary), `/start/success` (receipt, registered agent add-on or "included"), `/api/auth/verify-email`, dashboard "Action needed" card, admin flags + filing gate, migration `20261207000000_onboarding_drafts` (`OnboardingDraft`, `Company.industry`, `Company.nameEnding`), `@juris/core/client` (browser-safe entry), funnel events (`window.dataLayer` + `juris:funnel` DOM event). Tests: core unit tests for every total and password/name rules; Playwright `e2e/start-flow.spec.ts` (3 flows, pass).
+**Done:** `/pricing` (new page), `/start` (6 steps, URL `?step=`, browser Back works, live certificate, confetti/toast, focus to heading, reduced motion = no confetti/animation), `/start/checkout` (USD/INR display, card/Amazon Pay/Cash App Pay via MockPaymentProvider, promo message, server-side summary), `/start/success` (receipt, registered agent add-on or "included"), `/api/auth/verify-email`, dashboard "Action needed" card, admin flags + filing gate, migration `20261207000000_onboarding_drafts` (`OnboardingDraft`, `Company.industry`, `Company.nameEnding`), `@bizz2us/core/client` (browser-safe entry), funnel events (`window.dataLayer` + `juris:funnel` DOM event). Tests: core unit tests for every total and password/name rules; Playwright `e2e/start-flow.spec.ts` (3 flows, pass).
 
 **Waiting (owners in brackets):**
 
@@ -493,7 +493,7 @@ Notes:
 
 **Done:** all visible "Juris Consultants USA / India", "JC" and "Juris One" text in apps, packages and e2e is now "Bizz2US" / "Bizz2US One" (header wordmark "Bizz2" + accent "US"). Migration `20261211000000_rename_to_bizz2us` renames existing CatalogItem names in the database.
 
-**Kept on purpose:** email `contact@jurisconsultantsusa.com` (Amit will give the new one), internal ids (`@juris/*` packages, slugs `juris-one`, cookie names, `juris:funnel` event), design file names in code comments, `docs/`.
+**Kept on purpose:** `docs/`. (Plan slugs, cookie names and the funnel event were already renamed to `bizz2us`.)
 
 **Still to do:** new logo (Amit will provide; `apps/web/public/logo-mark.png` and the "B2" placeholders in BuildPanel / dashboard shell are temporary); new domain bizz2us.com (URLs, metadata base, email sender); new contact emails; copy to confirm: A1 intro now says "the experience of our core team", stats label "of experience in corporate & secretarial work", footer "by the Bizz2US team".
 
@@ -508,3 +508,5 @@ Notes:
 - KYC "Order" / "Service" documents: nobody asks for them. When should they be required?
 - `expert-call` price, `boir.enabled`, catalog description / warnings / mandatory: no place on the website.
 - Start my business offers Delaware and Wyoming only; marketing text ("9 US states", "Delaware or Wyoming") is typed in the pages and does not follow States on/off.
+
+- 2026-12-19 · Naming: workspace packages renamed `@juris/*` to `@bizz2us/*`; CLAUDE.md, KICKOFF_PROMPTS and docs now say Bizz2US (design files in `docs/design` and `references` are renamed `Bizz2US_*` and their HTML text says Bizz2US; "Juris Consultants India", the legal company name, is left in them; the two PDFs cannot be edited, only renamed). Phone numbers, WhatsApp copy and the WhatsApp build variable are removed. Still open: rename the local folder `juris-consultant-usa` (needs the editor closed; `tools/port-final-design` has paths to it).

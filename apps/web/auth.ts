@@ -1,7 +1,7 @@
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import bcrypt from "bcryptjs";
-import { isDefaultOtp, isUserRole } from "@juris/core";
-import { prisma } from "@juris/db";
+import { isDefaultOtp, isUserRole } from "@bizz2us/core";
+import { prisma } from "@bizz2us/db";
 import { timingSafeEqual } from "node:crypto";
 import { Buffer } from "node:buffer";
 import NextAuth from "next-auth";

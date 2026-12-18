@@ -1,5 +1,5 @@
-import { prisma } from "@juris/db";
-import { Badge, Card } from "@juris/ui";
+import { prisma } from "@bizz2us/db";
+import { Badge, Card } from "@bizz2us/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePermission } from "../../../../src/lib/guard";
@@ -13,7 +13,7 @@ import { getStorage } from "../../../../src/lib/kyc-services";
 import { ReviewForms } from "./review-form";
 import { formatDateTime } from "../../../../src/lib/datetime";
 import { getAdminTimeZone } from "../../../../src/lib/timezone";
-import { CrumbLabel } from "@juris/ui";
+import { CrumbLabel } from "@bizz2us/ui";
 
 const SIGNED_URL_SECONDS = 120;
 

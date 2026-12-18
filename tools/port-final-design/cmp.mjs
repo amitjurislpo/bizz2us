@@ -1,7 +1,7 @@
 import { chromium } from "file:///C:/JurisLPO/juris-consultant-usa/node_modules/.pnpm/playwright-core@1.65.1/node_modules/playwright-core/index.mjs";
 import fs from "fs";
 const REF =
-  "file:///C:/JurisLPO/juris-consultant-usa/docs/design/final/Juris_USA_Website_Final_Design.html#";
+  "file:///C:/JurisLPO/juris-consultant-usa/docs/design/final/Bizz2US_Website_Final_Design.html#";
 const APP = "http://localhost:3000";
 const pairs = [
   ["/home", "/"],

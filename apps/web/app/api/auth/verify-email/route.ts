@@ -1,4 +1,4 @@
-import { prisma } from "@juris/db";
+import { prisma } from "@bizz2us/db";
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { auth } from "../../../../auth";

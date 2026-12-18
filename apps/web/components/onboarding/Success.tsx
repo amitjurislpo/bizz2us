@@ -1,6 +1,6 @@
 "use client";
 
-import { formatUsd as usd } from "@juris/core/client";
+import { formatUsd as usd } from "@bizz2us/core/client";
 import { useEffect, useRef, useState } from "react";
 import {
   addRegisteredAgentAction,

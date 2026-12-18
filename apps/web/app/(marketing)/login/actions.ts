@@ -1,6 +1,6 @@
 "use server";
 
-import { isBlocked, lockInfo, type Lock } from "@juris/core";
+import { isBlocked, lockInfo, type Lock } from "@bizz2us/core";
 import { signIn } from "../../../auth";
 import { lockState } from "../../../src/lib/rate-limit";
 import { safeNext } from "../../../src/lib/safe-next";

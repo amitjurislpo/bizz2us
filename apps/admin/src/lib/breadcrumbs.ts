@@ -1,4 +1,4 @@
-import type { PathBreadcrumbsProps } from "@juris/ui";
+import type { PathBreadcrumbsProps } from "@bizz2us/ui";
 
 /** Admin panel: Dashboard › Orders › Order details, and so on. */
 export const ADMIN_CRUMBS: PathBreadcrumbsProps = {

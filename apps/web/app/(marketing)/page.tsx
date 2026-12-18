@@ -1,4 +1,4 @@
-import { fillPriceTokens } from "@juris/core";
+import { fillPriceTokens } from "@bizz2us/core";
 import { loadPricingCatalog } from "../../src/lib/pricing-server";
 import type { Metadata } from "next";
 import { preload } from "react-dom";

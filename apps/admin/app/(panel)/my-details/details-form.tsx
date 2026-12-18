@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Input } from "@juris/ui";
+import { Button, Input } from "@bizz2us/ui";
 import { ReadOnlyField } from "../read-only-field";
 import { useRouter } from "next/navigation";
 import { useActionState, useState, useTransition } from "react";

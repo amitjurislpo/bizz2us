@@ -1,9 +1,9 @@
-import { PathBreadcrumbs } from "@juris/ui";
+import { PathBreadcrumbs } from "@bizz2us/ui";
 import type { ReactNode } from "react";
 import { SITE_CRUMBS } from "../../content/breadcrumbs";
 import { FinalShell } from "../../components/marketing/final/Shell";
 import { siteUrl } from "../../src/lib/site-url";
-import "@juris/ui/faq.css";
+import "@bizz2us/ui/faq.css";
 import "./subpages.css";
 
 export default function MarketingLayout({

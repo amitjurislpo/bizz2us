@@ -1,5 +1,5 @@
-import { hasPermission } from "@juris/core";
-import { prisma } from "@juris/db";
+import { hasPermission } from "@bizz2us/core";
+import { prisma } from "@bizz2us/db";
 import {
   AreaChart,
   Bars,
@@ -13,9 +13,9 @@ import {
   DashPlay,
   Donut,
   GradKpi,
-} from "@juris/ui/dashboard";
+} from "@bizz2us/ui/dashboard";
 import Link from "next/link";
-import { LocalTable } from "@juris/ui";
+import { LocalTable } from "@bizz2us/ui";
 import {
   RANGE_OPTIONS,
   STATUS_ORDER,

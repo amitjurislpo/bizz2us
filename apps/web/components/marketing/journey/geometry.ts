@@ -1,6 +1,6 @@
 /**
  * Journey section geometry (home page): constellation route, milestone cards and the US skyline.
- * Ported from docs/design/final/journey/Juris_USA_Journey_Section_FINAL.html. Everything here is
+ * Ported from docs/design/final/journey/Bizz2US_Journey_Section_FINAL.html. Everything here is
  * plain math with a fixed random seed, so the server and the browser produce the same drawing.
  */
 

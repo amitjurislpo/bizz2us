@@ -1,6 +1,6 @@
 "use client";
 
-import { createFunnelEvent, type FunnelEventName } from "@juris/core/client";
+import { createFunnelEvent, type FunnelEventName } from "@bizz2us/core/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 declare global {

@@ -1,7 +1,7 @@
 import Script from "next/script";
 import type { ReactNode } from "react";
 import { BLOG_URL } from "../../../src/lib/links";
-import { FaqFlipEnhancer } from "@juris/ui/faq";
+import { FaqFlipEnhancer } from "@bizz2us/ui/faq";
 import { expandFaqMarker, FAQ_MARKER } from "../../../content/faq";
 import { auth } from "../../../auth";
 import { AuthNav } from "./AuthNav";
@@ -15,7 +15,7 @@ import { JourneyEnhancer } from "../journey/JourneyEnhancer";
 import { JOURNEY_MARKER, journeyMarkup } from "../journey/markup";
 import { StatsFlipEnhancer } from "../stats/StatsFlipEnhancer";
 import { STATS_ABOUT_MARKER, STATS_MARKER, statsMarkup } from "../stats/markup";
-import { fillPriceTokens, formatUsd } from "@juris/core";
+import { fillPriceTokens, formatUsd } from "@bizz2us/core";
 import { loadPricingCatalog } from "../../../src/lib/pricing-server";
 import { fillHomeText } from "../../../src/lib/site-content";
 import { FINAL_MEGA } from "./generated";

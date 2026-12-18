@@ -4,10 +4,10 @@ import {
   isBlocked,
   waitLabel,
   type LockState,
-} from "@juris/core";
+} from "@bizz2us/core";
 
-export { failedTitle, isBlocked, lockInfo } from "@juris/core";
-export type { Lock, LockState } from "@juris/core";
+export { failedTitle, isBlocked, lockInfo } from "@bizz2us/core";
+export type { Lock, LockState } from "@bizz2us/core";
 
 export const LOGIN_FAILED = "LOGIN_FAILED";
 export const LOGIN_SUCCESS = "LOGIN_SUCCESS";

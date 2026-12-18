@@ -7,8 +7,8 @@ import {
   sanitizeDraft,
   type EmailAdapter,
   type OnboardingDraftData,
-} from "@juris/core";
-import { Prisma, prisma } from "@juris/db";
+} from "@bizz2us/core";
+import { Prisma, prisma } from "@bizz2us/db";
 import { cookies } from "next/headers";
 import { loadBusinessTypes } from "./site-content";
 

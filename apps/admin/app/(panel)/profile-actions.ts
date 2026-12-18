@@ -1,6 +1,6 @@
 "use server";
 
-import { prisma } from "@juris/db";
+import { prisma } from "@bizz2us/db";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";

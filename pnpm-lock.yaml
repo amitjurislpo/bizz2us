@@ -38,13 +38,13 @@ importers:
       '@auth/prisma-adapter':
         specifier: ^2.11.3
         version: 2.11.3(@prisma/client@6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3))
-      '@juris/core':
+      '@bizz2us/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@juris/db':
+      '@bizz2us/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@juris/ui':
+      '@bizz2us/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       bcryptjs:
@@ -81,13 +81,13 @@ importers:
       '@auth/prisma-adapter':
         specifier: ^2.11.3
         version: 2.11.3(@prisma/client@6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3))
-      '@juris/core':
+      '@bizz2us/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@juris/db':
+      '@bizz2us/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@juris/ui':
+      '@bizz2us/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       bcryptjs:

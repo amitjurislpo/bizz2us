@@ -1,4 +1,4 @@
-import { PRICE_SLUGS } from "@juris/core";
+import { PRICE_SLUGS } from "@bizz2us/core";
 
 /* What the website really reads from Settings, so the screen can say when something has no
    effect. Update this together with the website code. */

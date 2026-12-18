@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { FaqFlipCards } from "@juris/ui/faq";
+import { FaqFlipCards } from "@bizz2us/ui/faq";
 import { faqPageItems } from "../../../content/faq";
 
 export const metadata: Metadata = {

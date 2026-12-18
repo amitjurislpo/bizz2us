@@ -3,7 +3,7 @@
  * upload to ONE customer so every dashboard widget has something to show.
  * Never part of db:bootstrap or the production seed. Refuses to run when NODE_ENV=production.
  *
- *   SAMPLE_CUSTOMER_EMAIL=customer2@example.com pnpm --filter @juris/db db:seed-sample
+ *   SAMPLE_CUSTOMER_EMAIL=customer2@example.com pnpm --filter @bizz2us/db db:seed-sample
  */
 import { PrismaClient } from "@prisma/client";
 

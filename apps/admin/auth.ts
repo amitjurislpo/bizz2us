@@ -1,6 +1,6 @@
 import { PrismaAdapter } from "@auth/prisma-adapter";
-import { isUserRole } from "@juris/core";
-import { prisma } from "@juris/db";
+import { isUserRole } from "@bizz2us/core";
+import { prisma } from "@bizz2us/db";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import {

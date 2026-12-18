@@ -1,4 +1,4 @@
-import { prisma, type Prisma } from "@juris/db";
+import { prisma, type Prisma } from "@bizz2us/db";
 
 export interface AuditEntry {
   actorId: string | null;

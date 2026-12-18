@@ -4,9 +4,9 @@ import {
   isDefaultOtp,
   isDefaultOtpEnabled,
   configuredEmailAdapter,
-} from "@juris/core";
-import type { EmailAdapter } from "@juris/core";
-import { prisma } from "@juris/db";
+} from "@bizz2us/core";
+import type { EmailAdapter } from "@bizz2us/core";
+import { prisma } from "@bizz2us/db";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 /** Why the code was requested. A code for one purpose never works for another. */

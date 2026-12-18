@@ -1,4 +1,4 @@
-import { PRICING_DRAFT } from "@juris/core";
+import { PRICING_DRAFT } from "@bizz2us/core";
 import type { Metadata } from "next";
 import { PricingView } from "../../../components/onboarding/PricingView";
 import { loadPricingCatalog } from "../../../src/lib/pricing-server";

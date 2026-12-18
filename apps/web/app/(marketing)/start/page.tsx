@@ -4,7 +4,7 @@ import {
   draftFromLegacyParams,
   formationOption,
   sanitizeDraft,
-} from "@juris/core";
+} from "@bizz2us/core";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "../../../auth";

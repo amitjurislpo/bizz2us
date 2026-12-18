@@ -1,4 +1,4 @@
-import { LocalTable } from "@juris/ui";
+import { LocalTable } from "@bizz2us/ui";
 import {
   AreaChart,
   Bars,
@@ -14,7 +14,7 @@ import {
   DashIcon,
   Donut,
   GradKpi,
-} from "@juris/ui/dashboard";
+} from "@bizz2us/ui/dashboard";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "../../../../auth";
@@ -45,7 +45,7 @@ import {
 import { customerTimeZone } from "../../../../src/lib/portal-server";
 import { PayButton } from "../pay-button";
 import { companiesMissingAgent } from "../../../../src/lib/onboarding-server";
-import { prisma } from "@juris/db";
+import { prisma } from "@bizz2us/db";
 
 export const metadata = { title: "Dashboard | Bizz2US" };
 
