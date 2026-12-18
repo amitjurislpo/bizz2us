@@ -176,7 +176,7 @@ Load (production build, this laptop): no errors up to 200 concurrent; home about
 
 - Timelines used: formation ~7 business days; EIN ~7-10 days after formation; IRS EIN letter 20-25 more days; warehousing ~7 business days.
 - State filing fees used (approximate, confirm): DE $90, FL $125, NV $425 (articles + initial list + business licence), NY $200, CA $70, NM $50, WA $200; WY $103.75 and TX $310 unchanged. NY also has a newspaper publication cost and CA an $800 yearly franchise tax, not included.
-- Blog: /blog redirects (temporary) to https://www.jurisconsultantsusa.com/blogs, override with NEXT_PUBLIC_BLOG_URL. If the new site later takes over that same domain, move the blog or the redirect will loop.
+- Blog: /blog redirects (temporary) to https://www.bizz2us.com/blogs, override with NEXT_PUBLIC_BLOG_URL. If the new site later takes over that same domain, move the blog or the redirect will loop.
 - Removed until real content exists: client logos and testimonials (home), team section (about), office address (contact).
 
 ## 2026-11-24 — login, architecture, memory
@@ -493,7 +493,7 @@ Notes:
 
 **Done:** all visible "Juris Consultants USA / India", "JC" and "Juris One" text in apps, packages and e2e is now "Bizz2US" / "Bizz2US One" (header wordmark "Bizz2" + accent "US"). Migration `20261211000000_rename_to_bizz2us` renames existing CatalogItem names in the database.
 
-**Kept on purpose:** email `contact@jurisconsultantsusa.com` (Amit will give the new one), `docs/`. (Plan slugs, cookie names and the funnel event were already renamed to `bizz2us`.)
+**Kept on purpose:** `docs/`. (Plan slugs, cookie names and the funnel event were already renamed to `bizz2us`.)
 
 **Still to do:** new logo (Amit will provide; `apps/web/public/logo-mark.png` and the "B2" placeholders in BuildPanel / dashboard shell are temporary); new domain bizz2us.com (URLs, metadata base, email sender); new contact emails; copy to confirm: A1 intro now says "the experience of our core team", stats label "of experience in corporate & secretarial work", footer "by the Bizz2US team".
 
