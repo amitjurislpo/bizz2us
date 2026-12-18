@@ -134,6 +134,14 @@ They need at least `DATABASE_URL` (Neon), `AUTH_SECRET` (a different one per app
 - **Warned by the script:** the default sign-in code (DECISIONS #33) is on unless
   `DEFAULT_OTP=off`. While it is on, anyone who knows it can sign in to the public URL.
 
+## Settings from Vercel (default)
+
+By default the script reads each app's settings from its Vercel project (`vercel login` once;
+`VERCEL_PROJECT_WEB`, `VERCEL_PROJECT_ADMIN`, optional `VERCEL_SCOPE` = team slug and
+`VERCEL_ENVIRONMENT`, default `production`). They are passed to the container as environment
+variables, so anyone allowed to read the Lightsail service's configuration in AWS can see them.
+`SECRETS_SOURCE=doppler` switches to Doppler (below), which keeps them out of AWS.
+
 ## Deploy
 
 ```sh

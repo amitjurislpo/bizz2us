@@ -5,13 +5,18 @@
 #   deploy/aws/deploy.sh web|admin|all [--env test] [--migrate] [--allow-dirty]
 #
 # AWS: short-lived credentials from the "bizz2us-deploy" profile (role bizz2us-deploy,
-#      assumed with your YubiKey). Doppler: you are logged in with `doppler login`.
+#      assumed with your YubiKey).
+# Settings: SECRETS_SOURCE=vercel (default) reads each app's Vercel project (`vercel login`;
+#      VERCEL_PROJECT_WEB, VERCEL_PROJECT_ADMIN, optional VERCEL_SCOPE and VERCEL_ENVIRONMENT).
+#      SECRETS_SOURCE=doppler reads Doppler configs instead (`doppler login`).
 set -euo pipefail
 
 REGION="${BIZZ2US_REGION:-us-east-1}" # must be the region of the bizz2us-bootstrap stack
 AWS_PROFILE="${AWS_PROFILE:-bizz2us-deploy}"
 export AWS_PROFILE AWS_REGION="$REGION" AWS_DEFAULT_REGION="$REGION" AWS_PAGER=""
 DOPPLER_PROJECT="${DOPPLER_PROJECT:-bizz2us}"
+SECRETS_SOURCE="${SECRETS_SOURCE:-vercel}"
+VERCEL_ENVIRONMENT="${VERCEL_ENVIRONMENT:-production}"
 POWER="nano" # 0.25 vCPU, 512 MB - about USD 7 a month per service
 SCALE=1
 KEEP_IMAGES=5
@@ -24,7 +29,7 @@ die() { echo "deploy: $*" >&2; exit 1; }
 say() { echo "==> $*"; }
 
 usage() {
-  sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
   exit 1
 }
 
@@ -41,9 +46,15 @@ done
 case "$TARGET" in web) APPS=(web) ;; admin) APPS=(admin) ;; all) APPS=(web admin) ;; *) usage ;; esac
 [[ "$ENV_NAME" =~ ^[a-z0-9]+$ ]] || die "--env must be lowercase letters and digits"
 
-for tool in aws lightsailctl docker doppler jq git curl; do
+case "$SECRETS_SOURCE" in
+  vercel) SOURCE_TOOLS=(vercel node) ;;
+  doppler) SOURCE_TOOLS=(doppler) ;;
+  *) die "SECRETS_SOURCE must be vercel or doppler" ;;
+esac
+for tool in aws lightsailctl docker jq git curl "${SOURCE_TOOLS[@]}"; do
   command -v "$tool" >/dev/null || die "$tool is not installed (see deploy/aws/README.md)"
 done
+WORK="$(mktemp -d)"; chmod 700 "$WORK"; TMP_DIRS+=("$WORK")
 
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
@@ -70,23 +81,62 @@ doppler_config_for() {
 }
 dget() { doppler secrets get "$3" --project "$1" --config "$2" --plain 2>/dev/null || true; }
 
-# --- Safety checks on each app's Doppler config (values are not printed) ---------------
+vercel_project_for() {
+  local var
+  var="VERCEL_PROJECT_$(echo "$1" | tr '[:lower:]' '[:upper:]')"
+  [ -n "${!var:-}" ] || die "set $var to the name of the $1 project in Vercel"
+  echo "${!var}"
+}
+
+# Reads one app's settings from Vercel into $WORK/<app>.json (kept only in a private temp folder).
+pull_vercel_env() {
+  local app="$1" proj dir
+  proj="$(vercel_project_for "$app")"
+  dir="$WORK/vercel-$app"; mkdir -p "$dir"
+  say "Reading settings of Vercel project $proj ($VERCEL_ENVIRONMENT)"
+  local scope=()
+  [ -n "${VERCEL_SCOPE:-}" ] && scope=(--scope "$VERCEL_SCOPE")
+  (cd "$dir" && vercel link --yes --project "$proj" ${scope[@]+"${scope[@]}"} >/dev/null \
+    && vercel env pull .env.pulled --environment "$VERCEL_ENVIRONMENT" --yes ${scope[@]+"${scope[@]}"} >/dev/null) \
+    || die "could not read Vercel project $proj; run 'vercel login', and set VERCEL_SCOPE to your team"
+  node "$ROOT/deploy/aws/dotenv-to-json.mjs" "$dir/.env.pulled" >"$WORK/$app.json"
+  rm -rf "$dir"
+}
+
+# secret_value <app> <NAME>: a setting's value, or empty.
+secret_value() {
+  if [ "$SECRETS_SOURCE" = "vercel" ]; then
+    jq -r --arg n "$2" '.[$n] // empty' "$WORK/$1.json"
+  else
+    dget "$DOPPLER_PROJECT" "$(doppler_config_for "$1")" "$2"
+  fi
+}
+
+# --- Safety checks on each app's settings (values are not printed) ----------------------
 for app in "${APPS[@]}"; do
-  cfg="$(doppler_config_for "$app")"
-  say "Checking Doppler config $DOPPLER_PROJECT/$cfg"
+  if [ "$SECRETS_SOURCE" = "vercel" ]; then
+    pull_vercel_env "$app"; where="Vercel project $(vercel_project_for "$app")"
+  else
+    where="Doppler config $DOPPLER_PROJECT/$(doppler_config_for "$app")"
+  fi
+  say "Checking settings from $where"
   for name in DATABASE_URL AUTH_SECRET; do
-    [ -n "$(dget "$DOPPLER_PROJECT" "$cfg" "$name")" ] || die "$name is missing in $cfg"
+    [ -n "$(secret_value "$app" "$name")" ] \
+      || die "$name is missing or empty in $where (a Vercel 'Sensitive' variable cannot be read back; add it again as a normal one)"
   done
-  [ -z "$(dget "$DOPPLER_PROJECT" "$cfg" STORAGE_LOCAL_DIR)" ] \
-    || die "STORAGE_LOCAL_DIR is set in $cfg; container disks are wiped on every deploy. Use BLOB_READ_WRITE_TOKEN."
-  [ "$(dget "$DOPPLER_PROJECT" "$cfg" DEFAULT_OTP)" = "off" ] \
-    || echo "    warning: the default sign-in code is ON in $cfg: anyone who knows it can sign in to the public URL. Set DEFAULT_OTP=off to disable."
-  [ -n "$(dget "$DOPPLER_PROJECT" "$cfg" BLOB_READ_WRITE_TOKEN)" ] \
-    || echo "    warning: BLOB_READ_WRITE_TOKEN is not set in $cfg; file uploads will not work"
+  if [ "$SECRETS_SOURCE" = "doppler" ]; then
+    [ -z "$(secret_value "$app" STORAGE_LOCAL_DIR)" ] \
+      || die "STORAGE_LOCAL_DIR is set in $where; container disks are wiped on every deploy. Use BLOB_READ_WRITE_TOKEN."
+  fi
+  [ "$(secret_value "$app" DEFAULT_OTP)" = "off" ] \
+    || echo "    warning: the default sign-in code is ON in $where: anyone who knows it can sign in to the public URL. Set DEFAULT_OTP=off to disable."
+  [ -n "$(secret_value "$app" BLOB_READ_WRITE_TOKEN)" ] \
+    || echo "    warning: BLOB_READ_WRITE_TOKEN is not set in $where; file uploads will not work"
 done
 
 # --- Optional database migration (Neon) -------------------------------------------------
 if [ "$MIGRATE" -eq 1 ]; then
+  [ "$SECRETS_SOURCE" = "doppler" ] || die "--migrate needs SECRETS_SOURCE=doppler; run prisma migrate deploy yourself"
   cfg="$(doppler_config_for "${APPS[0]}")"
   say "Applying Prisma migrations with DATABASE_URL from $cfg"
   read -r -p "    Run 'prisma migrate deploy' against that database now? [y/N] " answer
@@ -110,8 +160,8 @@ wait_for_service_state() { # service, wanted states (regex), max seconds
 }
 
 deploy_app() {
-  local app="$1" cfg svc url image_ref health token_name token version site_url wa
-  cfg="$(doppler_config_for "$app")"
+  local app="$1" cfg="" svc url image_ref health token_name="" token="" version site_url indexing
+  [ "$SECRETS_SOURCE" = "doppler" ] && cfg="$(doppler_config_for "$app")"
   svc="bizz2us-${app}-${ENV_NAME}"
   [ "$app" = "web" ] && health="/" || health="/login"
 
@@ -125,8 +175,8 @@ deploy_app() {
   url="$(service_json "$svc" | jq -r '.url' | sed 's:/*$::')"
 
   # 2. Image (linux/amd64, values baked in at build time come from Doppler).
-  site_url="$(dget "$DOPPLER_PROJECT" "$cfg" SITE_URL)"; site_url="${site_url:-$url}"
-  indexing="$(dget "$DOPPLER_PROJECT" "$cfg" ALLOW_INDEXING)"
+  site_url="$(secret_value "$app" SITE_URL)"; site_url="${site_url:-$url}"
+  indexing="$(secret_value "$app" ALLOW_INDEXING)"
   say "Building $app image ($SHA)"
   docker buildx build --platform linux/amd64 --load \
     --build-arg APP="$app" --build-arg SITE_URL="$site_url" \
@@ -138,19 +188,20 @@ deploy_app() {
     --image "bizz2us-${app}:${SHA}" | grep -o '":[^"]*"' | tail -1 | tr -d '"')"
   [ -n "$image_ref" ] || die "could not read the pushed image name"
 
-  # 3. A fresh read-only Doppler service token for this deployment.
-  token_name="lightsail-${svc}-$(date -u +%Y%m%dT%H%M%SZ)"
-  token="$(doppler configs tokens create "$token_name" --project "$DOPPLER_PROJECT" --config "$cfg" --plain)"
-  [ -n "$token" ] || die "could not create a Doppler service token"
-
-  # The token is written only to a private temporary folder and removed right after use.
+  # 3. Container settings. The temporary folder is private and removed right after use.
   local tmp; tmp="$(mktemp -d)"; chmod 700 "$tmp"; TMP_DIRS+=("$tmp")
-  jq -n --arg image "$image_ref" --arg token "$token" --arg app "$app" '{
-    app: {
-      image: $image,
-      ports: { "8080": "HTTP" },
-      environment: { DOPPLER_TOKEN: $token, AUTH_TRUST_HOST: "true" }
-    }
+  if [ "$SECRETS_SOURCE" = "doppler" ]; then
+    # A fresh read-only Doppler service token for this deployment.
+    token_name="lightsail-${svc}-$(date -u +%Y%m%dT%H%M%SZ)"
+    token="$(doppler configs tokens create "$token_name" --project "$DOPPLER_PROJECT" --config "$cfg" --plain)"
+    [ -n "$token" ] || die "could not create a Doppler service token"
+    jq -n --arg token "$token" '{ DOPPLER_TOKEN: $token, AUTH_TRUST_HOST: "true" }' >"$tmp/env.json"
+  else
+    # Settings read from Vercel go straight into the container's environment.
+    jq '. + { ALLOW_NO_DOPPLER: "1", AUTH_TRUST_HOST: "true" }' "$WORK/$app.json" >"$tmp/env.json"
+  fi
+  jq -n --arg image "$image_ref" --slurpfile env "$tmp/env.json" '{
+    app: { image: $image, ports: { "8080": "HTTP" }, environment: $env[0] }
   }' >"$tmp/containers.json"
   jq -n --arg health "$health" '{
     containerName: "app", containerPort: 8080,
@@ -162,7 +213,7 @@ deploy_app() {
   version="$(aws lightsail create-container-service-deployment --service-name "$svc" \
     --containers "file://$tmp/containers.json" --public-endpoint "file://$tmp/endpoint.json" \
     --query 'containerService.nextDeployment.version' --output text)" || {
-    rm -rf "$tmp"; revoke_tokens "$cfg" "$token_name" only
+    rm -rf "$tmp"; [ -n "$token_name" ] && revoke_tokens "$cfg" "$token_name" only
     die "Lightsail refused the deployment of $svc"
   }
   rm -rf "$tmp"
@@ -174,14 +225,14 @@ deploy_app() {
     case "$state" in
       ACTIVE) break ;;
       FAILED)
-        revoke_tokens "$cfg" "$token_name" only
+        [ -n "$token_name" ] && revoke_tokens "$cfg" "$token_name" only
         die "deployment $version of $svc FAILED; the previous version keeps running. Logs: aws lightsail get-container-log --service-name $svc --container-name app" ;;
     esac
     [ "$waited" -ge 1200 ] && die "deployment $version of $svc still $state after 20 minutes"
     sleep 15; waited=$((waited + 15))
   done
 
-  revoke_tokens "$cfg" "$token_name" others
+  [ -n "$token_name" ] && revoke_tokens "$cfg" "$token_name" others
   prune_images "$svc"
   local code; code="$(curl -s -o /dev/null -w '%{http_code}' "$url$health" || true)"
   say "$app is live: $url  (GET $health -> HTTP $code)"
