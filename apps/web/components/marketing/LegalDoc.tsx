@@ -31,7 +31,8 @@ export function LegalDoc({
             </section>
           ))}
           <p className="small-note">
-            Questions? Send us a message from the <a href="/contacts">Contact</a> page.
+            Questions? Send us a message from the{" "}
+            <a href="/contacts">Contact</a> page.
           </p>
         </article>
       </div>

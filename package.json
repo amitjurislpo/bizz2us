@@ -13,10 +13,10 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "db:generate": "corepack pnpm --filter @juris/db db:generate",
-    "db:push": "corepack pnpm --filter @juris/db db:push",
-    "db:validate": "corepack pnpm --filter @juris/db db:validate",
-    "db:seed": "corepack pnpm --filter @juris/db db:seed"
+    "db:generate": "corepack pnpm --filter @bizz2us/db db:generate",
+    "db:push": "corepack pnpm --filter @bizz2us/db db:push",
+    "db:validate": "corepack pnpm --filter @bizz2us/db db:validate",
+    "db:seed": "corepack pnpm --filter @bizz2us/db db:seed"
   },
   "devDependencies": {
     "@next/eslint-plugin-next": "^16.4.6",

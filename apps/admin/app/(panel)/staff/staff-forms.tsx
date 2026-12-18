@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Button, Input, Modal } from "@juris/ui";
+import { Badge, Button, Input, Modal } from "@bizz2us/ui";
 import { useActionState, useOptimistic, useState } from "react";
 import { Toast } from "../../../src/components/Toast";
 import {

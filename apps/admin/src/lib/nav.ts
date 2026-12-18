@@ -1,4 +1,4 @@
-import { hasPermission, type Permission, type UserRole } from "@juris/core";
+import { hasPermission, type Permission, type UserRole } from "@bizz2us/core";
 
 export type NavIcon =
   | "dash"

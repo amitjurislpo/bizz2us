@@ -1,5 +1,5 @@
-import { blockMillisForFailures } from "@juris/core";
-import { prisma, type Prisma } from "@juris/db";
+import { blockMillisForFailures } from "@bizz2us/core";
+import { prisma, type Prisma } from "@bizz2us/db";
 import bcrypt from "bcryptjs";
 import { consumeAdminOtp, type OtpPurpose } from "./admin-otp";
 import { writeAudit } from "./audit";

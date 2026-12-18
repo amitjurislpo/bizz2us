@@ -1,6 +1,6 @@
-import { hasPermission } from "@juris/core";
-import { prisma, type Prisma } from "@juris/db";
-import { Button, Input, Select, Table, TableContainer } from "@juris/ui";
+import { hasPermission } from "@bizz2us/core";
+import { prisma, type Prisma } from "@bizz2us/db";
+import { Button, Input, Select, Table, TableContainer } from "@bizz2us/ui";
 import { formatDateTime } from "../../../src/lib/datetime";
 import { SortFields, SortHeader } from "../../../src/components/SortHeader";
 import { parseSort, sortQuery } from "../../../src/lib/sort";

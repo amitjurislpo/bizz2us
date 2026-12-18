@@ -1,4 +1,4 @@
-import { prisma } from "@juris/db";
+import { prisma } from "@bizz2us/db";
 import { COMPANY_FORMED_STATUSES } from "./dashboard";
 import { CUSTOMER_DEFAULT_TIME_ZONE, isPortalTimeZone } from "./datetime";
 

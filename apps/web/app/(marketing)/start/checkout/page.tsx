@@ -1,4 +1,4 @@
-import { inrDisplayRate, quoteCheckout } from "@juris/core";
+import { inrDisplayRate, quoteCheckout } from "@bizz2us/core";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "../../../../auth";

@@ -1,5 +1,5 @@
-import { prisma } from "@juris/db";
-import { DCard } from "@juris/ui/dashboard";
+import { prisma } from "@bizz2us/db";
+import { DCard } from "@bizz2us/ui/dashboard";
 import { requirePermission } from "../../../src/lib/guard";
 import { stateAbbr, stateLabel } from "../../../src/lib/dashboard";
 import { StateToggles } from "../state-toggles";

@@ -7,7 +7,7 @@ Step 1: run the Foundation prompt alone. Step 2: after it is merged, open one Cl
 
 ## 0 · Foundation (run first, alone)
 ```
-You are the Foundation agent for the Juris Consultants USA project.
+You are the Foundation agent for the Bizz2US project.
 Read CLAUDE.md, docs/DECISIONS.md, docs/SPEC.md, docs/AGENTS.md and docs/PENDING.md fully before writing code.
 Work on branch feat/foundation from dev. Do exactly "Phase 0 — Foundation" in docs/AGENTS.md:
 monorepo (pnpm + Turborepo), strict TypeScript, lint/test/CI, Prisma schema + seed from SPEC §7,

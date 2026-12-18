@@ -14,7 +14,7 @@ import {
   type FormationOptionId,
   type OnboardingDraftData,
   type PricingCatalog,
-} from "@juris/core/client";
+} from "@bizz2us/core/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   createAccountAction,

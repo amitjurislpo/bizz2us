@@ -3,8 +3,8 @@ import {
   buildPricingCatalog,
   type PriceRow,
   type PricingCatalog,
-} from "@juris/core";
-import { prisma } from "@juris/db";
+} from "@bizz2us/core";
+import { prisma } from "@bizz2us/db";
 import { unstable_cache } from "next/cache";
 import { connection } from "next/server";
 import { cache } from "react";

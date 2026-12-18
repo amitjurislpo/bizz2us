@@ -1,5 +1,5 @@
 /* Browser-safe entry: no adapters (they use Node APIs). Client components import from
-   "@juris/core/client"; server code may keep using "@juris/core". */
+   "@bizz2us/core/client"; server code may keep using "@bizz2us/core". */
 export * from "./pricing.catalog.js";
 export * from "./onboarding.js";
 export * from "./password.js";

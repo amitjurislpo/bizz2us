@@ -4,7 +4,7 @@ import type {
   IntakeQuestion,
   KycRequirement,
   StateFee,
-} from "@juris/db";
+} from "@bizz2us/db";
 import { settingKindOf, type FormRecord } from "./settings-schemas";
 
 /** Turns stored rows into the same string records the forms submit. */

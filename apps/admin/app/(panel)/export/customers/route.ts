@@ -1,4 +1,4 @@
-import { prisma } from "@juris/db";
+import { prisma } from "@bizz2us/db";
 import { writeAudit } from "../../../../src/lib/audit";
 import { csvResponse, toCsv } from "../../../../src/lib/export-csv";
 import {

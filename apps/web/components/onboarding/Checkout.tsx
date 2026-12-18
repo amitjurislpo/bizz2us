@@ -4,7 +4,7 @@ import {
   formatInr,
   formatUsd as usd,
   type CheckoutQuote,
-} from "@juris/core/client";
+} from "@bizz2us/core/client";
 import { useState } from "react";
 import { payAction, type PayMethod } from "../../app/(marketing)/start/actions";
 import { Spinner, track, useToast } from "./fx";

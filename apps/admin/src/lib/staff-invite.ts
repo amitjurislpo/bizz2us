@@ -2,7 +2,7 @@ import {
   ConsoleEmailAdapter,
   configuredEmailAdapter,
   type EmailAdapter,
-} from "@juris/core";
+} from "@bizz2us/core";
 
 /** The text of the email a new staff member gets. Nothing secret is in it. */
 export function buildStaffInvite(input: { name: string; baseUrl: string }): {

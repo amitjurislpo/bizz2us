@@ -1,13 +1,13 @@
 "use client";
 
-import type { Lock } from "@juris/core";
+import type { Lock } from "@bizz2us/core";
 import {
   LockNotice,
   OtpInput,
   ResendCodeButton,
   ShieldBadge,
   useLock,
-} from "@juris/ui";
+} from "@bizz2us/ui";
 import { useState, type FormEvent } from "react";
 import {
   codeLockStatus,

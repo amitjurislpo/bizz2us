@@ -1,6 +1,6 @@
 "use server";
 
-import { prisma } from "@juris/db";
+import { prisma } from "@bizz2us/db";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { writeAudit } from "../../../src/lib/audit";

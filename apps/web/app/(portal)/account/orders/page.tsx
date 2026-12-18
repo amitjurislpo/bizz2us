@@ -1,6 +1,6 @@
 import { requireUnlocked } from "../../../../src/lib/portal-access";
-import { LocalTable } from "@juris/ui";
-import { prisma } from "@juris/db";
+import { LocalTable } from "@bizz2us/ui";
+import { prisma } from "@bizz2us/db";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "../../../../auth";

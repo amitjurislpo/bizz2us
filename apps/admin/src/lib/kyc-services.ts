@@ -4,8 +4,8 @@ import {
   storageFromEnv,
   type EmailAdapter,
   type StorageAdapter,
-} from "@juris/core";
-import { prisma } from "@juris/db";
+} from "@bizz2us/core";
+import { prisma } from "@bizz2us/db";
 
 export function getStorage(): StorageAdapter {
   const storage = storageFromEnv(process.env);

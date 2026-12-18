@@ -1,4 +1,4 @@
-import { Card, ShieldBadge } from "@juris/ui";
+import { Card, ShieldBadge } from "@bizz2us/ui";
 import { ResetForm } from "./reset-form";
 
 export const metadata = { title: "Reset password" };

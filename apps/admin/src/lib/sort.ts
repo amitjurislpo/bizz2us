@@ -5,9 +5,9 @@ export {
   sortRows,
   type SortDir,
   type SortValue,
-} from "@juris/ui/sort";
+} from "@bizz2us/ui/sort";
 
-import type { SortDir } from "@juris/ui/sort";
+import type { SortDir } from "@bizz2us/ui/sort";
 
 export interface Sort<K extends string = string> {
   key: K;

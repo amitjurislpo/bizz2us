@@ -1,4 +1,4 @@
-# `@juris/core`
+# `@bizz2us/core`
 
 Server-side domain logic and vendor adapters. Do not expose adapter credentials to browser code.
 

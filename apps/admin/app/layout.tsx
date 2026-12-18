@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import "@juris/ui/styles.css";
+import "@bizz2us/ui/styles.css";
 import "./admin.css";
 
 export const metadata: Metadata = {

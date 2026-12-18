@@ -1,6 +1,6 @@
 "use server";
 
-import { prisma, Prisma } from "@juris/db";
+import { prisma, Prisma } from "@bizz2us/db";
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";

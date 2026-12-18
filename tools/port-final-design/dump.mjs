@@ -5,7 +5,7 @@ const b = await chromium.launch({
 });
 const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
 await p.goto(
-  "file:///C:/JurisLPO/juris-consultant-usa/docs/design/final/Juris_USA_Website_Final_Design.html#/home",
+  "file:///C:/JurisLPO/juris-consultant-usa/docs/design/final/Bizz2US_Website_Final_Design.html#/home",
 );
 await p.waitForTimeout(2000);
 const out = await p.evaluate(() => {

@@ -69,9 +69,9 @@ const CHANGES = [
   [13,'Final call-to-action band','home','final','Last nudge: launch or talk to an expert.'],
   [14,'Blog: contents, CTA box, related services','blog/states','blogtop','Turns blog readers into leads (SEO).'],
   [15,'Short sign-up: 4 fields, checks, correct summary','start','obtop','Data kept on Back; phone/email checks.'],
-  [16,'WhatsApp button on every page','home','wa','Bottom-right on every page.'],
+  [16,'Message button on every page','home','wa','Bottom-right on every page.'],
   [17,'Order tracker + ZIP/state checks','track','tracktop','Client sees status like a delivery.'],
-  [18,'Footer with contacts, guarantee, disclaimer','home','footer','Real numbers, WhatsApp, policies.'],
+  [18,'Footer with links, guarantee, disclaimer','home','footer','Contact link, guarantee, policies.'],
   [19,'20 colour & font themes (10 dark futuristic)','gallery','gThemes','Pick the brand look in the gallery or toolbar.'],
   [20,'20 home page layouts','gallery','gLayouts','Same content, 20 different page styles.'],
   [24,'Custom cursor + glow effects','home','hero','Ring cursor that grows on buttons (desktop).']
@@ -190,7 +190,7 @@ const HEROES=[
  <div class="container" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:22px;position:relative;z-index:2">
   <span class="pill" style="background:rgba(255,255,255,.1);color:#fff">Live status at every step</span>
   <h1 style="max-width:900px">Launch your US company. Watch every step happen.</h1>
-  <p class="lead" style="margin:0 auto">From filing to EIN to bank account — tracked in your dashboard and sent to your WhatsApp.</p>
+  <p class="lead" style="margin:0 auto">From filing to EIN to bank account — tracked in your dashboard.</p>
   <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn btn-white btn-lg" href="#/start">Launch Your Company</a><a class="btn btn-ghost-w btn-lg" href="#/track">See a sample tracker</a></div>
  </div></section>`],
  ['Editorial','Huge headline, minimal, stats row with hairlines',(id)=>`
@@ -211,11 +211,11 @@ const HEROES=[
   <div class="s9-res" style="min-height:24px;font-weight:600"></div>
   <div class="chips"><span class="muted" style="padding:8px 4px;font-size:14px">Popular states:</span>${['Wyoming','Delaware','Texas','Florida'].map(s=>`<a class="chip" href="#/start?plan=starter&state=${s}">${s}</a>`).join('')}</div>
  </div></section>`],
- ['Expert chat preview','WhatsApp-style chat showing how an expert helps',(id)=>`
+ ['Expert chat preview','Chat showing how an expert helps',(id)=>`
  <section class="hero" ${id} data-chg="2"><div class="blob" style="width:420px;height:420px;background:#25D366;right:-140px;top:40px;opacity:.18"></div><div class="container hero-grid">
   <div style="display:flex;flex-direction:column;gap:22px">
     <span class="pill" style="background:#E7F8EE;color:#166534">${ICON.chat} Real experts, not a chatbot</span>
-    <h1>Questions? Ask a real CA on WhatsApp.</h1>
+    <h1>Questions? Ask a real CA.</h1>
     <p class="lead">Indian experts guide you on structure, state, EIN and banking — in Hindi or English, during your day.</p>
     <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-primary btn-lg" href="#/start">Launch Your Company</a></div>
   </div>
@@ -291,7 +291,8 @@ HEROES.push(
   <div class="glass" style="padding:18px 26px;display:flex;gap:34px;flex-wrap:wrap;justify-content:center">
    <div><b style="font-size:28px;font-family:var(--head)">$249</b><div style="font-size:13px;color:#CBD5E1">LLC + state fee</div></div>
    <div><b style="font-size:28px;font-family:var(--head)">~7 days</b><div style="font-size:13px;color:#CBD5E1">to form</div></div>
-   <div><b style="font-size:28px;font-family:var(--head)">9</b><div style="font-size:13px;color:#CBD5E1">US states</div></div></div>
+   <div><b style="font-size:28px;font-family:var(--head)">9</b><div style="font-size:13px;color:#CBD5E1">US states</div></div>
+</div>
   ${CTA2(1)}</div></section>`],
  ['Futuristic globe','Rotating dotted globe with a live India → USA flight arc',(id)=>`
  <section class="hero on-dark" ${id} data-chg="2" style="background:radial-gradient(800px 520px at 75% 45%,color-mix(in srgb,var(--blue) 32%,transparent),transparent 70%),var(--navy);padding:70px 0"><div class="container hero-grid">
@@ -351,7 +352,7 @@ HEROES.push(
  ['Glass dashboard','Live futuristic dashboard preview with progress',(id)=>`
  <section class="hero on-dark" ${id} data-chg="2" style="background:radial-gradient(700px 420px at 80% 25%,color-mix(in srgb,var(--blue) 32%,transparent),transparent 70%),var(--navy)"><div class="container hero-grid">
   <div style="display:flex;flex-direction:column;gap:22px"><span class="pill" style="background:rgba(255,255,255,.08);color:#fff">Your company, live</span><h1>Your US company on one <span class="grad-text">live dashboard.</span></h1>
-  <p class="lead">Every filing, document and message in one place — and on WhatsApp.</p>${CTA2(1)}</div>
+  <p class="lead">Every filing, document and message in one place.</p>${CTA2(1)}</div>
   <div class="dash-ui">
    <div class="glass p" style="grid-row:span 2"><div style="display:flex;justify-content:space-between;align-items:center"><b>Sharma Tech LLC</b><span class="live">LIVE</span></div><span style="font-size:13px;color:#94A3B8">Wyoming · sample order</span>
     ${[['done','Payment received'],['done','Expert review'],['now','Filed with the state'],['next','EIN application'],['next','Bank account']].map(r=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px"><span>${r[1]}</span><span class="st ${r[0]}">${r[0]==='done'?'Done':r[0]==='now'?'In progress':'Up next'}</span></div>`).join('')}</div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@juris/ui";
+import { Button } from "@bizz2us/ui";
 import { useRouter } from "next/navigation";
 import { useActionState } from "react";
 import { notifying } from "../../../../src/components/notify";

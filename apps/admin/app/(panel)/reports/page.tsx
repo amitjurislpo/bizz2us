@@ -1,5 +1,5 @@
-import { prisma } from "@juris/db";
-import { Card, LocalTable, type LocalRow } from "@juris/ui";
+import { prisma } from "@bizz2us/db";
+import { Card, LocalTable, type LocalRow } from "@bizz2us/ui";
 import { canSeeWidget } from "../../../src/lib/dashboard";
 import { requirePermission } from "../../../src/lib/guard";
 import { formatMoney } from "../../../src/lib/orders-format";

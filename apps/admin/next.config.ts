@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
       }
     : {}),
   devIndicators: false,
-  transpilePackages: ["@juris/core", "@juris/db", "@juris/ui"],
+  transpilePackages: ["@bizz2us/core", "@bizz2us/db", "@bizz2us/ui"],
   // The dev server otherwise prints every server action with its arguments, which puts sign-in
   // codes (including the default one) and passwords in the terminal.
   logging: { serverFunctions: false },

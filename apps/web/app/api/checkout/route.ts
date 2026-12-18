@@ -1,5 +1,5 @@
-import { calculatePricing, type PricingItem } from "@juris/core";
-import { prisma } from "@juris/db";
+import { calculatePricing, type PricingItem } from "@bizz2us/core";
+import { prisma } from "@bizz2us/db";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "../../../auth";
