@@ -1,6 +1,7 @@
-# Deploying bizz2us to AWS (Lightsail containers, Mumbai)
+# Deploying bizz2us to AWS (Lightsail containers, us-east-1)
 
-Both apps run as AWS Lightsail container services in `ap-south-1`:
+Both apps run as AWS Lightsail container services in `us-east-1` (N. Virginia) by default.
+To use another region, create the bootstrap stack there and set `BIZZ2US_REGION` when deploying:
 
 | App   | Lightsail service        | Size                          | Health check |
 | ----- | ------------------------ | ----------------------------- | ------------ |
@@ -8,8 +9,8 @@ Both apps run as AWS Lightsail container services in `ap-south-1`:
 | admin | `bizz2us-admin-<env>`    | Nano: 0.25 vCPU, 512 MB, x1   | `/login`     |
 
 - **Cost:** about USD 7 a month per service, so about USD 14 for both, at the list price
-  (check the Mumbai price in the Lightsail console). Each service includes HTTPS on a
-  `*.ap-south-1.cs.amazonlightsail.com` URL and 500 GB of data transfer a month. A budget alarm
+  (check the price in the Lightsail console). Each service includes HTTPS on a
+  `*.cs.amazonlightsail.com` URL and 500 GB of data transfer a month. A budget alarm, limited to bizz2us's Lightsail spending,
   at USD 20 emails you at 80% actual and 100% forecast. Neon, Vercel Blob and Doppler are billed
   outside AWS.
 - **Database:** Neon PostgreSQL (unchanged). RDS comes later.
@@ -25,10 +26,10 @@ Both apps run as AWS Lightsail container services in `ap-south-1`:
 ## What the deploy role can do
 
 Created by `bootstrap.yaml`. The deploy role can only manage Lightsail **container services** in
-`ap-south-1`: create or update a service, push images, deploy, read logs and metrics.
+its region: create or update a service, push images, deploy, read logs and metrics.
 It cannot delete a service, and it has no access to anything else (IAM, billing, other
 regions). Sessions last at most 1 hour. The role can only be assumed by the one principal
-you name, and (for an IAM user) only with a fresh MFA sign-in.
+you name, and only with short-lived sign-in credentials (never permanent access keys).
 
 ## One-time setup
 
@@ -40,6 +41,24 @@ AWS CLI v2, [`lightsailctl`](https://docs.aws.amazon.com/lightsail/latest/usergu
 but correct.
 
 ### 2. Your YubiKey sign-in (pick one)
+
+**C. IAM user with `aws login` (no Identity Center, no access keys).** For an IAM user that already
+signs in to the console with password + YubiKey. An administrator attaches the AWS managed policy
+`SignInLocalDevelopmentAccess` to that user once. Needs AWS CLI 2.32 or later. In `~/.aws/config`:
+
+```ini
+[profile jcg-signer]
+region = us-east-1
+
+[profile bizz2us-deploy]
+source_profile = jcg-signer
+role_arn = arn:aws:iam::<ACCOUNT_ID>:role/bizz2us-deploy
+duration_seconds = 3600
+region = us-east-1
+```
+
+Sign in with `aws login --profile jcg-signer` (browser, password, YubiKey). For the bootstrap,
+`DeployerPrincipalArn` is the IAM user's ARN and `RequireMfa=false`.
 
 **A. IAM Identity Center (recommended: no long-lived keys at all).** Register the YubiKey as a
 security key (FIDO2) for your Identity Center user. Give yourself a permission set whose only
@@ -56,13 +75,13 @@ sso_registration_scopes = sso:account:access
 sso_session = bizz2us
 sso_account_id = <ACCOUNT_ID>
 sso_role_name = <permission-set-name>
-region = ap-south-1
+region = us-east-1
 
 [profile bizz2us-deploy]
 source_profile = bizz2us-sso
 role_arn = arn:aws:iam::<ACCOUNT_ID>:role/bizz2us-deploy
 duration_seconds = 3600
-region = ap-south-1
+region = us-east-1
 ```
 
 Sign in with `aws sso login --sso-session bizz2us` (the browser asks for the YubiKey).
@@ -76,7 +95,7 @@ The user's access key can do nothing except assume `bizz2us-deploy` with MFA.
 
 ```ini
 [profile bizz2us-user]
-region = ap-south-1
+region = us-east-1
 # access key of the IAM user, kept in ~/.aws/credentials
 
 [profile bizz2us-deploy]
@@ -84,7 +103,7 @@ source_profile = bizz2us-user
 role_arn = arn:aws:iam::<ACCOUNT_ID>:role/bizz2us-deploy
 mfa_serial = arn:aws:iam::<ACCOUNT_ID>:mfa/<device-name>
 duration_seconds = 3600
-region = ap-south-1
+region = us-east-1
 ```
 
 The CLI asks for the code (`ykman oath accounts code` shows it). Use `RequireMfa=true`.
@@ -92,7 +111,7 @@ The CLI asks for the code (`ykman oath accounts code` shows it). Use `RequireMfa
 ### 3. Bootstrap (an account administrator, once)
 
 ```sh
-aws cloudformation deploy --region ap-south-1 \
+aws cloudformation deploy --region us-east-1 \
   --stack-name bizz2us-bootstrap \
   --template-file deploy/aws/bootstrap.yaml \
   --capabilities CAPABILITY_NAMED_IAM \

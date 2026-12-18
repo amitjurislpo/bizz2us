@@ -64,7 +64,7 @@ Open questions (Amit):
 
 ## 2026-12-15 — AWS deployment prepared (branch `aws/lightsail-deploy`, NOT deployed, NOT committed upstream)
 
-- Target agreed with the requester: ap-south-1, both apps on **Lightsail container services (Nano)**, Neon kept, Vercel Blob kept, Doppler for secrets, no hosted CI, deploys from a YubiKey sign-in on a scoped role. Budget USD 10–20/month. App Runner was the first choice but AWS closed it to new customers on 30 Apr 2026.
+- Target agreed with the requester: us-east-1 by default (set BIZZ2US_REGION to change), both apps on **Lightsail container services (Nano)**, Neon kept, Vercel Blob kept, Doppler for secrets, no hosted CI, deploys from a YubiKey sign-in on a scoped role. Budget USD 10–20/month. App Runner was the first choice but AWS closed it to new customers on 30 Apr 2026.
 - Added: `Dockerfile`, `.dockerignore`, `deploy/aws/` (bootstrap CloudFormation, deploy script, Doppler start-up loader, runbook `deploy/aws/README.md`). `next.config.ts` builds standalone output only when `BUILD_STANDALONE=1` (Vercel is unchanged). `siteUrl` now honours `SITE_URL` outside Vercel.
 - Tested locally: both apps run from the image layout against PostgreSQL, secrets loaded from a mock Doppler, about 150 MB RAM each. Not yet tested: a real Docker build, a real Lightsail deploy.
 - Open: local storage is switched off only when `VERCEL_ENV=production`; on AWS the deploy script refuses it instead (the default OTP only warns, see 2026-12-16). A host-neutral production flag in the code would be cleaner (needs Amit's decision).

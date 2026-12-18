@@ -1,30 +1,33 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >
   bizz2us on AWS Lightsail - one-time setup, run by an account administrator.
-  Creates the scoped deploy role (MFA required, 1-hour sessions) and a monthly
-  cost budget with email alerts. Deploy in ap-south-1.
+  Creates the scoped deploy role (short-lived sign-ins only, 1-hour sessions) and a
+  monthly cost alarm for bizz2us's Lightsail spending. Create the stack in the region
+  the apps run in (us-east-1 by default); the role works only in that region.
 
 Parameters:
   DeployerPrincipalArn:
     Type: String
     Description: >
-      ARN of the IAM user or role allowed to assume the deploy role
-      (for example arn:aws:iam::123456789012:user/amit). Its sign-in must use your YubiKey.
+      ARN of the IAM user or role allowed to assume the deploy role, copied from the IAM
+      console (for example arn:aws:iam::123456789012:user/some-user). Its sign-in must use
+      your YubiKey.
   RequireMfa:
     Type: String
     AllowedValues: ["true", "false"]
-    Default: "true"
+    Default: "false"
     Description: >
-      "true" for an IAM user that signs in with a YubiKey MFA device (the role can only be
-      assumed with a fresh MFA session). Use "false" only when DeployerPrincipalArn is an IAM
-      Identity Center role whose sign-in already enforces the YubiKey.
+      "true" additionally demands AWS's MFA flag on the session (sessions from
+      `aws configure mfa-login` or an MFA-protected assume-role). Leave "false" for
+      `aws login` or IAM Identity Center sign-ins, whose YubiKey check happens at sign-in.
+      Either way the role refuses permanent access keys.
   BudgetAlertEmail:
     Type: String
     Description: Email address that receives the budget alerts.
   MonthlyBudgetUsd:
     Type: Number
     Default: 20
-    Description: Monthly cost budget in USD.
+    Description: Monthly cost budget in USD for bizz2us's Lightsail services.
 
 Conditions:
   MfaRequired: !Equals [!Ref RequireMfa, "true"]
@@ -34,7 +37,7 @@ Resources:
     Type: AWS::IAM::Role
     Properties:
       RoleName: bizz2us-deploy
-      Description: Deploys bizz2us web and admin to Lightsail container services in ap-south-1.
+      Description: Deploys bizz2us web and admin to Lightsail container services in one region.
       MaxSessionDuration: 3600
       AssumeRolePolicyDocument:
         Version: "2012-10-17"
@@ -49,13 +52,17 @@ Resources:
                   aws:MultiFactorAuthPresent: "true"
                 NumericLessThan:
                   aws:MultiFactorAuthAge: "3600"
-              - !Ref AWS::NoValue
+                "Null":
+                  aws:TokenIssueTime: "false"
+              # Only short-lived credentials (a sign-in session), never permanent access keys.
+              - "Null":
+                  aws:TokenIssueTime: "false"
       Policies:
-        - PolicyName: lightsail-containers-ap-south-1
+        - PolicyName: lightsail-containers-this-region
           PolicyDocument:
             Version: "2012-10-17"
             Statement:
-              - Sid: ContainerServicesInMumbaiOnly
+              - Sid: ContainerServicesInThisRegionOnly
                 Effect: Allow
                 Action:
                   - lightsail:CreateContainerService
@@ -75,7 +82,7 @@ Resources:
                 Resource: "*"
                 Condition:
                   StringEquals:
-                    aws:RequestedRegion: ap-south-1
+                    aws:RequestedRegion: !Ref AWS::Region
               # Deleting a whole container service (and its URL) stays an administrator task.
               - Sid: NoServiceDeletion
                 Effect: Deny
@@ -86,9 +93,15 @@ Resources:
     Type: AWS::Budgets::Budget
     Properties:
       Budget:
-        BudgetName: bizz2us-monthly
+        BudgetName: bizz2us-lightsail-monthly
         BudgetType: COST
         TimeUnit: MONTHLY
+        # Counts only Lightsail in this region, not the rest of the account's spending.
+        CostFilters:
+          Service:
+            - Amazon Lightsail
+          Region:
+            - !Ref AWS::Region
         BudgetLimit:
           Amount: !Ref MonthlyBudgetUsd
           Unit: USD
